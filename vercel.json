@@ -1,0 +1,36 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/admin/:action", "destination": "/api/admin?action=:action" },
+    { "source": "/api/billing/:action", "destination": "/api/billing?action=:action" },
+    { "source": "/api/dashboard/metrics", "destination": "/api/dashboard?action=metrics" },
+    { "source": "/api/settings", "destination": "/api/me?action=settings" },
+    { "source": "/api/triggers/:id", "destination": "/api/triggers?id=:id" },
+    { "source": "/api/instagram/profile", "destination": "/api/auth?action=profile" },
+    { "source": "/api/instagram/media", "destination": "/api/auth?action=media" },
+    { "source": "/api/auth/instagram/callback", "destination": "/api/auth?action=callback" },
+    { "source": "/api/auth/instagram/disconnect", "destination": "/api/auth?action=disconnect" },
+    { "source": "/api/auth/instagram", "destination": "/api/auth?action=instagram" },
+    { "source": "/api/meta/data-deletion", "destination": "/api/auth?action=data-deletion" },
+    { "source": "/api/meta/deauthorize", "destination": "/api/auth?action=deauthorize" },
+    { "source": "/auth/instagram/callback", "destination": "/api/auth?action=callback" },
+    { "source": "/auth/instagram/disconnect", "destination": "/api/auth?action=disconnect" },
+    { "source": "/auth/instagram", "destination": "/api/auth?action=instagram" },
+    { "source": "/webhook", "destination": "/api/webhook" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
+        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://app.cal.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://*.dmgennie.in https://*.supabase.co wss://*.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://live.dodopayments.com https://test.dodopayments.com; frame-src https://app.cal.com https://checkout.razorpay.com https://api.razorpay.com https://checkout.dodopayments.com https://test.checkout.dodopayments.com; form-action 'self' https://checkout.dodopayments.com https://test.checkout.dodopayments.com" }
+      ]
+    }
+  ]
+}

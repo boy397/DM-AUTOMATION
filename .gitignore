@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+.vercel/
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+SECRETS.local.txt
+server/data.json
+*.pem
+*.key
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+bun-debug.log*
+
+# TypeScript / caches / test coverage
+*.tsbuildinfo
+.eslintcache
+.cache/
+coverage/
+
+# Supabase local temp state
+supabase/.temp/
+
+# Editors & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+

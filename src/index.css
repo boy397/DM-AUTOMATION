@@ -1,0 +1,525 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-size: 16px;
+  --background: 255 255 255;
+  --foreground: 21 17 25;
+  --card: 255 255 255;
+  --card-foreground: 21 17 25;
+  --popover: 255 255 255;
+  --popover-foreground: 10 10 10;
+  --primary: 10 10 10;
+  --primary-foreground: 255 255 255;
+  --secondary: 244 244 245;
+  --secondary-foreground: 10 10 10;
+  --muted: 243 237 240;
+  --muted-foreground: 116 106 114;
+  --accent: 247 237 241;
+  --accent-foreground: 21 17 25;
+  --destructive: 239 68 68;
+  --destructive-foreground: 255 255 255;
+  --border: 231 219 224;
+  --input: 243 237 240;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --ring: 161 161 170;
+  
+  /* Simplified accent colors */
+  --accent-blue: 64 93 230;
+  --accent-emerald: 47 111 104;
+
+  /* Brand: Instagram magenta is the one accent. */
+  --brand: 193 53 132;
+  --brand-hover: 173 42 117;
+  --brand-soft: 251 234 243;
+  --ink: 15 23 42;
+  --ink-muted: 100 116 139;
+
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: 10 10 10;
+  --foreground: 250 250 250;
+  --card: 26 26 26;
+  --card-foreground: 250 250 250;
+  --popover: 26 26 26;
+  --popover-foreground: 250 250 250;
+  --primary: 250 250 250;
+  --primary-foreground: 10 10 10;
+  --secondary: 26 26 26;
+  --secondary-foreground: 250 250 250;
+  --muted: 26 26 26;
+  --muted-foreground: 161 161 170;
+  --accent: 26 26 26;
+  --accent-foreground: 250 250 250;
+  --destructive: 239 68 68;
+  --destructive-foreground: 250 250 250;
+  --border: 39 39 42;
+  --input: 26 26 26;
+  --ring: 113 113 122;
+
+  --accent-blue: 91 119 255;
+  --brand: 225 48 108;
+  --brand-hover: 236 82 136;
+  --brand-soft: 52 22 41;
+  --ink: 250 250 250;
+  --ink-muted: 161 161 170;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground overflow-x-hidden;
+    width: 100%;
+    max-width: 100vw;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+  
+  * {
+    box-sizing: border-box;
+  }
+  
+  /* Ensure no elements can cause horizontal overflow */
+  .container {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  
+
+  /* Simplified utility classes */
+  .clean-border {
+    border: 1px solid rgb(var(--border));
+  }
+  
+  .subtle-shadow {
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
+  }
+  
+  .elevated-shadow {
+    box-shadow: 0 22px 70px rgba(15, 23, 42, 0.10);
+  }
+  
+  .gentle-animation {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  /* Plain page surface (was a pink/blue radial glow). */
+  .premium-gradient {
+    background: rgb(var(--background));
+  }
+
+  .glass-light {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+
+  .glass-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(255,255,255,0.66));
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+  }
+
+  /* Primary marketing CTA: solid brand, no gradient or glow. */
+  .premium-button {
+    background: rgb(var(--brand));
+  }
+
+  .premium-button:hover {
+    background: rgb(var(--brand-hover));
+  }
+
+  /* Skeleton/pulse cadence — slow enough to be calm, fast enough to read as "loading" */
+  .animate-pulse {
+    animation-duration: 2s !important;
+  }
+  
+  /* Clean scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--background));
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--border));
+    border-radius: 3px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--ring));
+  }
+}
+
+/**
+ * Clean typography system
+ */
+@layer base {
+  :where(:not(:has([class*=" text-"]), :not(:has([class^="text-"])))) {
+    h1 {
+      font-size: 2.25rem; /* 36px */
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.05em;
+    }
+
+    h2 {
+      font-size: 1.875rem; /* 30px */
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.04em;
+    }
+
+    h3 {
+      font-size: 1.5rem; /* 24px */
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+    }
+
+    h4 {
+      font-size: 1.25rem; /* 20px */
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      font-size: 1.125rem; /* 18px */
+      font-weight: var(--font-weight-normal);
+      line-height: 1.6;
+      letter-spacing: 0.01em;
+    }
+
+    label {
+      font-size: 1rem; /* 16px */
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    button {
+      font-size: 1rem; /* 16px */
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    input {
+      font-size: 1rem; /* 16px */
+      font-weight: var(--font-weight-normal);
+      line-height: 1.5;
+    }
+  }
+}
+
+html {
+  font-size: var(--font-size);
+  scroll-behavior: smooth;
+}
+
+/* Performance optimizations */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden !important;
+    width: 100%;
+    max-width: 100vw;
+  }
+
+  /* Force all sections to stay within viewport */
+  section {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  
+  /* Ensure containers don't exceed viewport */
+  .container {
+    max-width: 100vw !important;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+}
+
+@keyframes dmgenie-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.dmgenie-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: #eef2f7;
+}
+
+.dmgenie-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
+  animation: dmgenie-shimmer 1.45s ease-in-out infinite;
+}
+
+/*
+ * Dashboard dark mode — scoped override.
+ * ponytail: the dashboard hardcodes ~1500 light color classes; a per-component token
+ * swap is the "proper" fix. This flips the high-surface backgrounds/text/borders dark
+ * with ~30 rules, scoped to `.dark .dmg-dash` so light mode is untouched and it's fully
+ * reversible. Upgrade path: replace literals with semantic tokens per component, delete this.
+ * Exact-token selectors ([class~=...]) generated from the classes in use: plain/responsive
+ * tokens are flipped, hover:/focus:/placeholder: tokens get a matching state rule (so a
+ * ghost button's hover:bg-white no longer paints it dark permanently). Low-opacity white
+ * tints and slate scrims are left alone. :where() keeps specificity at one attribute, so
+ * authored dark: and hover: utilities still win. New light class here? Add its token.
+ */
+:root .dark .dmg-dash {
+  color-scheme: dark;
+}
+.dark .dmg-dash { background-color: #0b0f19; }
+/* Root text color (the .dmg-dash element itself carries text-slate-950) */
+.dark .dmg-dash { color: #cbd4e3; }
+
+/* Surfaces (brand-soft / gold-soft are tokens or have their own rule) */
+:where(.dark .dmg-dash) [class~="bg-white"],
+:where(.dark .dmg-dash) [class~="bg-white/70"],
+:where(.dark .dmg-dash) [class~="bg-white/80"],
+:where(.dark .dmg-dash) [class~="bg-white/85"],
+:where(.dark .dmg-dash) [class~="bg-white/90"],
+:where(.dark .dmg-dash) [class~="bg-white/95"],
+:where(.dark .dmg-dash) [class~="focus-within:bg-white"]:focus-within,
+:where(.dark .dmg-dash) [class~="focus:bg-white"]:focus,
+:where(.dark .dmg-dash) [class~="hover:bg-white"]:hover { background-color: #161d2e; }
+:where(.dark .dmg-dash) [class~="bg-slate-50"],
+:where(.dark .dmg-dash) [class~="bg-slate-50/30"],
+:where(.dark .dmg-dash) [class~="bg-slate-50/60"],
+:where(.dark .dmg-dash) [class~="bg-slate-50/70"],
+:where(.dark .dmg-dash) [class~="bg-slate-50/80"],
+:where(.dark .dmg-dash) [class~="hover:bg-slate-50"]:hover,
+:where(.dark .dmg-dash) [class~="hover:bg-slate-50/70"]:hover,
+:where(.dark .dmg-dash) [class~="hover:bg-slate-50/80"]:hover { background-color: #1b2233; }
+:where(.dark .dmg-dash) [class~="bg-slate-100"],
+:where(.dark .dmg-dash) [class~="hover:bg-slate-100"]:hover,
+:where(.dark .dmg-dash) [class~="bg-slate-200"],
+:where(.dark .dmg-dash) [class~="hover:bg-slate-200"]:hover { background-color: #232c40; }
+:where(.dark .dmg-dash) [class~="hover:bg-slate-800"]:hover,
+:where(.dark .dmg-dash) [class~="bg-slate-900"],
+:where(.dark .dmg-dash) [class~="bg-slate-950"],
+:where(.dark .dmg-dash) [class~="hover:bg-slate-950"]:hover { background-color: #2a3450; }
+
+/* Text */
+:where(.dark .dmg-dash) .group:hover [class~="group-hover:text-slate-950"],
+:where(.dark .dmg-dash) [class~="hover:text-slate-950"]:hover,
+:where(.dark .dmg-dash) [class~="text-slate-950"],
+:where(.dark .dmg-dash) [class~="hover:text-slate-900"]:hover,
+:where(.dark .dmg-dash) [class~="text-slate-900"],
+:where(.dark .dmg-dash) [class~="text-slate-800"] { color: #e8ecf5; }
+:where(.dark .dmg-dash) [class~="text-slate-700"],
+:where(.dark .dmg-dash) .group:hover [class~="group-hover:text-slate-600"],
+:where(.dark .dmg-dash) [class~="hover:text-slate-600"]:hover,
+:where(.dark .dmg-dash) [class~="text-slate-600"] { color: #cbd4e3; }
+:where(.dark .dmg-dash) [class~="hover:text-slate-500"]:hover,
+:where(.dark .dmg-dash) [class~="text-slate-500"],
+:where(.dark .dmg-dash) [class~="placeholder:text-slate-400"]::placeholder,
+:where(.dark .dmg-dash) [class~="text-slate-400"],
+:where(.dark .dmg-dash) [class~="placeholder:text-slate-300"]::placeholder,
+:where(.dark .dmg-dash) [class~="text-slate-300"] { color: #8b96ab; }
+
+/* Borders / rings */
+:where(.dark .dmg-dash) [class~="border-slate-100"],
+:where(.dark .dmg-dash) [class~="hover:border-slate-100"]:hover,
+:where(.dark .dmg-dash) [class~="sm:border-slate-100"],
+:where(.dark .dmg-dash) [class~="border-slate-200"],
+:where(.dark .dmg-dash) [class~="border-slate-300"],
+:where(.dark .dmg-dash) [class~="hover:border-slate-300"]:hover,
+:where(.dark .dmg-dash) [class~="border-white"],
+:where(.dark .dmg-dash) [class~="lg:border-white"] { border-color: rgba(148, 163, 184, 0.18); }
+:where(.dark .dmg-dash) [class~="ring-slate-100"],
+:where(.dark .dmg-dash) [class~="ring-slate-200"] { --tw-ring-color: rgba(148, 163, 184, 0.18); }
+
+/* Colored accent chips (quick-action / performance-snapshot icon backgrounds). The light
+   -50 fills read as bright blobs on dark; retint to a translucent version of each hue.
+   [class~=] matches the exact token so bg-emerald-50 is hit but bg-emerald-500 is not. */
+.dark .dmg-dash [class~="bg-emerald-50"] { background-color: rgba(16, 185, 129, 0.16); }
+.dark .dmg-dash [class~="bg-green-50"]   { background-color: rgba(34, 197, 94, 0.16); }
+.dark .dmg-dash [class~="bg-teal-50"]    { background-color: rgba(20, 184, 166, 0.16); }
+.dark .dmg-dash [class~="bg-blue-50"]    { background-color: rgba(59, 130, 246, 0.16); }
+.dark .dmg-dash [class~="bg-sky-50"]     { background-color: rgba(14, 165, 233, 0.16); }
+.dark .dmg-dash [class~="bg-cyan-50"]    { background-color: rgba(6, 182, 212, 0.16); }
+.dark .dmg-dash [class~="bg-pink-50"]    { background-color: rgba(236, 72, 153, 0.16); }
+.dark .dmg-dash [class~="bg-rose-50"]    { background-color: rgba(244, 63, 94, 0.16); }
+.dark .dmg-dash [class~="bg-red-50"]     { background-color: rgba(239, 68, 68, 0.16); }
+.dark .dmg-dash [class~="bg-orange-50"]  { background-color: rgba(249, 115, 22, 0.16); }
+.dark .dmg-dash [class~="bg-amber-50"]   { background-color: rgba(245, 158, 11, 0.16); }
+.dark .dmg-dash [class~="bg-yellow-50"]  { background-color: rgba(234, 179, 8, 0.16); }
+
+/* Gold "premium / Pro" advert cards. The cream gradients carry #FFFDF6/#FFFDF7 (the gold
+   CTA button gradient does not, so it stays bright) — flatten to a gold tint; retint the
+   gold text/borders/plain chips so they read on dark. */
+.dark .dmg-dash [class*="#FFFDF6"],
+.dark .dmg-dash [class*="#FFFDF7"] {
+  background-image: none !important;
+  background-color: rgba(232, 197, 108, 0.10);
+}
+.dark .dmg-dash [class~="bg-gold-soft"] { background-color: rgba(232, 197, 108, 0.16); }
+:where(.dark .dmg-dash) [class~="text-gold-deep"],
+:where(.dark .dmg-dash) [class~="text-[#9A6A1E]"],
+:where(.dark .dmg-dash) [class~="text-[#6F4B12]"] { color: #e8c56c; }
+:where(.dark .dmg-dash) [class~="border-gold/60"],
+:where(.dark .dmg-dash) [class~="border-gold/70"],
+:where(.dark .dmg-dash) [class~="hover:border-gold/80"]:hover,
+:where(.dark .dmg-dash) [class~="border-amber-200"] { border-color: rgba(232, 197, 108, 0.35); }
+
+/* Keep brand magenta, white text, colored status chips, and gradients as authored —
+   they read fine on the dark surfaces above. */
+
+/*
+ * Marketing footer dark mode — scoped to the one <footer>. Same rationale as the
+ * dashboard block: the footer hardcodes many light hex link/text/chip colors.
+ * ponytail: token swap per element is the proper fix; this is ~6 rules instead of ~30 edits.
+ */
+:where(.dark footer) [class~="text-slate-600"],
+:where(.dark footer) [class~="text-slate-500"] { color: #97a1b5; }
+:where(.dark footer) [class~="hover:text-slate-900"]:hover,
+:where(.dark footer) [class~="text-slate-900"] { color: #e2e8f0; }
+:where(.dark footer) [class~="bg-white/55"],
+:where(.dark footer) [class~="bg-white/58"] { background-color: rgba(255, 255, 255, 0.06); }
+:where(.dark footer) [class~="border-white/80"],
+:where(.dark footer) [class~="border-slate-200"],
+:where(.dark footer) [class~="border-slate-300"] { border-color: rgba(255, 255, 255, 0.12); }
+
+/*
+ * Pricing dark mode — scoped to #pricing. Target the NON-highlight card's specific
+ * classes only; the Pro (highlight) card is a gradient with intentional white-on-color
+ * (bg-white/14, text-white, border-white/20) that must stay as authored.
+ */
+:where(.dark #pricing) [class~="bg-white/86"],
+:where(.dark #pricing) [class~="bg-white/75"] { background-color: #161d2e; }
+:where(.dark #pricing) [class~="text-slate-900"],
+:where(.dark #pricing) [class~="text-slate-700"] { color: #e8ecf5; }
+:where(.dark #pricing) [class~="text-slate-500"],
+:where(.dark #pricing) [class~="text-slate-400"] { color: #97a1b5; }
+:where(.dark #pricing) [class~="border-white/80"] { border-color: rgba(255, 255, 255, 0.12); }
+
+/* Shared surface helpers — dark variants so every consumer (Hero, auth, cards) adapts. */
+.dark .premium-gradient {
+  background: #0b0f19;
+}
+.dark .glass-light {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/*
+ * Auth (Signup/Login) form column dark mode — scoped to .dmg-auth (the form column only,
+ * so the decorative phone showcase in the other column keeps its bright device graphics).
+ */
+:where(.dark .dmg-auth) [class~="bg-white"],
+:where(.dark .dmg-auth) [class~="bg-white/80"],
+:where(.dark .dmg-auth) [class~="bg-white/90"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.032]"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.035]"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.04]"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.055]"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.18]"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.62]"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.66]"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.74]"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.78]"],
+:where(.dark .dmg-auth) [class~="bg-white/[0.82]"],
+:where(.dark .dmg-auth) [class~="focus:bg-white"]:focus,
+:where(.dark .dmg-auth) [class~="hover:bg-white"]:hover,
+:where(.dark .dmg-auth) [class~="hover:bg-white/70"]:hover { background-color: #131b2e; }
+:where(.dark .dmg-auth) [class~="border-white/30"],
+:where(.dark .dmg-auth) [class~="border-white/70"],
+:where(.dark .dmg-auth) [class~="border-white/80"],
+:where(.dark .dmg-auth) [class~="border-white/[0.055]"],
+:where(.dark .dmg-auth) [class~="border-white/[0.06]"],
+:where(.dark .dmg-auth) [class~="border-slate-200"],
+:where(.dark .dmg-auth) [class~="border-slate-300"] { border-color: rgba(255, 255, 255, 0.12); }
+:where(.dark .dmg-auth) [class~="hover:text-slate-900"]:hover,
+:where(.dark .dmg-auth) [class~="text-slate-900"] { color: #e8ecf5; }
+:where(.dark .dmg-auth) [class~="text-slate-600"],
+:where(.dark .dmg-auth) [class~="text-slate-500"],
+:where(.dark .dmg-auth) [class~="placeholder:text-slate-400"]::placeholder,
+:where(.dark .dmg-auth) [class~="text-slate-400"] { color: #97a1b5; }
+
+/*
+ * React Flow (visual flow builder) — theme the library's built-in chrome for dark mode.
+ * The nodes/panels use our semantic tokens already; these are the pieces React Flow
+ * styles itself (zoom controls, minimap mask).
+ */
+.dark .react-flow__controls-button {
+  background: rgb(var(--card));
+  border-bottom: 1px solid rgb(var(--border));
+  color: rgb(var(--foreground));
+  fill: rgb(var(--foreground));
+}
+.dark .react-flow__controls-button:hover { background: rgb(var(--muted)); }
+.dark .react-flow__controls { box-shadow: 0 0 0 1px rgb(var(--border)); }
+.dark .react-flow__minimap-mask { fill: rgba(0, 0, 0, 0.4); }
+.dark .react-flow__attribution { display: none; }
+
+/*
+ * Tutorial (driver.js) popovers. Rounder corners, and border/heading/background
+ * driven by our semantic tokens so they match the theme in light AND dark.
+ */
+.driver-popover {
+  border-radius: 14px;
+  border: 1px solid rgb(var(--border));
+  background: rgb(var(--card));
+  color: rgb(var(--foreground));
+}
+.driver-popover-title { color: rgb(var(--foreground)); }
+.driver-popover-description { color: rgb(var(--muted-foreground)); }
+.driver-popover-progress-text { color: rgb(var(--muted-foreground)); }
+/* the arrow is a CSS triangle, so its colour must track the popover background */
+.driver-popover-arrow-side-left.driver-popover-arrow { border-left-color: rgb(var(--card)); }
+.driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: rgb(var(--card)); }
+.driver-popover-arrow-side-top.driver-popover-arrow { border-top-color: rgb(var(--card)); }
+.driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: rgb(var(--card)); }
+
+/* react-bits components (src/components/*.jsx) take colors as props; these feed them so
+   they follow light/dark. Dark values match the dashboard navy above. */
+:root {
+  --ui-surface: #ffffff;
+  --ui-raised: #ffffff;
+  --ui-track: #e2e8f0;
+  --ui-highlight: #f1f5f9;
+  --ui-ink: #0f172a;
+  --ui-ink-muted: #64748b;
+  --ui-border: #e2e8f0;
+}
+.dark {
+  --ui-surface: #161d2e;
+  --ui-raised: #1b2233;
+  --ui-track: #232c40;
+  --ui-highlight: #2a3450;
+  --ui-ink: #e2e8f0;
+  --ui-ink-muted: #94a3b8;
+  --ui-border: #2a3450;
+}
