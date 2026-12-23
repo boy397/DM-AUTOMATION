@@ -1,4 +1,4 @@
-# DMGennie API Documentation
+# DM-GENIE API Documentation
 
 Complete reference for all backend endpoints served by **Vercel Serverless Functions** (`api/*.js`) and the **AWS Express Server** ([server/awsServer.js](file:///home/ubuntu/Desktop/Project/DmGennie.in/server/awsServer.js)).
 

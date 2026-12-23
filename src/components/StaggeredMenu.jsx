@@ -21,7 +21,7 @@ export const StaggeredMenu = ({
   closeOnClickAway = true,
   onMenuOpen,
   onMenuClose,
-  // Controlled mode (DMGennie): the parent owns `open` and its own trigger, so the header is hidden.
+  // Controlled mode (DM-GENIE): the parent owns `open` and its own trigger, so the header is hidden.
   // Clicks inside `[data-sm-ignore]` (that trigger) don't count as click-away.
   open: openProp,
   title,

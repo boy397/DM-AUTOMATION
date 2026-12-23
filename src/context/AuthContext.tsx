@@ -146,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <LoadingScreen
-        title="Loading DMGennie"
+        title="Loading DM-GENIE"
         subtitle="Preparing your Instagram automation workspace..."
         detail="Checking your secure session..."
       />

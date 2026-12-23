@@ -28,7 +28,7 @@ const TEST_STEPS: ReviewerTestStep[] = [
     icon: <Instagram className="w-6 h-6" />,
     title: 'Connect Instagram Professional Account',
     detail:
-      'Go to Dashboard > Settings > click "Connect Instagram". You will be redirected to Instagram\'s official OAuth screen. Grant DMGennie the requested Instagram Business permissions.',
+      'Go to Dashboard > Settings > click "Connect Instagram". You will be redirected to Instagram\'s official OAuth screen. Grant DM-GENIE the requested Instagram Business permissions.',
     permissions: [
       'instagram_business_basic',
       'instagram_business_manage_comments',
@@ -48,8 +48,8 @@ const TEST_STEPS: ReviewerTestStep[] = [
     icon: <MessageCircle className="w-6 h-6" />,
     title: 'Test the End-to-End Comment-to-DM Flow',
     detail:
-      'Comment the configured keyword (e.g. "link") on a post on your connected Instagram account from a second Instagram account. Within seconds, DMGennie receives the comment webhook, sends the private DM, posts the configured public comment reply, and logs the event in Dashboard > Activity.',
-    note: 'If the commenter has restricted DMs, DMGennie logs the status and posts the configured fallback public comment reply.',
+      'Comment the configured keyword (e.g. "link") on a post on your connected Instagram account from a second Instagram account. Within seconds, DM-GENIE receives the comment webhook, sends the private DM, posts the configured public comment reply, and logs the event in Dashboard > Activity.',
+    note: 'If the commenter has restricted DMs, DM-GENIE logs the status and posts the configured fallback public comment reply.',
   },
 ]
 
@@ -64,30 +64,30 @@ export default function ReviewerDemo() {
             Meta App Review — Reviewer Guide
           </div>
           <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-4">
-            How DMGennie Works
+            How DM-GENIE Works
           </h1>
           <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl">
-            This page is provided for Meta App Review. It explains what DMGennie does, which
+            This page is provided for Meta App Review. It explains what DM-GENIE does, which
             Instagram Business permissions are used, and provides a step-by-step test flow for reviewers.
           </p>
         </div>
 
         <section className="mb-14 p-6 bg-card border border-border rounded-card shadow-rest">
-          <h2 className="text-xl font-bold text-foreground mb-4">What is DMGennie?</h2>
+          <h2 className="text-xl font-bold text-foreground mb-4">What is DM-GENIE?</h2>
           <p className="text-muted-foreground leading-relaxed mb-4">
-            DMGennie is a customer engagement tool for Instagram creators and businesses. It enables
+            DM-GENIE is a customer engagement tool for Instagram creators and businesses. It enables
             Professional accounts to automatically reply to comments and send Instagram Direct Messages
             when a user comments a specific keyword on their posts or reels.
           </p>
           <p className="text-muted-foreground leading-relaxed mb-4">
             <strong className="text-foreground">Example use case:</strong> A business posts &quot;Comment
-            LINK below to get our catalogue&quot;. When a user comments &quot;LINK&quot;, DMGennie receives
+            LINK below to get our catalogue&quot;. When a user comments &quot;LINK&quot;, DM-GENIE receives
             the comment webhook, sends them a private DM with the catalogue URL, and optionally posts
             a public comment reply confirming the DM was sent.
           </p>
           <p className="text-muted-foreground leading-relaxed">
             All messaging and comment handling is performed via the official{' '}
-            <strong className="text-foreground">Instagram API with Instagram Login</strong>. DMGennie
+            <strong className="text-foreground">Instagram API with Instagram Login</strong>. DM-GENIE
             does not use any unofficial methods or third-party scraping tools.
           </p>
         </section>
@@ -117,7 +117,7 @@ export default function ReviewerDemo() {
               <h3 className="font-bold text-amber-700 dark:text-amber-400 mb-2">Test Account Requirements</h3>
               <ul className="text-sm text-amber-600/80 dark:text-amber-400/80 space-y-1 leading-relaxed">
                 <li>• The Instagram account must be a <strong>Professional account</strong> (Business or Creator).</li>
-                <li>• No Facebook Page link is required—DMGennie connects directly via <strong>Instagram Login</strong>.</li>
+                <li>• No Facebook Page link is required—DM-GENIE connects directly via <strong>Instagram Login</strong>.</li>
                 <li>• The test commenter account must have DMs open for the private DM delivery test.</li>
                 <li>• Use the provided test credentials on the sign-in page to log in and test end-to-end.</li>
               </ul>

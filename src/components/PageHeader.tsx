@@ -14,7 +14,7 @@ export function PageHeader() {
       <div className="mx-auto flex max-w-7xl items-center justify-between rounded-card border border-border bg-card/80 px-4 py-3 backdrop-blur-xl">
         <Link to="/" className="flex items-center gap-2.5">
           <BrandMark size={32} />
-          <span className="text-xl font-black tracking-tight text-foreground">DMGennie</span>
+          <span className="text-xl font-black tracking-tight text-foreground">DM-GENIE</span>
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">

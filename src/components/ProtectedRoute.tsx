@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   if (loading) {
     return (
       <LoadingScreen
-        title="Loading DMGennie"
+        title="Loading DM-GENIE"
         subtitle="Preparing your Instagram automation workspace..."
         detail="Checking your secure session..."
       />

@@ -1,215 +1,119 @@
-# DMGennie — Instagram Automation & Lead Generation Platform
+# DM-GENIE - Instagram Automation & Lead Generation Dashboard
 
-DMGennie is a creator- and business-focused Instagram DM automation platform. It enables users to connect an Instagram Professional account via Meta OAuth, build keyword triggers and visual node-based automation flows, capture leads from comments/stories/DMs, and track performance metrics with Starter and Pro subscription tiers.
-
----
-
-## Key Features
-
-- **Visual Flow Builder & Keyword Triggers**: Drag-and-drop node graph editor powered by `@xyflow/react` (`src/pages/flows/FlowBuilderPage.tsx`) alongside keyword-based comment/story/DM triggers.
-- **Meta Graph API v25.0 Webhook Engine**: Real-time `comments` and `messaging` webhook processing (`api/webhook.js`) with `X-Hub-Signature-256` HMAC verification, self-comment protection, optional media targeting, atomic plan DM counters, and a 700/hr rate-limit guard.
-- **Instagram Business Login & Compliance**: OAuth flow with HMAC-signed state, 60-day token refresh, media/profile sync, and Meta Data Deletion & Deauthorize callbacks (`api/auth.js`).
-- **Unified Dashboard & Analytics**: Performance snapshot metrics, floating recent activity overlay, contacts/leads management with CSV export (formula-injection safe), onboarding checklist, and interactive product tours (`driver.js`).
-- **Dual Payment Gateways**: Multi-currency billing supporting Razorpay (INR/USD subscriptions & intro offers) and Dodo Payments (`api/billing.js`, `server/billingConfig.js`, `server/dodoApi.js`).
-- **Role-Based Admin Panel**: Backend-verified admin dashboard (`/admin`) for user, subscription, and platform management (`api/admin.js`, `src/pages/AdminDashboard.tsx`).
-- **Security Hardening**: Strict RLS and revoked client privileges on `user_settings`, security headers & CSP in `vercel.json`, and verified account deletion (`DELETE /api/me`).
+DM-GENIE is a powerful, creator-focused Instagram automation workspace designed to capture leads, automate direct messages (DMs) from comment keywords, and monitor account performance metrics. 
 
 ---
 
-## Architecture
+## 🚀 Key Features
 
-DMGennie uses a **single-page React frontend** paired with a **shared serverless/Express backend** that can be deployed either as **Vercel Serverless Functions** (`api/*.js`) or as a standalone **AWS Express server** (`server/awsServer.js`) wrapping those exact same handlers.
+### 1. Navigation & Workspace Layout
+* **Left Sidebar**: Positioned flush against the left viewport edge for maximum workspace utilization.
+* **Sidebar Plan & Usage**: Displays a collapsible plan & usage progress card (minimized by default for Starter plan users).
+* **Permanent Pro Upgrade CTA**: Prominently features a golden Pro upgrade button right below plan usage (hidden once upgraded).
+* **Clean Routing**: Integrated tabs for seamless page transitions between Dashboard, Automations, Inbox, Contacts, Analytics, and Settings.
 
-```mermaid
-flowchart LR
-    User["User Browser"] -->|HTTPS| FE["Frontend SPA\n(React + Vite + Tailwind)"]
-    FE -->|"/api/* (Auth Bearer JWT)"| API
+### 2. Homepage Welcome Experience
+* **Welcome Hero**: A clean dashboard hero card personalizing the experience for the user.
+* **Pro Features Showcase**: Dynamically replaces the "Upgrade to Pro" card for Pro members with active navigation links to Pro-only capabilities (Analytics, Contacts, Automations).
+* **Horizontal Start Here Checklist**: Positioned below the main description, tracking onboarding milestones (Instagram connection, first automation, test send, first lead). Automatically hides once all 4 onboarding steps are completed.
+* **Quick Actions**: Prominent cards facilitating fast creation of "Auto DM from Comments", "Grow Followers", "Generate Leads", and "Story Automation".
 
-    subgraph Backend ["Backend Layer (Vercel Functions or AWS Express)"]
-        API["API Handlers\n(api/*.js)"]
-        AWS["AWS Express Adapter\n(server/awsServer.js)"]
-        Engine["Domain & Engine Modules\n(server/*.js)"]
-        AWS --> API
-        API --> Engine
-    end
+### 3. Floating Recent Activity Overlay
+* **Interactive Activity Launcher**: A thin, vertically-centered pill floating on the right viewport edge.
+* **Hover-to-Expand**: Automatically slides out an activity log overlay on hover and collapses 500ms after the pointer leaves the container.
+* **Actionable Entries**: Log entries link directly to the user's Inbox for immediate response.
+* **Instagram-Style Notification Badge**: Displays a red notification bubble representing unseen events, with custom threshold-rounding logic:
+  * **Under 10**: Exact count (e.g. `5`)
+  * **10 - 99**: Rounded down to nearest 10 (e.g., `10+`, `20+`)
+  * **100 - 999**: Rounded down to nearest 100 (e.g., `100+`, `200+`)
+  * **1,000 - 4,999**: Rounded down to nearest 250 (e.g., `1000+`, `1250+`)
+  * **5,000 - 9,999**: Rounded down to nearest 500 (e.g., `5000+`, `5500+`)
+  * **10,000+**: Displayed as `10k+`
+* **Auto-Clear**: Clears the badge notification bubble after the panel remains open for 2 seconds.
 
-    Engine -->|Service Role / RPCs| Supa[("Supabase\n(Auth + PostgreSQL)")]
-    Engine -->|Graph API v25.0| Meta["Meta / Instagram API"]
-    Meta -->|"Webhooks (HMAC-SHA256)"| API
-    Engine -->|Checkout & Webhooks| Pay["Razorpay / Dodo Payments"]
-    Pay -->|"Billing Webhooks"| API
-```
+### 4. Performance Snapshot (Metric Grid)
+* **Unified Metrics Layout**: A full-width continuous grid at the bottom of the page separating metrics (DMs Sent, Leads Collected, Followers, Failed Messages) with neat borders.
+* **Time Range Selector**: Dropdown selector supporting `7 days`, `1 month`, `3 months`, `6 months`, `1 year`, `5 years`, and `All time`.
+  * **Smart Account-Age Gating**: Options exceeding the user's account age (tracked via `session.user.created_at`) are automatically disabled and grayed out.
+* **Activity Hover Overlays**: Hovering over any metric card launches a smooth upward-expanding overlay containing the 5 most recent activities of that type.
 
-### Architectural Layers
-
-1. **Frontend (`src/`)**
-   - Built with React 18, TypeScript, Vite, Tailwind CSS, and `shadcn/ui`.
-   - Client-side routing via `react-router-dom` (`src/App.tsx`) with `ProtectedRoute` and `AdminRoute` guards backed by `AuthContext`.
-   - Local development proxies `/api`, `/webhook`, and `/auth` to `http://localhost:3000` (`vite.config.ts`).
-
-2. **API Layer (`api/`)**
-   - Vercel Serverless Function handlers (`activity.js`, `admin.js`, `auth.js`, `billing.js`, `contacts.js`, `dashboard.js`, `flows.js`, `me.js`, `session.js`, `triggers.js`, `webhook.js`).
-   - `vercel.json` maps clean REST paths (e.g., `/api/settings`, `/api/billing/:action`, `/webhook`, `/auth/instagram/callback`) to these handlers and enforces security headers.
-
-3. **Shared Server Modules & AWS Adapter (`server/`)**
-   - `server/awsServer.js` mounts all `api/*.js` handlers onto Express with raw-body preservation for webhook HMAC verification and `/health` checks for ALB/ECS.
-   - Domain modules (`flowEngine.js`, `instagramApi.js`, `supabaseApi.js`, `billingConfig.js`, `dodoApi.js`, `dashboardMetrics.js`, `contactsData.js`, `adminUtils.js`) encapsulate business logic and unit tests (`*.test.mjs`).
-
-4. **Database & Auth (`supabase/`)**
-   - Supabase Auth handles user sign-in/OAuth; PostgreSQL stores `triggers`, `flows`, `activity_log`, `user_settings`, and `user_roles`.
-   - Migrations in `supabase/migrations/` manage schema evolution, performance indexes, atomic counter RPCs, and `user_settings` privilege lockdown.
+### 5. Premium Gold Theme Accent
+* All premium triggers, Pro badge layouts, checkout modal cards, and upgrade actions share a consistent golden gradient style (`goldCtaCls` / `goldCrownCls`) coupled with amber borders and backgrounds to highlight subscription value.
 
 ---
 
-## Folder Structure
+## 🛠️ Technology Stack
 
-```text
-DM-AUTOMATION/
-├── api/                          # Vercel Serverless Function handlers
-│   ├── activity.js               # Recent activity feed endpoint
-│   ├── admin.js                  # Admin management endpoints
-│   ├── auth.js                   # Instagram OAuth, Graph profile/media, Meta callbacks
-│   ├── billing.js                # Razorpay & Dodo checkout + billing webhooks
-│   ├── contacts.js               # Lead contacts & CSV export
-│   ├── dashboard.js              # Dashboard summary & metrics
-│   ├── flows.js                  # Visual automation flows CRUD
-│   ├── me.js                     # User profile, settings, & account deletion
-│   ├── session.js                # Edge country detection (/api/session)
-│   ├── triggers.js               # Keyword triggers CRUD
-│   ├── webhook.js                # Meta Instagram comments & DM webhook processor
-│   └── webhook.test.mjs          # Webhook handler unit tests
-├── server/                       # Shared backend logic & AWS Express adapter
-│   ├── awsServer.js              # Express server wrapping api/*.js for AWS/local dev
-│   ├── adminUtils.js             # Admin helpers (+ adminUtils.test.mjs)
-│   ├── billingConfig.js          # Plan pricing, currency & gateway config (+ .test.mjs)
-│   ├── contactsData.js           # Contact aggregation & formatting
-│   ├── dashboardMetrics.js       # Metric aggregation helpers (+ .test.mjs)
-│   ├── dodoApi.js                # Dodo Payments API & webhook verification
-│   ├── flowEngine.js             # Visual flow execution engine (+ .test.mjs)
-│   ├── index.js                  # Legacy local-dev server
-│   ├── instagramApi.js           # Meta Graph API v25.0 client (+ .test.mjs)
-│   ├── supabaseApi.js            # Supabase service-role client & helpers
-│   └── package.json              # Standalone server package manifest
-├── src/                          # React + TypeScript frontend
-│   ├── components/               # UI & marketing components
-│   │   ├── admin/                # Admin dashboard shared components
-│   │   ├── reviewer/             # Meta App Review demo components
-│   │   └── ui/                   # shadcn/ui component primitives
-│   ├── context/                  # React context providers (AuthContext.tsx)
-│   ├── hooks/                    # Custom hooks (use-mobile.tsx)
-│   ├── lib/                      # API client, Supabase client, Razorpay, tours, utils
-│   ├── pages/                    # Route pages (Dashboard, Signup, Admin, Legal, etc.)
-│   │   └── flows/                # Visual Flow Builder (@xyflow/react) modules
-│   ├── App.tsx                   # Route definitions & auth guards
-│   ├── index.css                 # Tailwind & theme tokens
-│   └── main.tsx                  # React entrypoint
-├── supabase/
-│   └── migrations/               # Ordered PostgreSQL & RLS migrations
-├── scripts/                      # Operational & seeding scripts
-│   ├── seed-admin.mjs            # Seed/promote an admin user
-│   └── seed-pro-user.mjs         # Seed a Pro test account
-├── public/                       # Static assets & brand-assets
-├── API_DOCS.md                   # Complete REST & webhook endpoint reference
-├── HANDOFF.md                    # Session handoff & environment notes
-├── IMPLEMENTATION_REPORT.md      # Feature implementation summary
-├── index.html                    # HTML shell & pre-paint theme script
-├── package.json                  # Frontend & root scripts/dependencies
-├── tailwind.config.ts            # Tailwind CSS configuration
-├── tsconfig*.json                # TypeScript configurations
-├── vercel.json                   # Vercel rewrites & security/CSP headers
-└── vite.config.ts                # Vite config & local /api proxy
-```
+* **Frontend**: React, TypeScript, Vite, Tailwind CSS, shadcn-ui, Framer Motion, Lucide icons.
+* **Backend**: Node.js, Express.
+* **Database & Authentication**: Supabase (PostgreSQL database, Auth, & Service Role API).
+* **Payment Gateway**: Razorpay (Subscriptions, Coupons, & Webhooks).
 
 ---
 
-## Technology Stack
-
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, `shadcn/ui`, `@xyflow/react`, Framer Motion, Lucide & Hugeicons, Recharts, `driver.js`
-- **Backend**: Node.js (ESM), Express 5 (`server/awsServer.js`), Vercel Serverless Functions (`api/`)
-- **Database & Auth**: Supabase (PostgreSQL, Auth, Service Role API, RPCs)
-- **Integrations**: Meta Instagram Business Login & Graph API `v25.0`, Razorpay, Dodo Payments
-
----
-
-## Local Development Setup
+## 💻 Local Development Setup
 
 ### Prerequisites
-- Node.js (v18+ recommended) and `npm`
+* Ensure you have Node.js and npm installed.
 
-### 1. Install Dependencies
-```bash
-npm install
-```
+### Installation Steps
 
-### 2. Configure Environment Variables
-Create a `.env` or `.env.local` file in the repository root.
+1. Clone the repository and navigate into it:
+   ```bash
+   git clone <YOUR_GIT_URL>
+   cd DmGennie
+   ```
 
-**Frontend (Vite):**
-```env
-VITE_SUPABASE_URL=https://your-project-id.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-VITE_RAZORPAY_KEY_ID=rzp_test_or_live_key
-# Optional: set only when frontend & backend are on separate origins
-# VITE_API_BASE_URL=http://localhost:3000
-```
+2. Install the project dependencies:
+   ```bash
+   npm install
+   ```
 
-**Backend (`api/*.js` & `server/awsServer.js`):**
+3. Create a `.env.local` or `.env` file in the root directory and specify your Supabase keys:
+   ```env
+   VITE_SUPABASE_URL=https://your-project.id.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-anon-key
+   ```
+
+4. Start the frontend development server:
+   ```bash
+   npm run dev
+   ```
+
+---
+
+## 🔑 Backend & Billing Configuration
+
+### 1. Admin Account Setup
+DM-GENIE supports a backend-verified admin role. Configure environment variables on the backend:
 ```env
 SUPABASE_URL=https://your-project-id.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-FRONTEND_URL=http://localhost:8080
+ADMIN_EMAIL=admin@dmgennie.in
+ADMIN_PASSWORD=your-strong-admin-password
+```
 
-# Meta / Instagram
-META_APP_SECRET=your-meta-app-secret
-INSTAGRAM_CLIENT_ID=your-ig-client-id
-INSTAGRAM_CLIENT_SECRET=your-ig-client-secret
-WEBHOOK_VERIFY_TOKEN=your-webhook-verify-token
-OAUTH_STATE_SECRET=your-oauth-state-secret
+Apply the admin roles migration in `supabase/migrations/20260528000000_admin_roles.sql` to create `public.user_roles`, and seed/update the admin user:
+```bash
+npm run seed:admin
+```
 
-# Billing (Razorpay / Dodo Payments)
-RAZORPAY_KEY_ID=rzp_test_or_live_key
-RAZORPAY_KEY_SECRET=your-razorpay-secret
-RAZORPAY_WEBHOOK_SECRET=your-razorpay-webhook-secret
+Admins logging in from `/signup` or `/signin` are redirected to the admin panel (`/admin`), while normal users are routed directly to `/dashboard`.
+
+### 2. Razorpay Pro Intro Offer Setup
+DM-GENIE supports a ₹1 first-month introductory offer, renewing at standard monthly prices thereafter.
+
+Add backend variables:
+```env
 PRO_MONTHLY_PRICE_INR=499
 PRO_ANNUAL_MONTHLY_PRICE_INR=399
 PRO_INTRO_FIRST_MONTH_INR=1
-RAZORPAY_PRO_MONTHLY_PLAN_ID=plan_xxxxx
+RAZORPAY_KEY_ID=rzp_live_or_test_key
+RAZORPAY_KEY_SECRET=your-razorpay-secret
+VITE_RAZORPAY_KEY_ID=rzp_live_or_test_key
+RAZORPAY_PRO_MONTHLY_PLAN_ID=plan_T3Eh01YnuLdoWF
+RAZORPAY_PRO_FIRST_MONTH_OFFER_ID=offer_xxxxx # optional
+RAZORPAY_WEBHOOK_SECRET=your-razorpay-webhook-secret
 ```
 
-### 3. Run Locally
-Start the backend API server on port `3000` (required for `/api/*`, `/webhook`, and `/auth/*` routes):
-```bash
-npm run start:aws
-```
-
-In a separate terminal, start the Vite frontend dev server on port `8080`:
-```bash
-npm run dev
-```
-
-### 4. Seed Admin / Pro Test Accounts (Optional)
-```bash
-# Requires SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
-npm run seed:admin
-
-# Requires PRO_TEST_EMAIL, PRO_TEST_PASSWORD
-npm run seed:pro
-```
-
----
-
-## Verification & Scripts
-
-| Command | Description |
-| :--- | :--- |
-| `npm run dev` | Start Vite dev server on `http://localhost:8080` |
-| `npm run build` | Build production frontend bundle to `dist/` |
-| `npm run start:aws` | Run Express backend (`server/awsServer.js`) on port `3000` |
-| `node server/billingConfig.test.mjs` | Run billing configuration unit tests |
-| `node server/flowEngine.test.mjs` | Run flow engine unit tests |
-| `node server/dashboardMetrics.test.mjs` | Run dashboard metrics unit tests |
-| `node server/instagramApi.test.mjs` | Run Instagram API helper unit tests |
-| `node server/adminUtils.test.mjs` | Run admin utility unit tests |
-| `node api/webhook.test.mjs` | Run webhook handler unit tests |
-
-For detailed endpoint contracts, payloads, and authentication requirements, see [API_DOCS.md](API_DOCS.md).
+Apply the migration in `supabase/migrations/20260528010000_pro_intro_offer.sql` to track if users have redeemed the intro offer. Point Razorpay webhooks to `/api/billing/webhook` to record `has_used_pro_intro_offer=true` on successful payment.

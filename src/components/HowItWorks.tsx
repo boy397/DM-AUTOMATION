@@ -15,9 +15,9 @@ export function HowItWorks() {
     <section id="how-it-works" className="relative bg-muted py-16 sm:py-20 lg:py-24">
       <div className="container mx-auto px-6 sm:px-8 lg:px-12">
         <div className="mb-16 text-center">
-          <div className="mb-5 text-sm font-black uppercase tracking-[0.18em] text-accent-blue">How it works</div>
+          <div className="mb-5 text-sm font-black uppercase tracking-[0.18em] text-brand">How it works</div>
           <h2 className="text-4xl font-black leading-tight text-foreground sm:text-5xl lg:text-6xl">
-            3 Easy Steps, <span className="text-accent-blue">Unlimited</span> Possibilities
+            3 Easy Steps, <span className="brand-gradient-text">Unlimited</span> Possibilities
           </h2>
         </div>
 
@@ -34,11 +34,11 @@ export function HowItWorks() {
                   viewport={{ once: true }}
                   className="text-center"
                 >
-                  <div className="mb-7 inline-flex rounded-control bg-accent-blue px-4 py-1.5 text-sm font-black uppercase tracking-wide text-white">
+                  <div className="mb-7 inline-flex rounded-control bg-gradient-to-r from-brand via-accent-violet to-accent-cyan px-4 py-1.5 text-sm font-black uppercase tracking-wide text-white shadow-rest">
                     Step {step.number}
                   </div>
-                  <div className="mx-auto mb-7 flex h-16 w-16 items-center justify-center text-accent-blue">
-                    <Icon className="h-12 w-12 stroke-[1.8]" />
+                  <div className="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-card border border-brand/15 bg-gradient-to-br from-brand/10 via-accent-violet/10 to-accent-cyan/10 text-brand">
+                    <Icon className="h-9 w-9 stroke-[1.8]" />
                   </div>
                   <h3 className="mb-4 text-3xl font-black text-foreground">{step.title}</h3>
                   <p className="mx-auto max-w-xs text-lg leading-relaxed text-muted-foreground">{step.description}</p>

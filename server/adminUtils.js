@@ -7,19 +7,44 @@ export function formatNumber(value) {
 export async function listAuthUsers(supabase) {
     const allUsers = [];
     let page = 1;
-    const perPage = 1000;
+    const perPage = 50;
 
-    while (true) {
-        const { data, error } = await supabase.auth.admin.listUsers({ page, perPage });
-        if (error) throw error;
+    try {
+        while (true) {
+            const { data, error } = await supabase.auth.admin.listUsers({ page, perPage });
+            if (error) throw error;
 
-        const users = data?.users || [];
-        allUsers.push(...users);
-        if (users.length < perPage) break;
-        page += 1;
+            const users = data?.users || [];
+            allUsers.push(...users);
+            if (users.length < perPage) break;
+            page += 1;
+        }
+        return allUsers;
+    } catch (err) {
+        console.warn('[adminUtils] listUsers failed, falling back to per-user lookup:', err?.message || err);
+        const [{ data: settingsRows }, { data: roleRows }] = await Promise.all([
+            supabase.from('user_settings').select('user_id,created_at'),
+            supabase.from('user_roles').select('user_id'),
+        ]);
+
+        const ids = Array.from(new Set([
+            ...(settingsRows || []).map((r) => r.user_id),
+            ...(roleRows || []).map((r) => r.user_id),
+        ].filter(Boolean)));
+
+        const results = await Promise.all(
+            ids.map(async (id) => {
+                try {
+                    const { data, error } = await supabase.auth.admin.getUserById(id);
+                    if (!error && data?.user) return data.user;
+                } catch {
+                    // skip unreadable row
+                }
+                return { id, email: 'unknown@user', user_metadata: {}, app_metadata: {}, created_at: null };
+            })
+        );
+        return results;
     }
-
-    return allUsers;
 }
 
 export function userDisplayName(user) {

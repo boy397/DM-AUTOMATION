@@ -9,7 +9,7 @@ type LoadingCardProps = {
   className?: string;
 };
 
-function DMGennieLoadingMark() {
+function DMGenieLoadingMark() {
   return (
     <div className="relative mx-auto flex h-16 w-16 items-center justify-center" aria-hidden="true">
       <div className="absolute inset-0 rounded-card border border-brand/20 bg-brand-soft" />
@@ -20,7 +20,7 @@ function DMGennieLoadingMark() {
 }
 
 export function LoadingCard({
-  title = "Loading DMGennie",
+  title = "Loading DM-GENIE",
   subtitle = "Preparing your Instagram automation workspace...",
   detail,
   className,
@@ -34,9 +34,9 @@ export function LoadingCard({
       role="status"
       aria-live="polite"
     >
-      <DMGennieLoadingMark />
+      <DMGenieLoadingMark />
       <div className="mt-6">
-        <p className="text-sm font-black uppercase tracking-[0.24em] text-brand">DMGennie</p>
+        <p className="text-sm font-black uppercase tracking-[0.24em] text-brand">DM-GENIE</p>
         <h1 className="mt-2 text-2xl font-black tracking-tight text-slate-900">{title}</h1>
         <p className="mt-3 text-sm leading-6 text-slate-500">{subtitle}</p>
         {detail ? (

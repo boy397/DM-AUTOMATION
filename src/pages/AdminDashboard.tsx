@@ -116,7 +116,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="dmg-dash min-h-screen bg-slate-50 text-slate-900">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 p-4 lg:flex-row xl:p-5">
         {/* Mobile navigation drawer */}
         {mobileNavOpen && (
@@ -125,10 +125,10 @@ export default function AdminDashboard() {
             <aside className="relative z-10 flex h-full w-[274px] flex-col bg-white p-5 shadow-raised">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-card bg-brand text-white">
+                  <div className="premium-button flex h-10 w-10 items-center justify-center rounded-card text-white">
                     <ShieldCheck className="h-5 w-5" />
                   </div>
-                  <p className="text-lg font-black">DMGennie Admin</p>
+                  <p className="text-lg font-black">DM-GENIE Admin</p>
                 </div>
                 <button type="button" onClick={() => setMobileNavOpen(false)} className="rounded-lg p-1.5 text-slate-500">
                   <X className="h-5 w-5" />
@@ -141,7 +141,7 @@ export default function AdminDashboard() {
                     to={item.path}
                     onClick={() => setMobileNavOpen(false)}
                     className={`flex h-11 items-center gap-3 rounded-card px-3 text-sm font-black transition ${
-                      section === item.key ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'
+                      section === item.key ? 'premium-button text-white' : 'text-slate-600 hover:bg-slate-50'
                     }`}
                   >
                     {item.icon}
@@ -156,11 +156,11 @@ export default function AdminDashboard() {
         {/* Desktop sidebar */}
         <aside className="hidden h-[calc(100vh-2rem)] w-[274px] shrink-0 flex-col rounded-panel border border-slate-200 bg-white p-5 shadow-raised lg:sticky lg:top-4 lg:flex">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-card bg-brand text-white">
+            <div className="premium-button flex h-11 w-11 items-center justify-center rounded-card text-white">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xl font-black tracking-tight">DMGennie</p>
+              <p className="text-xl font-black tracking-tight">DM-GENIE</p>
               <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Admin Console</p>
             </div>
           </div>
@@ -172,7 +172,7 @@ export default function AdminDashboard() {
                 to={item.path}
                 className={`flex h-11 items-center gap-3 rounded-card px-3 text-sm font-black transition ${
                   section === item.key
-                    ? 'bg-slate-900 text-white shadow-rest'
+                    ? 'premium-button text-white'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-card bg-emerald-500 text-sm font-black text-white transition hover:bg-emerald-600"
+              className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-card border border-rose-200 bg-rose-50/90 text-sm font-black text-rose-600 transition hover:border-rose-300 hover:bg-rose-100"
             >
               <LogOut className="h-4 w-4" />
               Logout
@@ -232,7 +232,7 @@ export default function AdminDashboard() {
               </button>
               <Link
                 to="/dashboard"
-                className="inline-flex h-10 items-center rounded-card bg-brand px-4 text-sm font-black text-white transition hover:bg-brand-hover"
+                className="premium-button inline-flex h-10 items-center rounded-card px-4 text-sm font-black text-white"
               >
                 Back to App
               </Link>

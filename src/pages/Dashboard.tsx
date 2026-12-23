@@ -19,6 +19,7 @@ import {
     ArrowRight,
     BarChart3,
     Bell,
+    Bookmark,
     Bot,
     Calendar,
     Check,
@@ -40,6 +41,7 @@ import {
     Gift,
     Hash,
     Headphones,
+    Heart,
     Home,
     Image as ImageIcon,
     Inbox,
@@ -61,6 +63,7 @@ import {
     Power,
     Radio,
     RefreshCw,
+    Repeat2,
     Search,
     Send,
     Settings,
@@ -90,6 +93,7 @@ import GlideSelect from "@/components/GlideSelect";
 import HoldButton from "@/components/HoldButton";
 import StaggeredMenu from "@/components/StaggeredMenu";
 import RubberSegment from "@/components/RubberSegment";
+import { LinkInBioSection } from "@/components/LinkInBioSection";
 
 interface Trigger {
     id: number;
@@ -205,7 +209,7 @@ interface ProOfferData {
     reason: string;
 }
 
-type Tab = "home" | "automations" | "contacts" | "inbox" | "analytics" | "referral" | "settings" | "help";
+type Tab = "home" | "automations" | "contacts" | "inbox" | "link-in-bio" | "analytics" | "referral" | "settings" | "help";
 type SettingsTab = "profile" | "instagram" | "billing" | "security" | "notifications";
 type AutomationDraft = {
     keyword: string;
@@ -591,6 +595,7 @@ const navItems: Array<{ key: Tab; label: string; icon: ReactNode }> = [
     { key: "automations", label: "Automations", icon: <Bot className="h-4 w-4" /> },
     { key: "contacts", label: "Contacts", icon: <Users className="h-4 w-4" /> },
     { key: "inbox", label: "Inbox", icon: <Inbox className="h-4 w-4" /> },
+    { key: "link-in-bio", label: "Link in Bio", icon: <Link2 className="h-4 w-4" /> },
     { key: "analytics", label: "Analytics", icon: <BarChart3 className="h-4 w-4" /> },
     { key: "referral", label: "Refer & Earn", icon: <Gift className="h-4 w-4" /> },
     { key: "settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
@@ -1296,7 +1301,7 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
             <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 py-2.5 backdrop-blur lg:hidden">
                 <Link to="/" className="flex items-center gap-2">
                     <BrandMark size={32} className="shrink-0" />
-                    <span className="text-[16px] font-black tracking-tight text-slate-900">DMGennie</span>
+                    <span className="text-[16px] font-black tracking-tight text-slate-900">DM-GENIE</span>
                 </Link>
                 <div className="flex items-center gap-2">
                     <ThemeToggle className="h-10 w-10" />
@@ -1351,6 +1356,9 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                                         proOffer={proOffer}
                                         activity={activity}
                                         accountPlan={accountPlan}
+                                        instagramPosts={instagramPosts}
+                                        handle={settings?.instagramHandle || "@dmgennie.in"}
+                                        onCreateFlow={() => openFlowBuilder()}
                                         onNavigate={setTab}
                                         onConnect={() => setConnectModalOpen(true)}
                                         onUpgrade={openUpgradeModal}
@@ -1407,6 +1415,12 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                                     />
                                 )}
                                 {tab === "inbox" && <InboxPage activity={activity} />}
+                                {tab === "link-in-bio" && (
+                                    <LinkInBioSection
+                                        defaultHandle={settings?.instagramHandle || "@dmgennie.in"}
+                                        defaultName={ownerName}
+                                    />
+                                )}
                                 {tab === "analytics" && (
                                     <AnalyticsPage
                                         stats={displayStats}
@@ -1681,7 +1695,7 @@ function Sidebar({
                 <Link to="/" className={cx("flex items-center gap-2.5 px-5 pt-5", collapsed && "lg:justify-center lg:px-0")}>
                     <BrandMark size={32} className="shrink-0" />
                     <span className={hideOnCollapse}>
-                        <span className="block text-[17px] font-black leading-5 tracking-tight text-slate-900">DMGennie</span>
+                        <span className="block text-[17px] font-black leading-5 tracking-tight text-slate-900">DM-GENIE</span>
                         <span className="mt-0.5 block text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">Creator Dashboard</span>
                     </span>
                 </Link>
@@ -1730,7 +1744,7 @@ function Sidebar({
                         </button>
                     )}
                     <div className={cx("flex gap-1.5", collapsed && "lg:flex-col lg:items-center")}>
-                        <button onClick={onLogout} title={collapsed ? "Logout" : undefined} className={cx("flex h-9 flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-[13px] font-black text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600", collapsed && "lg:px-0")}>
+                        <button onClick={onLogout} title={collapsed ? "Logout" : undefined} className={cx("flex h-9 flex-1 items-center justify-center gap-2 rounded-full border border-rose-200/80 bg-rose-50/70 px-4 text-[13px] font-black text-rose-600 transition hover:border-rose-300 hover:bg-rose-100 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/20", collapsed && "lg:px-0")}>
                             <LogOut className="h-4 w-4" /> <span className={hideOnCollapse}>Logout</span>
                         </button>
                         <ThemeToggle className="h-9 w-9 shrink-0" />
@@ -1815,7 +1829,14 @@ function SidebarPlanCompact({ usage, accountPlan, proOffer, onUpgrade }: { usage
     const [expanded, setExpanded] = useState(isPro);
 
     return (
-        <div className="rounded-card border border-slate-200 bg-slate-50 p-2.5">
+        <div
+            className={cx(
+                "rounded-card border p-2.5 transition-colors",
+                isPro
+                    ? "border-gold/70 bg-gradient-to-b from-white via-white to-[#FFF7DA] shadow-[0_8px_24px_-8px_rgba(232,197,108,0.45)] dark:border-gold/40 dark:from-[#161d2e] dark:to-[#231d10]"
+                    : "border-slate-200 bg-slate-50"
+            )}
+        >
             <button
                 type="button"
                 onClick={() => setExpanded((value) => !value)}
@@ -1827,7 +1848,10 @@ function SidebarPlanCompact({ usage, accountPlan, proOffer, onUpgrade }: { usage
                     <p className="text-[10px] font-bold leading-3 text-slate-500">Plan & usage</p>
                 </div>
                 <span className="flex items-center gap-1.5">
-                    <span className={cx("inline-flex h-6 items-center rounded-full bg-white px-2 text-[10px] font-black ring-1", isPro ? "text-emerald-700 ring-emerald-100" : isPaymentPending ? "text-amber-700 ring-amber-100" : "text-slate-500 ring-slate-200")}>{planLabel}</span>
+                    <span className={cx("inline-flex h-6 items-center gap-1 rounded-full px-2 text-[10px] font-black ring-1", isPro ? "bg-[#FFF7DA] text-[#8A5D17] ring-gold/70 dark:bg-gold/15 dark:text-[#F6DF98] dark:ring-gold/40" : isPaymentPending ? "bg-white text-amber-700 ring-amber-100" : "bg-white text-slate-500 ring-slate-200")}>
+                        {isPro && <Crown className="h-3 w-3 text-[#8A5D17] dark:text-[#F6DF98]" />}
+                        {planLabel}
+                    </span>
                     <ChevronDown className={cx("h-4 w-4 text-slate-400 transition-transform duration-200", expanded && "rotate-180")} />
                 </span>
             </button>
@@ -1840,12 +1864,12 @@ function SidebarPlanCompact({ usage, accountPlan, proOffer, onUpgrade }: { usage
             >
                 <div className="overflow-hidden">
                     <div className="space-y-1.5">
-                        <CompactUsageLine icon={<Send className="h-3.5 w-3.5" />} label="DMs" value={formatUsage(usage.dmsThisMonth, usage.dmLimit)} progress={dmsProgress} />
-                        <CompactUsageLine icon={<User className="h-3.5 w-3.5" />} label="Contacts" value={formatUsage(usage.contactsThisMonth, usage.contactLimit)} progress={contactsProgress} />
+                        <CompactUsageLine icon={<Send className="h-3.5 w-3.5" />} label="DMs" value={formatUsage(usage.dmsThisMonth, usage.dmLimit)} progress={dmsProgress} golden={isPro} />
+                        <CompactUsageLine icon={<User className="h-3.5 w-3.5" />} label="Contacts" value={formatUsage(usage.contactsThisMonth, usage.contactLimit)} progress={contactsProgress} golden={isPro} />
                     </div>
 
                     {isPro ? (
-                        <div className="mt-2 rounded-control bg-emerald-50 px-2.5 py-2 text-[10.5px] font-bold leading-4 text-emerald-700 ring-1 ring-emerald-100">
+                        <div className="mt-2 rounded-control bg-white/90 px-2.5 py-2 text-[10.5px] font-bold leading-4 text-[#8A5D17] ring-1 ring-gold/70 dark:bg-gold/10 dark:text-gold">
                             <span className="font-black">Pro active.</span> {renewalLabel ? `Renews on ${renewalLabel}.` : "All Pro features unlocked."}
                         </div>
                     ) : (
@@ -1869,18 +1893,21 @@ function SidebarPlanCompact({ usage, accountPlan, proOffer, onUpgrade }: { usage
     );
 }
 
-function CompactUsageLine({ icon, label, value, progress }: { icon: ReactNode; label: string; value: string; progress: number }) {
+function CompactUsageLine({ icon, label, value, progress, golden = false }: { icon: ReactNode; label: string; value: string; progress: number; golden?: boolean }) {
     return (
         <div>
             <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="text-brand">{icon}</span>
+                    <span className={golden ? "text-[#B68422] dark:text-gold" : "text-brand"}>{icon}</span>
                     {label}
                 </span>
                 <span className="font-black text-slate-900">{value}</span>
             </div>
             <div className="h-1 rounded-full bg-white">
-                <div className="h-full rounded-full bg-brand" style={{ width: `${progress}%` }} />
+                <div
+                    className={cx("h-full rounded-full", golden ? "bg-gradient-to-r from-[#C8962E] via-[#E8C56C] to-[#F3D98B]" : "bg-brand")}
+                    style={{ width: `${progress}%` }}
+                />
             </div>
         </div>
     );
@@ -1895,6 +1922,9 @@ function HomePage({
     proOffer,
     activity,
     accountPlan,
+    instagramPosts,
+    handle,
+    onCreateFlow,
     onNavigate,
     onConnect,
     onUpgrade,
@@ -1907,6 +1937,9 @@ function HomePage({
     proOffer: ProOfferData;
     activity: LogEntry[];
     accountPlan: AccountPlanState;
+    instagramPosts: InstagramMedia[];
+    handle: string;
+    onCreateFlow: () => void;
     onNavigate: (tab: Tab) => void;
     onConnect: () => void;
     onUpgrade: () => void;
@@ -1953,7 +1986,141 @@ function HomePage({
             </div>
 
             <MetricGrid stats={stats} leadsCollected={leadsCollected} activity={activity} />
+
+            <RecentPostsSection
+                posts={instagramPosts}
+                handle={handle}
+                connected={connected}
+                onCreateFlow={onCreateFlow}
+                onConnect={onConnect}
+            />
         </div>
+    );
+}
+
+const fallbackRecentPosts = [
+    {
+        id: "sample-1",
+        caption: "Comment GUIDE below and I'll send you the exact Instagram DM automation workflow.",
+        mediaUrl: "/brand-assets/boost-engagement.png",
+    },
+    {
+        id: "sample-2",
+        caption: "Turn every reel comment into an instant DM lead capture flow — 24/7 on autopilot.",
+        mediaUrl: "/brand-assets/convert-followers.png",
+    },
+    {
+        id: "sample-3",
+        caption: "Drop LINK in the comments to grab our creator growth checklist automatically.",
+        mediaUrl: "/brand-assets/meta-tech-provider-panel.png",
+    },
+];
+
+function RecentPostsSection({
+    posts,
+    handle,
+    connected,
+    onCreateFlow,
+    onConnect,
+}: {
+    posts: InstagramMedia[];
+    handle: string;
+    connected: boolean;
+    onCreateFlow: () => void;
+    onConnect: () => void;
+}) {
+    const displayPosts = posts.length > 0
+        ? posts.slice(0, 3).map((p) => ({
+            id: p.id,
+            caption: p.caption || "Automated DM flow ready for this post.",
+            mediaUrl: p.thumbnailUrl || p.mediaUrl || "",
+        }))
+        : fallbackRecentPosts;
+
+    return (
+        <section className="space-y-4 pt-1">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 className="text-[20px] font-black tracking-tight text-slate-950">Recent posts</h2>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-500">
+                        Pick a post, set a keyword, and turn commenters into DMs — without lifting a finger.
+                    </p>
+                </div>
+                {!connected && posts.length === 0 && (
+                    <button
+                        type="button"
+                        onClick={onConnect}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-black text-slate-700 transition hover:border-brand/30 hover:text-brand"
+                    >
+                        <Instagram className="h-3.5 w-3.5" />
+                        Connect Instagram for live posts
+                    </button>
+                )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {displayPosts.map((post) => (
+                    <article
+                        key={post.id}
+                        className="flex flex-col overflow-hidden rounded-card border border-slate-200 bg-white shadow-rest transition hover:border-brand/30 hover:shadow-raised"
+                    >
+                        {/* IG card header */}
+                        <div className="flex items-center justify-between px-3.5 py-2.5">
+                            <div className="flex items-center gap-2">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-brand via-accent-violet to-accent-cyan p-[2px]">
+                                    <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-[10px] font-black text-brand">
+                                        {handle.replace("@", "").charAt(0).toUpperCase() || "D"}
+                                    </span>
+                                </span>
+                                <span className="text-xs font-black text-slate-900">{handle}</span>
+                            </div>
+                            <MoreHorizontal className="h-4 w-4 text-slate-400" />
+                        </div>
+
+                        {/* Media */}
+                        <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-950">
+                            {post.mediaUrl ? (
+                                <img
+                                    src={post.mediaUrl}
+                                    alt={post.caption}
+                                    className="h-full w-full object-cover"
+                                    loading="lazy"
+                                />
+                            ) : (
+                                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand/20 via-accent-violet/20 to-accent-cyan/20 text-slate-400">
+                                    <ImageIcon className="h-10 w-10" />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* IG action icons + caption + CTA */}
+                        <div className="flex flex-1 flex-col p-3.5">
+                            <div className="flex items-center justify-between text-slate-500">
+                                <div className="flex items-center gap-3">
+                                    <Heart className="h-4 w-4" />
+                                    <MessageCircle className="h-4 w-4" />
+                                    <Repeat2 className="h-4 w-4" />
+                                    <Send className="h-4 w-4" />
+                                </div>
+                                <Bookmark className="h-4 w-4" />
+                            </div>
+
+                            <p className="mt-2.5 line-clamp-2 flex-1 text-xs font-medium leading-relaxed text-slate-600">
+                                {post.caption}
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={onCreateFlow}
+                                className="premium-button mt-3.5 flex h-10 w-full items-center justify-center rounded-full px-4 text-xs font-black text-white"
+                            >
+                                Create flow for this post
+                            </button>
+                        </div>
+                    </article>
+                ))}
+            </div>
+        </section>
     );
 }
 
@@ -2157,8 +2324,8 @@ const FOLLOW_UP_WINDOW_LABEL = "24 hours";
 const FOLLOW_UP_POLICY_NOTE = "Meta policy allows replies only within 24 hours of the user's last message. To stay safely inside the window, follow-ups are sent at 23 hours 50 minutes.";
 
 const tonePalette: Record<string, { bg: string; text: string; stroke: string }> = {
-    indigo: { bg: "bg-brand-soft", text: "text-brand", stroke: "#C13584" },
-    purple: { bg: "bg-brand-soft", text: "text-brand", stroke: "#C13584" },
+    indigo: { bg: "bg-brand-soft", text: "text-brand", stroke: "#312be5" },
+    purple: { bg: "bg-brand-soft", text: "text-brand", stroke: "#312be5" },
     green: { bg: "bg-emerald-50", text: "text-emerald-600", stroke: "#10B981" },
     blue: { bg: "bg-sky-50", text: "text-sky-600", stroke: "#0EA5E9" },
     amber: { bg: "bg-amber-50", text: "text-amber-600", stroke: "#F59E0B" },
@@ -2983,7 +3150,7 @@ function ConfirmInstagramDisconnectModal({ onCancel, onConfirm }: { onCancel: ()
                 </span>
                 <h2 className="mt-5 text-2xl font-black text-slate-900">Disconnect Instagram?</h2>
                 <p className="mx-auto mt-2 max-w-md text-sm font-semibold leading-6 text-slate-500">
-                    DMGennie will stop sending automation messages until you reconnect this Instagram account.
+                    DM-GENIE will stop sending automation messages until you reconnect this Instagram account.
                 </p>
                 <div className="mt-6 flex flex-col-reverse justify-center gap-2 sm:flex-row">
                     <SecondaryButton onClick={onCancel}>Cancel</SecondaryButton>
@@ -3712,7 +3879,7 @@ function AutomationBuilder({
 
                     {/* Public replies (keyword-style chips) */}
                     {showsCommentReplies && (
-                        <BuilderCard title="Public comment replies" subtitle="Optional. DMGennie can also post a public reply under the comment. Add a few so replies feel natural.">
+                        <BuilderCard title="Public comment replies" subtitle="Optional. DM-GENIE can also post a public reply under the comment. Add a few so replies feel natural.">
                             <InlineReplySetup
                                 replies={commentReplies}
                                 onAdd={(value) => setCommentReplies((prev) => prev.some((item) => item.toLowerCase() === value.toLowerCase()) ? prev : [...prev, value])}
@@ -3762,7 +3929,7 @@ function AutomationBuilder({
                     </BuilderCard>
 
                     {/* Failed Message Protocol */}
-                    <BuilderCard title="If a DM can't be delivered" subtitle="Sometimes Instagram blocks a DM (closed inbox, restrictions, etc.). Choose what DMGennie should try instead.">
+                    <BuilderCard title="If a DM can't be delivered" subtitle="Sometimes Instagram blocks a DM (closed inbox, restrictions, etc.). Choose what DM-GENIE should try instead.">
                         <div className="mb-3 flex items-center justify-between gap-3">
                             <p className="text-xs font-semibold text-slate-500">Turn on a fallback so you never miss a lead.</p>
                             <ToggleSwitch active={failedProtocolEnabled} onClick={() => setFailedProtocolEnabled(!failedProtocolEnabled)} />
@@ -4113,7 +4280,7 @@ function ContentSelectorModal({ kind, items, initialSelected, isOccupied, onClos
                 {filters.length > 1 && (
                     <div className="flex flex-wrap gap-2">
                         {filters.map((item) => (
-                            <button key={item} onClick={() => setFilter(item)} className={cx("rounded-full px-4 py-2 text-xs font-black transition", filter === item ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-500 hover:bg-slate-100")}>{item}</button>
+                            <button key={item} onClick={() => setFilter(item)} className={cx("rounded-full px-4 py-2 text-xs font-black transition", filter === item ? "premium-button text-white" : "bg-slate-50 text-slate-500 hover:bg-slate-100")}>{item}</button>
                         ))}
                     </div>
                 )}
@@ -4330,7 +4497,7 @@ function AutomationSuccessModal({ onClose }: { onClose: () => void }) {
                     <CheckCircle2 className="h-8 w-8" />
                 </span>
                 <h2 className="mt-5 text-2xl font-black text-slate-900">Automation is live</h2>
-                <p className="mx-auto mt-2 max-w-md text-sm font-semibold leading-6 text-slate-500">DMGennie will now respond when your trigger is matched.</p>
+                <p className="mx-auto mt-2 max-w-md text-sm font-semibold leading-6 text-slate-500">DM-GENIE will now respond when your trigger is matched.</p>
                 <div className="mt-6 flex justify-center">
                     <PrimaryButton onClick={onClose}>View automation</PrimaryButton>
                 </div>
@@ -4898,7 +5065,7 @@ function ContactsPage({
                                 className={cx(
                                     "inline-flex h-8 items-center rounded-full px-3 text-xs font-black transition",
                                     segment === item
-                                        ? "bg-slate-900 text-white shadow-rest"
+                                        ? "premium-button text-white"
                                         : "bg-slate-50 text-slate-600 ring-1 ring-slate-200 hover:bg-white hover:text-slate-900"
                                 )}
                             >
@@ -4931,7 +5098,7 @@ function ContactsPage({
                 <div className="flex flex-col gap-2 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 className="text-lg font-black text-slate-950">Captured leads</h2>
-                        <p className="text-sm font-semibold text-slate-500">A lightweight Instagram CRM for every lead DMGennie captures.</p>
+                        <p className="text-sm font-semibold text-slate-500">A lightweight Instagram CRM for every lead DM-GENIE captures.</p>
                     </div>
                     <button onClick={() => exportContacts("all")} className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-slate-50 px-3 text-xs font-black text-slate-600 ring-1 ring-slate-200 transition hover:bg-white">
                         {accountPlan.featureAccess.exportCsv ? <Download className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
@@ -5437,7 +5604,7 @@ function InboxPage({ activity }: { activity: LogEntry[] }) {
                     <span className="mt-6 flex h-16 w-16 items-center justify-center rounded-card bg-slate-950 text-white shadow-raised">
                         <Inbox className="h-7 w-7" />
                     </span>
-                    <h2 className="mt-5 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">DMGennie Inbox is being prepared</h2>
+                    <h2 className="mt-5 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">DM-GENIE Inbox is being prepared</h2>
                     <p className="mt-3 max-w-xl text-sm font-semibold leading-6 text-slate-500">
                         Soon you will be able to see Instagram conversations, automation replies, lead captures, and follow-ups in one clean workspace.
                     </p>
@@ -5644,7 +5811,7 @@ function AnalyticsPage({
                         }}
                         className={cx(
                             "whitespace-nowrap rounded-control px-4 py-2.5 text-sm font-black transition",
-                            activeTab === tab ? "bg-slate-950 text-white shadow-raised" : "text-slate-500 hover:bg-slate-50 hover:text-slate-950"
+                            activeTab === tab ? "premium-button text-white" : "text-slate-500 hover:bg-slate-50 hover:text-slate-950"
                         )}
                     >
                         <span className="inline-flex items-center gap-2">{tab}{analyticsLocked && tab !== "Performance" && <Lock className="h-3.5 w-3.5" />}</span>
@@ -5972,7 +6139,7 @@ function FailedDmHelpCard() {
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                     <h3 className="font-black text-slate-950">Troubleshooting Failed DMs</h3>
-                    <p className="mt-1 text-sm font-semibold text-slate-600">Common reasons and what DMGennie can help you review.</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-600">Common reasons and what DM-GENIE can help you review.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {reasons.map((reason) => <span key={reason} className="rounded-full bg-white px-3 py-1.5 text-xs font-black text-amber-700 ring-1 ring-amber-100">{reason}</span>)}
@@ -6520,7 +6687,7 @@ function ReferralPage({ preview = false }: { preview?: boolean }) {
     };
 
     const shareOn = (channel: "whatsapp" | "x" | "linkedin" | "email") => {
-        const text = `Try DMGennie for Instagram DM automation. Use my referral link: ${referralLink}`;
+        const text = `Try DM-GENIE for Instagram DM automation. Use my referral link: ${referralLink}`;
         const encodedText = encodeURIComponent(text);
         const encodedUrl = encodeURIComponent(referralLink);
 
@@ -6528,7 +6695,7 @@ function ReferralPage({ preview = false }: { preview?: boolean }) {
         if (channel === "x") window.open(`https://twitter.com/intent/tweet?text=${encodedText}`, "_blank", "noopener,noreferrer");
         if (channel === "linkedin") window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`, "_blank", "noopener,noreferrer");
         if (channel === "email") {
-            window.location.href = `mailto:?subject=${encodeURIComponent("Try DMGennie")}&body=${encodedText}`;
+            window.location.href = `mailto:?subject=${encodeURIComponent("Try DM-GENIE")}&body=${encodedText}`;
             showToast("Invite email opened");
         }
     };
@@ -6542,9 +6709,9 @@ function ReferralPage({ preview = false }: { preview?: boolean }) {
             if (!filled) return "";
             const x = 24 + (index % 7) * 18;
             const y = 24 + Math.floor(index / 7) * 18;
-            return `<rect x="${x}" y="${y}" width="14" height="14" rx="3" fill="#C13584"/>`;
+            return `<rect x="${x}" y="${y}" width="14" height="14" rx="3" fill="#312be5"/>`;
         }).join("");
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="28" fill="white"/><rect x="10" y="10" width="160" height="160" rx="24" fill="#F7F5FF" stroke="#E5E7EB"/>${squares}<text x="90" y="164" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#0F172A">DMGennie</text></svg>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="28" fill="white"/><rect x="10" y="10" width="160" height="160" rx="24" fill="#F7F5FF" stroke="#E5E7EB"/>${squares}<text x="90" y="164" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#0F172A">DM-GENIE</text></svg>`;
         const blob = new Blob([svg], { type: "image/svg+xml" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -6605,7 +6772,7 @@ function ReferralPage({ preview = false }: { preview?: boolean }) {
     return (
         <PageShell
             title="Refer & Earn"
-            subtitle="Earn 25% commission when your referrals upgrade to a paid DMGennie plan."
+            subtitle="Earn 25% commission when your referrals upgrade to a paid DM-GENIE plan."
             tourKey="referral"
             action={
                 <div className="flex flex-wrap items-center gap-2">
@@ -6644,7 +6811,7 @@ function ReferralPage({ preview = false }: { preview?: boolean }) {
                             onClick={() => setActiveTab(tab)}
                             className={cx(
                                 "whitespace-nowrap rounded-control px-4 py-2 text-sm font-black transition",
-                                activeTab === tab ? "bg-slate-950 text-white shadow-rest" : "text-slate-500 hover:bg-slate-50 hover:text-slate-950"
+                                activeTab === tab ? "premium-button text-white" : "text-slate-500 hover:bg-slate-50 hover:text-slate-950"
                             )}
                         >
                             {tab}
@@ -6720,7 +6887,7 @@ function ReferralPage({ preview = false }: { preview?: boolean }) {
                         <IconButton title="Close" onClick={() => setPublicPreviewOpen(false)}><X className="h-5 w-5" /></IconButton>
                     </div>
                     <div className="mt-5 rounded-card border border-slate-200 bg-brand-soft p-5">
-                        <p className="text-xs font-black uppercase tracking-[0.12em] text-brand">DMGennie referral</p>
+                        <p className="text-xs font-black uppercase tracking-[0.12em] text-brand">DM-GENIE referral</p>
                         <h4 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Automate Instagram DMs from comments</h4>
                         <p className="mt-3 max-w-xl text-sm font-semibold leading-6 text-slate-600">You were invited with referral code <span className="font-black text-slate-950">{referralCode}</span>. Start free, then upgrade when you are ready.</p>
                         <div className="mt-4 rounded-card bg-white p-3 text-sm font-black text-slate-700">{referralLink}</div>
@@ -6819,8 +6986,8 @@ function ReferralHeroCard({
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
                         <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-white/75">Partner program</span>
-                        <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Share DMGennie. Earn 25%.</h2>
-                        <p className="mt-3 max-w-2xl text-sm font-semibold leading-6 text-white/70">Invite creators to DMGennie and earn 25% commission when they upgrade after their trial.</p>
+                        <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Share DM-GENIE. Earn 25%.</h2>
+                        <p className="mt-3 max-w-2xl text-sm font-semibold leading-6 text-white/70">Invite creators to DM-GENIE and earn 25% commission when they upgrade after their trial.</p>
                     </div>
                     <div className="rounded-card border border-white/15 bg-white/10 p-4 backdrop-blur">
                         <div className="flex items-center gap-3">
@@ -6854,8 +7021,8 @@ function ReferralHeroCard({
 
 function HowReferralWorks() {
     const steps = [
-        ["Share your referral link", "Copy and share your DMGennie referral link with creators."],
-        ["Creator joins DMGennie", "Anyone who signs up using your link becomes your referral."],
+        ["Share your referral link", "Copy and share your DM-GENIE referral link with creators."],
+        ["Creator joins DM-GENIE", "Anyone who signs up using your link becomes your referral."],
         ["They finish trial and upgrade", "When they buy a paid subscription after trial, you earn 25% commission."],
         ["You get paid", "Verified earnings become withdrawable after the holding period."],
     ];
@@ -7081,7 +7248,7 @@ function PayoutHistoryTable({ payouts }: { payouts: PayoutRecord[] }) {
 
 function ReferralFaq({ openIndex, onOpen }: { openIndex: number; onOpen: (index: number) => void }) {
     const faqs = [
-        ["How much can I earn?", "You earn 25% commission when your referred users upgrade to a paid DMGennie plan."],
+        ["How much can I earn?", "You earn 25% commission when your referred users upgrade to a paid DM-GENIE plan."],
         ["Do I earn during free trial?", "No. Commission is created only after your referral successfully pays for a subscription."],
         ["When does commission become available?", "Commission is first marked pending and becomes withdrawable after the verification or holding period."],
         ["What is the minimum payout?", "The minimum payout amount is ₹500."],
@@ -7366,7 +7533,7 @@ function SettingsPage(props: {
                                 onClick={() => props.onSettingsTab(item.key)}
                                 className={cx(
                                     "flex min-w-max items-center gap-3 rounded-card px-4 py-2.5 text-left text-sm font-black transition lg:w-full",
-                                    props.settingsTab === item.key ? "bg-slate-950 text-white shadow-rest" : "text-slate-600 hover:bg-slate-50"
+                                    props.settingsTab === item.key ? "premium-button text-white" : "text-slate-600 hover:bg-slate-50"
                                 )}
                             >
                                 {item.icon}
@@ -7470,7 +7637,7 @@ function SettingsPage(props: {
                                     onAction={props.onConnect}
                                 />
                             )}
-                            <p className="px-1 text-xs font-semibold text-slate-400">Need to manage multiple Instagram accounts? That's available on Enterprise — <a href="mailto:support@dmgennie.in?subject=DMGennie%20Enterprise%20Plan" className="font-black text-slate-600 underline">contact us</a>.</p>
+                            <p className="px-1 text-xs font-semibold text-slate-400">Need to manage multiple Instagram accounts? That's available on Enterprise — <a href="mailto:support@dmgennie.in?subject=DM-GENIE%20Enterprise%20Plan" className="font-black text-slate-600 underline">contact us</a>.</p>
                         </div>
                     )}
                     {props.settingsTab === "billing" && (
@@ -7517,13 +7684,13 @@ function SettingsPage(props: {
                                     <ShieldCheck className="mt-1 h-6 w-6 shrink-0 text-emerald-600" />
                                     <div>
                                         <h3 className="font-black text-slate-950">Secure OAuth Authentication</h3>
-                                        <p className="mt-1 text-sm font-semibold leading-6 text-slate-500">DMGennie uses official Meta OAuth for Instagram and never stores Instagram passwords.</p>
+                                        <p className="mt-1 text-sm font-semibold leading-6 text-slate-500">DM-GENIE uses official Meta OAuth for Instagram and never stores Instagram passwords.</p>
                                     </div>
                                 </div>
                             </div>
                             <div className="rounded-card border border-slate-100 bg-white p-4">
                                 <h3 className="font-black text-slate-950">Password</h3>
-                                <p className="mt-1 text-sm font-semibold text-slate-500">Update your DMGennie account password for email login.</p>
+                                <p className="mt-1 text-sm font-semibold text-slate-500">Update your DM-GENIE account password for email login.</p>
                                 <div className="mt-4 grid gap-4 md:grid-cols-3">
                                     <Field label="Current password" type="password" value={passwordDraft.current} onChange={(value) => setPasswordDraft({ ...passwordDraft, current: value })} />
                                     <Field label="New password" type="password" value={passwordDraft.next} onChange={(value) => setPasswordDraft({ ...passwordDraft, next: value })} />
@@ -7539,9 +7706,9 @@ function SettingsPage(props: {
                                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                     <div>
                                         <h3 className="font-black text-rose-700">Danger Zone</h3>
-                                        <p className="mt-1 text-sm font-semibold leading-6 text-slate-600">Permanently delete your DMGennie account and all its data after re-confirming your identity. This cannot be undone.</p>
+                                        <p className="mt-1 text-sm font-semibold leading-6 text-slate-600">Permanently delete your DM-GENIE account and all its data after re-confirming your identity. This cannot be undone.</p>
                                     </div>
-                                    <DangerButton onClick={() => setDeleteOpen(true)}><Trash2 className="h-4 w-4" /> Delete DMGennie Account</DangerButton>
+                                    <DangerButton onClick={() => setDeleteOpen(true)}><Trash2 className="h-4 w-4" /> Delete DM-GENIE Account</DangerButton>
                                 </div>
                             </div>
                         </div>
@@ -7552,7 +7719,7 @@ function SettingsPage(props: {
                             <ToggleRow title="Email me when automation fails" copy="Get notified when a message cannot be delivered." active={notifications.automationFailures} onClick={() => setNotifications({ ...notifications, automationFailures: !notifications.automationFailures })} />
                             <ToggleRow title="Email me when a lead is captured" copy="Know when a contact shares their email or details." active={notifications.leadCaptured} onClick={() => setNotifications({ ...notifications, leadCaptured: !notifications.leadCaptured })} />
                             <ToggleRow title="Email me weekly analytics summary" copy="Receive a digest of messages, clicks, and leads." active={notifications.weeklySummary} onClick={() => setNotifications({ ...notifications, weeklySummary: !notifications.weeklySummary })} />
-                            <ToggleRow title="Product updates" copy="Occasional updates about new DMGennie features." active={notifications.productUpdates} onClick={() => setNotifications({ ...notifications, productUpdates: !notifications.productUpdates })} />
+                            <ToggleRow title="Product updates" copy="Occasional updates about new DM-GENIE features." active={notifications.productUpdates} onClick={() => setNotifications({ ...notifications, productUpdates: !notifications.productUpdates })} />
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                 <p className="text-xs font-semibold text-slate-500">{notificationsDirty ? "You have unsaved notification changes." : "Notification preferences are up to date."}</p>
                                 <PrimaryButton onClick={saveNotifications} disabled={!notificationsDirty}>Save Notifications</PrimaryButton>
@@ -7569,7 +7736,7 @@ function SettingsPage(props: {
                             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-card bg-rose-50 text-rose-600 ring-1 ring-rose-100">
                             <AlertTriangle className="h-6 w-6" />
                             </span>
-                            <h2 className="mt-5 text-2xl font-black text-slate-950">Delete DMGennie Account?</h2>
+                            <h2 className="mt-5 text-2xl font-black text-slate-950">Delete DM-GENIE Account?</h2>
                             <p className="mx-auto mt-2 max-w-lg text-sm font-semibold leading-6 text-slate-500">
                                 This permanently deletes <span className="font-black text-slate-700">{profileSaved.email || "your account"}</span> and all its automations, contacts, and activity. This cannot be undone.
                             </p>
@@ -7739,7 +7906,7 @@ function HelpPage({ query, openFaq, onQuery, onOpenFaq }: { query: string; openF
 
     return (
         <div className="w-full max-w-[1500px] mx-auto">
-            <PageShell title="Help & Support" subtitle="Get in touch with the DMGennie team.">
+            <PageShell title="Help & Support" subtitle="Get in touch with the DM-GENIE team.">
                 {/* ERROR ALERT - PROFESSIONAL DESIGN */}
                 {showErrorAlert && (
                     <div className="fixed top-6 right-6 z-[100] animate-in slide-in-from-top-2 fade-in duration-300">

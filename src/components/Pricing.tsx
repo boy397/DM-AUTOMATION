@@ -133,7 +133,7 @@ export function Pricing() {
       return
     }
     if (planName === 'Enterprise') {
-      window.location.href = 'mailto:support@dmgennie.in?subject=DMGennie%20Enterprise%20Plan'
+      window.location.href = 'mailto:support@dmgennie.in?subject=DM-GENIE%20Enterprise%20Plan'
       return
     }
     if (planName === 'Pro' && pricing.proIntroOffer.isPro) {
@@ -175,21 +175,27 @@ export function Pricing() {
   return (
     <section id="pricing" className="relative overflow-hidden bg-background py-16 sm:py-20 lg:py-24">
       <div className="container relative mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="mx-auto mb-10 max-w-3xl text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5 }}
+          className="mx-auto mb-10 max-w-3xl text-center"
+        >
           <div className="mb-4 text-sm font-black uppercase tracking-[0.18em] text-brand">Pricing</div>
-          <h2 className="text-4xl font-black leading-tight text-slate-900 sm:text-5xl">
+          <h2 className="text-4xl font-black leading-tight text-foreground sm:text-5xl">
             Simple pricing for serious growth
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg font-medium leading-relaxed text-slate-500">
+          <p className="mx-auto mt-4 max-w-2xl text-lg font-medium leading-relaxed text-muted-foreground">
             Start free, upgrade when your Instagram automation volume grows, and stay protected with fair usage.
           </p>
-        </div>
+        </motion.div>
 
-        <div className="mx-auto mb-16 flex w-fit items-center gap-4 rounded-card border border-white/80 bg-white/75 px-5 py-3 backdrop-blur">
+        <div className="mx-auto mb-16 flex w-fit items-center gap-4 rounded-card border border-border bg-card/80 px-5 py-3 shadow-rest backdrop-blur">
           <button
             type="button"
             onClick={() => setBilling('monthly')}
-            className={`text-base font-bold transition-colors ${billing === 'monthly' ? 'text-slate-900' : 'text-slate-500'}`}
+            className={`text-base font-bold transition-colors ${billing === 'monthly' ? 'text-foreground' : 'text-muted-foreground'}`}
           >
             Monthly
           </button>
@@ -210,7 +216,7 @@ export function Pricing() {
           <button
             type="button"
             onClick={() => setBilling('yearly')}
-            className={`text-base font-bold transition-colors ${billing === 'yearly' ? 'text-slate-900' : 'text-slate-500'}`}
+            className={`text-base font-bold transition-colors ${billing === 'yearly' ? 'text-foreground' : 'text-muted-foreground'}`}
           >
             Annual
           </button>
@@ -218,7 +224,7 @@ export function Pricing() {
         </div>
 
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-7 lg:grid-cols-3">
-          {plans.map((plan) => (
+          {plans.map((plan, index) => (
             (() => {
               const isPro = plan.name === 'Pro'
               const proActive = isPro && pricing.proIntroOffer.isPro
@@ -257,10 +263,15 @@ export function Pricing() {
               return (
             <motion.div
               key={plan.name}
-              className={`relative flex min-h-[580px] flex-col overflow-hidden rounded-panel border p-8 shadow-raised sm:p-10 ${
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: index * 0.08 }}
+              whileHover={{ y: -4 }}
+              className={`relative flex min-h-[580px] flex-col overflow-hidden rounded-panel border p-8 transition-shadow duration-300 sm:p-10 ${
                 plan.highlight
-                  ? 'border-white/20 bg-brand text-white lg:-mt-5 lg:min-h-[640px]'
-                  : 'border-white/80 bg-white/86 text-slate-900 backdrop-blur'
+                  ? 'border-white/25 bg-gradient-to-br from-[#312be5] via-[#5b21b6] to-[#0891b2] text-white shadow-[0_24px_64px_-12px_rgba(49,43,229,0.45),0_12px_32px_-8px_rgba(6,182,212,0.28)] ring-1 ring-white/25 lg:-mt-5 lg:min-h-[640px]'
+                  : 'border-border bg-card/90 text-foreground shadow-raised backdrop-blur dark:bg-card'
               }`}
             >
               {plan.highlight && (
@@ -277,18 +288,18 @@ export function Pricing() {
               {!plan.highlight && <div className="mb-7 h-8" />}
 
               <div className="relative text-center">
-                <h3 className={`text-3xl font-black ${plan.highlight ? 'text-white' : 'text-slate-900'}`}>
+                <h3 className={`text-3xl font-black ${plan.highlight ? 'text-white' : 'text-foreground'}`}>
                   {plan.name}
                 </h3>
                 <div className="mt-8">
                   <span className={`text-6xl font-black tracking-tight sm:text-7xl ${
-                    plan.highlight ? 'text-white' : plan.name === 'Enterprise' ? 'text-5xl sm:text-6xl text-slate-900' : 'text-slate-900'
+                    plan.highlight ? 'text-white' : plan.name === 'Enterprise' ? 'text-5xl sm:text-6xl text-foreground' : 'text-foreground'
                   }`}>
                     {price}
                   </span>
                 </div>
                 {plan.suffix && (
-                  <div className={`mt-3 text-lg font-semibold ${plan.highlight ? 'text-white/78' : 'text-slate-500'}`}>
+                  <div className={`mt-3 text-lg font-semibold ${plan.highlight ? 'text-white/78' : 'text-muted-foreground'}`}>
                     {showIntroOffer ? 'for first month' : plan.suffix}
                   </div>
                 )}
@@ -328,7 +339,7 @@ export function Pricing() {
 
               <div className="relative mt-12 space-y-5">
                 {plan.included.map((feature) => (
-                  <div key={feature} className={`flex items-start gap-4 text-base font-bold ${plan.highlight ? 'text-white' : 'text-slate-700'}`}>
+                  <div key={feature} className={`flex items-start gap-4 text-base font-bold ${plan.highlight ? 'text-white' : 'text-foreground/85'}`}>
                     <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                       plan.highlight ? 'bg-white/15 text-white' : 'bg-brand-soft text-brand'
                     }`}>

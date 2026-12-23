@@ -55,6 +55,8 @@ export default {
           foreground: token("accent-foreground"),
           blue: token("accent-blue"),
           emerald: token("accent-emerald"),
+          violet: token("accent-violet"),
+          cyan: token("accent-cyan"),
         },
         brand: {
           DEFAULT: token("brand"),

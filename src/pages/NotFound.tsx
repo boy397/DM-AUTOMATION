@@ -20,7 +20,7 @@ export default function NotFound() {
         {/* Logo */}
         <Link to="/" className="inline-flex items-center gap-2.5 mb-12 group">
           <BrandMark size={32} />
-          <span className="text-xl font-extrabold tracking-tight text-foreground transition-colors group-hover:text-brand">DMGennie</span>
+          <span className="text-xl font-extrabold tracking-tight text-foreground transition-colors group-hover:text-brand">DM-GENIE</span>
         </Link>
 
         <div className="text-8xl font-extrabold text-accent-blue/20 mb-4 select-none">404</div>

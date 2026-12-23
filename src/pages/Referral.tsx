@@ -15,12 +15,12 @@ const steps = [
   {
     icon: Share2,
     title: 'Share your link',
-    text: 'Promote DMGennie to creators, agencies, coaches, and ecommerce brands.',
+    text: 'Promote DM-GENIE to creators, agencies, coaches, and ecommerce brands.',
   },
   {
     icon: Users,
     title: 'They become customers',
-    text: 'Your referral starts using DMGennie for Instagram DM automation.',
+    text: 'Your referral starts using DM-GENIE for Instagram DM automation.',
   },
   {
     icon: BadgeIndianRupee,
@@ -52,7 +52,7 @@ function ReferralLogo() {
   return (
     <Link to="/" className="inline-flex items-center gap-2.5">
       <BrandMark size={32} />
-      <span className="text-xl font-black tracking-tight text-slate-900">DMGennie</span>
+      <span className="text-xl font-black tracking-tight text-slate-900">DM-GENIE</span>
     </Link>
   )
 }
@@ -90,10 +90,10 @@ export default function Referral() {
                 Partner Program
               </div>
               <h1 className="max-w-3xl text-5xl font-black leading-[0.96] tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">
-                Earn commission by sharing DMGennie
+                Earn commission by sharing DM-GENIE
               </h1>
               <p className="mt-7 max-w-2xl text-xl font-medium leading-relaxed text-slate-600">
-                Refer creators and businesses to DMGennie and earn recurring commission when they grow with Instagram DM automation.
+                Refer creators and businesses to DM-GENIE and earn recurring commission when they grow with Instagram DM automation.
               </p>
               <div className="mt-9 flex flex-wrap gap-4">
                 <Link to="/signup" className="inline-flex items-center gap-2 rounded-control bg-brand px-7 py-4 text-base font-black text-white transition-all hover:bg-brand-hover">
@@ -110,7 +110,7 @@ export default function Referral() {
               <div className="relative overflow-hidden rounded-panel border border-white/80 bg-white/78 backdrop-blur-xl">
                 <img
                   src="/brand-assets/referral-partner-program.png"
-                  alt="DMGennie partner program"
+                  alt="DM-GENIE partner program"
                   className="h-full min-h-[420px] w-full object-cover"
                 />
                 <div className="absolute left-5 top-5 inline-flex items-center gap-3 rounded-card border border-white/55 bg-white/78 px-4 py-3 backdrop-blur">
@@ -244,7 +244,7 @@ export default function Referral() {
                 A clean commission program for creator tools
               </h2>
               <p className="mt-5 text-lg font-medium leading-relaxed text-slate-600">
-                DMGennie is easy to explain: creators comment-trigger DMs, capture leads, send links, and save hours every week.
+                DM-GENIE is easy to explain: creators comment-trigger DMs, capture leads, send links, and save hours every week.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -276,7 +276,7 @@ export default function Referral() {
 
               <div>
                 <h2 className="text-4xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
-                  Ready to become a DMGennie partner?
+                  Ready to become a DM-GENIE partner?
                 </h2>
                 <p className="mt-5 max-w-2xl text-lg font-medium leading-relaxed text-slate-600">
                   Join the referral program and start earning from creators who need simple, premium Instagram DM automation.

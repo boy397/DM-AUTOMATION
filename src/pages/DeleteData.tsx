@@ -14,7 +14,7 @@ const steps = [
           support@dmgennie.in
         </a>{' '}
         with the subject line <strong>"Data Deletion Request"</strong>. Include the email address
-        associated with your DMGennie account.
+        associated with your DM-GENIE account.
       </>
     ),
   },
@@ -64,7 +64,7 @@ export default function DeleteData() {
             Request Data Deletion
           </h1>
           <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl">
-            You have the right to have your personal data permanently deleted from DMGennie at any
+            You have the right to have your personal data permanently deleted from DM-GENIE at any
             time. This page explains exactly what gets deleted and how to request it.
           </p>
         </div>
@@ -137,8 +137,8 @@ export default function DeleteData() {
         <div className="mt-10 p-5 bg-amber-500/10 border border-amber-500/20 rounded-card">
           <h3 className="font-bold text-amber-700 dark:text-amber-400 mb-2">Also Revoke from Meta</h3>
           <p className="text-sm text-amber-600/80 dark:text-amber-400/80 leading-relaxed">
-            To completely revoke DMGennie's access, you can also remove it from Facebook's app settings:
-            go to <strong>Facebook → Settings → Apps and Websites</strong> and remove DMGennie. This
+            To completely revoke DM-GENIE's access, you can also remove it from Facebook's app settings:
+            go to <strong>Facebook → Settings → Apps and Websites</strong> and remove DM-GENIE. This
             immediately invalidates our access to your Instagram account independent of your deletion request.
           </p>
         </div>

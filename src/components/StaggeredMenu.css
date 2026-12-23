@@ -355,7 +355,7 @@
   }
 }
 
-/* DMGennie "Recent activity" variant: compact rows instead of 3.5rem nav words. */
+/* DM-GENIE "Recent activity" variant: compact rows instead of 3.5rem nav words. */
 .sm-activity.fixed-wrapper {
   z-index: 70;
 }

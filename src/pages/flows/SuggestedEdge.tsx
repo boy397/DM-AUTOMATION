@@ -8,7 +8,7 @@ export function SuggestedEdge({ id, sourceX, sourceY, targetX, targetY, sourcePo
   const onAccept = (data as { onAccept?: () => void } | undefined)?.onAccept;
   return (
     <>
-      <BaseEdge id={id} path={path} style={{ stroke: "#C13584", strokeWidth: 2, strokeDasharray: "6 4", opacity: 0.7 }} />
+      <BaseEdge id={id} path={path} style={{ stroke: "#312be5", strokeWidth: 2, strokeDasharray: "6 4", opacity: 0.75 }} />
       <EdgeLabelRenderer>
         <button
           onClick={(e) => { e.stopPropagation(); onAccept?.(); }}

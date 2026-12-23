@@ -24,7 +24,7 @@ export default function Terms() {
             Last updated: <strong>{lastUpdated}</strong>
           </p>
           <p className="text-muted-foreground mt-3 leading-relaxed">
-            Please read these Terms of Service carefully before using DMGennie. By accessing or using
+            Please read these Terms of Service carefully before using DM-GENIE. By accessing or using
             our service at{' '}
             <a href="https://www.dmgennie.in" className="text-accent-blue hover:underline">dmgennie.in</a>
             , you agree to be bound by these terms.
@@ -37,7 +37,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">1. Acceptance of Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
-              By creating an account or using DMGennie, you confirm that you are at least 18 years old, have the authority to enter into these terms, and agree to comply with all applicable laws and regulations including Meta's Platform Terms of Service and Instagram's Community Guidelines.
+              By creating an account or using DM-GENIE, you confirm that you are at least 18 years old, have the authority to enter into these terms, and agree to comply with all applicable laws and regulations including Meta's Platform Terms of Service and Instagram's Community Guidelines.
             </p>
           </section>
 
@@ -45,14 +45,14 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">2. Description of Service</h2>
             <p className="text-muted-foreground leading-relaxed">
-              DMGennie is an Instagram comment-to-DM automation platform that allows creators and businesses to automatically send Instagram direct messages when users comment specific keywords on their posts and reels. DMGennie operates exclusively via official Meta Graph API and Instagram Messaging API. DMGennie is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc.
+              DM-GENIE is an Instagram comment-to-DM automation platform that allows creators and businesses to automatically send Instagram direct messages when users comment specific keywords on their posts and reels. DM-GENIE operates exclusively via official Meta Graph API and Instagram Messaging API. DM-GENIE is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc.
             </p>
           </section>
 
           {/* 3 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">3. Acceptable Use</h2>
-            <p className="text-muted-foreground leading-relaxed mb-3">You agree to use DMGennie only for lawful purposes and in accordance with these Terms. You must NOT use DMGennie to:</p>
+            <p className="text-muted-foreground leading-relaxed mb-3">You agree to use DM-GENIE only for lawful purposes and in accordance with these Terms. You must NOT use DM-GENIE to:</p>
             <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
               <li>Send spam, unsolicited messages, or harassing content.</li>
               <li>Violate Meta's Platform Policies, Instagram's Terms of Use, or any applicable law.</li>
@@ -61,7 +61,7 @@ export default function Terms() {
               <li>Distribute malware, phishing links, or harmful content.</li>
               <li>Circumvent any rate limits, API restrictions, or security measures imposed by Meta.</li>
               <li>Collect, scrape, or harvest user data without consent.</li>
-              <li>Use the service for any purpose that could damage DMGennie's reputation or relationship with Meta.</li>
+              <li>Use the service for any purpose that could damage DM-GENIE's reputation or relationship with Meta.</li>
             </ul>
           </section>
 
@@ -69,13 +69,13 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">4. Instagram & Meta Compliance</h2>
             <p className="text-muted-foreground leading-relaxed mb-3">
-              DMGennie operates under Meta's Platform Terms. By connecting your Instagram account, you acknowledge and agree that:
+              DM-GENIE operates under Meta's Platform Terms. By connecting your Instagram account, you acknowledge and agree that:
             </p>
             <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
               <li>You are solely responsible for the content of messages sent through your account.</li>
               <li>You will comply with Meta's Messaging Policy and Instagram's anti-spam policies.</li>
-              <li>You will not use DMGennie to send promotional messages to users who have not opted in.</li>
-              <li>DMGennie may suspend your account if we detect policy violations.</li>
+              <li>You will not use DM-GENIE to send promotional messages to users who have not opted in.</li>
+              <li>DM-GENIE may suspend your account if we detect policy violations.</li>
               <li>Meta may independently restrict or revoke API access at their discretion.</li>
             </ul>
           </section>
@@ -84,7 +84,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">5. Anti-Spam Policy</h2>
             <p className="text-muted-foreground leading-relaxed">
-              DMGennie is designed for legitimate customer engagement, not spam. You must only send messages to users who have actively engaged with your content by commenting. Sending unsolicited, repetitive, or irrelevant messages is prohibited and may result in immediate account termination. We reserve the right to throttle or disable automated messaging if abuse is detected.
+              DM-GENIE is designed for legitimate customer engagement, not spam. You must only send messages to users who have actively engaged with your content by commenting. Sending unsolicited, repetitive, or irrelevant messages is prohibited and may result in immediate account termination. We reserve the right to throttle or disable automated messaging if abuse is detected.
             </p>
           </section>
 
@@ -103,7 +103,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">7. Subscription & Payment Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
-              DMGennie offers free and paid plans. Paid plans are subject to the pricing and renewal terms shown at checkout. All payments are processed securely. Cancellations and refunds are handled according to our{' '}
+              DM-GENIE offers free and paid plans. Paid plans are subject to the pricing and renewal terms shown at checkout. All payments are processed securely. Cancellations and refunds are handled according to our{' '}
               <Link to="/refund-policy" className="text-accent-blue hover:underline">Return and Refund Policy</Link>
               . We reserve the right to change pricing with 30 days' notice.
             </p>
@@ -113,7 +113,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">8. Intellectual Property</h2>
             <p className="text-muted-foreground leading-relaxed">
-              All DMGennie branding, software, designs, and content are owned by DMGennie and protected by intellectual property laws. You may not copy, modify, distribute, or create derivative works without written permission. You retain ownership of all content you create and messages you configure within the platform.
+              All DM-GENIE branding, software, designs, and content are owned by DM-GENIE and protected by intellectual property laws. You may not copy, modify, distribute, or create derivative works without written permission. You retain ownership of all content you create and messages you configure within the platform.
             </p>
           </section>
 
@@ -121,7 +121,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">9. Disclaimer of Warranties</h2>
             <p className="text-muted-foreground leading-relaxed">
-              DMGennie is provided "as is" without warranties of any kind. We do not guarantee uninterrupted service, as API availability is subject to Meta's infrastructure. We are not responsible for changes to Meta's API policies that affect service functionality.
+              DM-GENIE is provided "as is" without warranties of any kind. We do not guarantee uninterrupted service, as API availability is subject to Meta's infrastructure. We are not responsible for changes to Meta's API policies that affect service functionality.
             </p>
           </section>
 
@@ -129,7 +129,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">10. Limitation of Liability</h2>
             <p className="text-muted-foreground leading-relaxed">
-              To the maximum extent permitted by law, DMGennie shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the service, including but not limited to loss of revenue, data, or business opportunities. Our total liability shall not exceed the amount paid by you to DMGennie in the 12 months preceding the claim.
+              To the maximum extent permitted by law, DM-GENIE shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the service, including but not limited to loss of revenue, data, or business opportunities. Our total liability shall not exceed the amount paid by you to DM-GENIE in the 12 months preceding the claim.
             </p>
           </section>
 
@@ -161,7 +161,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-3">14. Contact</h2>
             <div className="mt-2 p-5 bg-card border border-border rounded-card">
-              <p className="font-semibold text-foreground">DMGennie Support</p>
+              <p className="font-semibold text-foreground">DM-GENIE Support</p>
               <p className="text-muted-foreground mt-1">
                 Email:{' '}
                 <a href={`mailto:${contactEmail}`} className="text-accent-blue hover:underline">{contactEmail}</a>

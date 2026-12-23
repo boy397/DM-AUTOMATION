@@ -12,3 +12,12 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /dashboard-preview
+Disallow: /admin
+Disallow: /admin/
+Disallow: /reviewer-demo
+Disallow: /api/
+
+Sitemap: https://www.dmgennie.in/sitemap.xml

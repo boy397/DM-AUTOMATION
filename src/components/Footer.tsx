@@ -7,7 +7,7 @@ function FooterLogo() {
   return (
     <Link to="/" onClick={() => window.scrollTo(0, 0)} className="inline-flex items-center gap-2.5 group">
       <BrandMark size={30} />
-      <span className="text-lg font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-brand">DMGennie</span>
+      <span className="text-lg font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-brand">DM-GENIE</span>
     </Link>
   )
 }
@@ -52,7 +52,7 @@ export function Footer() {
         className="pointer-events-none absolute bottom-2 left-1/2 w-full -translate-x-1/2 select-none text-center text-[12vw] font-black leading-none tracking-tight text-brand/[0.06] dark:text-white/[0.05] sm:-bottom-1 sm:text-[11vw] lg:-bottom-3 lg:text-[9vw]"
         aria-hidden="true"
       >
-        DMGennie
+        DM-GENIE
       </div>
 
       <div className="relative mx-auto max-w-[1320px] px-6 pb-16 pt-12 sm:pb-20 sm:pt-14 lg:pb-24">
@@ -77,7 +77,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/55 text-brand shadow-rest backdrop-blur transition-all hover:bg-white hover:text-slate-900"
-                aria-label="DMGennie on Instagram"
+                aria-label="DM-GENIE on Instagram"
               >
                 <Instagram className="h-4 w-4" />
               </a>
@@ -194,8 +194,8 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-slate-300 pt-8 sm:flex-row">
           <p className="max-w-2xl text-center text-xs leading-relaxed text-slate-500 sm:text-left">
-            © {new Date().getFullYear()} DMGennie. All rights reserved.
-            {' '}DMGennie is not affiliated with or endorsed by Meta Platforms, Inc.
+            © {new Date().getFullYear()} DM-GENIE. All rights reserved.
+            {' '}DM-GENIE is not affiliated with or endorsed by Meta Platforms, Inc.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5">
             <Link to="/privacy" onClick={() => window.scrollTo(0, 0)} className="text-xs text-slate-500 transition-colors hover:text-slate-900">Privacy</Link>

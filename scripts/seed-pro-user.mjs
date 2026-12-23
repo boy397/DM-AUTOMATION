@@ -62,7 +62,7 @@ async function seedProUser() {
       password: proPassword,
       email_confirm: true,
       app_metadata: { plan: 'pro', subscription_status: 'active' },
-      user_metadata: { full_name: 'DMGennie Pro Tester' },
+      user_metadata: { full_name: 'DM-GENIE Pro Tester' },
     });
 
     if (error) throw error;

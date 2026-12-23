@@ -22,11 +22,13 @@ import DeleteData from './pages/DeleteData'
 import ReviewerDemo from './pages/ReviewerDemo'
 import Compare from './pages/Compare'
 import Referral from './pages/Referral'
+import BioPage from './pages/BioPage'
 import NotFound from './pages/NotFound'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
 import { Toaster } from './lib/toast'
+import { applySeo, resolveRouteSeo } from './lib/seo'
 
 function HomePage() {
   const { session } = useAuth();
@@ -62,6 +64,16 @@ function PricingPage() {
   )
 }
 
+function RouteSeoManager() {
+  const location = useLocation()
+
+  useEffect(() => {
+    applySeo(resolveRouteSeo(location.pathname))
+  }, [location.pathname])
+
+  return null
+}
+
 function ReferralCodeTracker() {
   const location = useLocation()
 
@@ -90,6 +102,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Toaster />
+        <RouteSeoManager />
         <ReferralCodeTracker />
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -102,6 +115,8 @@ export default function App() {
           <Route path="/reviewer-demo" element={<ReviewerDemo />} />
           <Route path="/compare/:slug" element={<Compare />} />
           <Route path="/referral" element={<Referral />} />
+          <Route path="/bio" element={<BioPage />} />
+          <Route path="/bio/:slug" element={<BioPage />} />
           <Route path="/dashboard-preview" element={<Dashboard preview />} />
           <Route
             path="/dashboard"

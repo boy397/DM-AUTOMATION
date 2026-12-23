@@ -47,7 +47,7 @@ export async function openProSubscriptionCheckout({
   const checkout = new window.Razorpay({
     key,
     subscription_id: subscriptionId,
-    name: 'DMGennie',
+    name: 'DM-GENIE',
     description: 'Pro monthly subscription',
     prefill: { name: customerName || '', email: customerEmail || '' },
     theme: { color: '#6d2948' },

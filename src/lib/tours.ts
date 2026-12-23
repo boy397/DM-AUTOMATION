@@ -5,11 +5,11 @@ import type { DriveStep } from "driver.js";
 // flow builder). Descriptions may use <b> for emphasis (driver.js renders them as HTML).
 export const TOURS: Record<string, DriveStep[]> = {
   home: [
-    { popover: { title: "Welcome to DMGennie", description: "Here is a quick tour of your <b>dashboard</b>. It takes about 30 seconds, and you can <b>skip</b> at any point." } },
+    { popover: { title: "Welcome to DM-GENIE", description: "Here is a quick tour of your <b>dashboard</b>. It takes about 30 seconds, and you can <b>skip</b> at any point." } },
     { element: "[data-tour='home-quick-actions']", popover: { title: "Quick Actions", description: "The fastest way to launch something. Each card is a <b>ready made automation</b>, like <b>Auto DM from comments</b>, <b>Grow followers</b> or <b>Generate leads</b>. Tap one and the builder opens with the trigger, keywords and message already filled in, so you only tweak the wording. Cards marked <b>Pro</b> need an upgrade first.", side: "bottom" } },
     { element: "[data-tour='home-performance']", popover: { title: "Performance snapshot", description: "Your live results at a glance: <b>DMs sent</b>, <b>link clicks</b>, <b>leads captured</b> and <b>delivery rate</b>. Use the <b>range picker</b> on the right to switch between the last 7 days, 30 days or all time. If delivery rate dips, it usually means some recipients have <b>closed DMs</b>.", side: "top" } },
     { element: "[data-tour='sidebar-nav']", popover: { title: "Your menu", description: "Move between <b>Home</b>, <b>Automations</b>, <b>Contacts</b>, <b>Inbox</b> and <b>Analytics</b> from this sidebar. It stays with you on every page.", side: "right", align: "start" } },
-    { element: "[data-tour='nav-automations']", popover: { title: "Automations", description: "The heart of DMGennie. Build <b>keyword auto DMs</b> or <b>visual flows</b> that reply to comments, story replies and DMs <b>automatically</b>, around the clock.", side: "right", align: "start" } },
+    { element: "[data-tour='nav-automations']", popover: { title: "Automations", description: "The heart of DM-GENIE. Build <b>keyword auto DMs</b> or <b>visual flows</b> that reply to comments, story replies and DMs <b>automatically</b>, around the clock.", side: "right", align: "start" } },
     { element: "[data-tour='nav-contacts']", popover: { title: "Contacts", description: "Everyone your automations reach is saved here as a <b>lead</b>, organised with <b>tags</b> and ready to <b>export to CSV</b>.", side: "right", align: "start" } },
     { element: "[data-tour='nav-analytics']", popover: { title: "Analytics", description: "Go deeper than the snapshot with <b>per automation performance</b>, an <b>activity log</b> and <b>audience insights</b>.", side: "right", align: "start" } },
   ],
@@ -37,7 +37,7 @@ export const TOURS: Record<string, DriveStep[]> = {
   flows: [
     { element: "[data-tour='fb-palette']", popover: { title: "Blocks", description: "Drag these onto the canvas: <b>messages</b>, <b>buttons</b>, <b>conditions</b>, <b>delays</b> and more.", side: "right", align: "start" } },
     { element: "[data-tour='fb-canvas']", popover: { title: "Canvas", description: "Drop blocks here and <b>connect</b> them. <b>Right click</b> a block for cut, copy, link and delete.", side: "left" } },
-    { element: "[data-tour='fb-autoconnect']", popover: { title: "Auto-connect", description: "Let DMGennie <b>wire your blocks</b> together top to bottom in one click.", side: "bottom" } },
+    { element: "[data-tour='fb-autoconnect']", popover: { title: "Auto-connect", description: "Let DM-GENIE <b>wire your blocks</b> together top to bottom in one click.", side: "bottom" } },
     { element: "[data-tour='fb-save']", popover: { title: "Save & go live", description: "<b>Save</b> your flow, then flip it <b>Live</b> when you are ready.", side: "bottom" } },
   ],
 };

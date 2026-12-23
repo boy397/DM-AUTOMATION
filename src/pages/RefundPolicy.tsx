@@ -32,7 +32,7 @@ export default function RefundPolicy() {
             Effective date: <strong>{effectiveDate}</strong>
           </p>
           <p className="mt-3 leading-relaxed text-muted-foreground">
-            At DMGennie, we want creators and businesses to feel confident when using our Instagram automation tools.
+            At DM-GENIE, we want creators and businesses to feel confident when using our Instagram automation tools.
             This policy explains how cancellations and refunds work for free, monthly, and annual plans.
           </p>
         </div>
@@ -78,7 +78,7 @@ export default function RefundPolicy() {
           <section>
             <h2 className="mb-3 text-2xl font-bold text-foreground">5. How to Cancel Your Subscription</h2>
             <p className="leading-relaxed text-muted-foreground">
-              To cancel your subscription, contact DMGennie support before your renewal date. Once cancellation is
+              To cancel your subscription, contact DM-GENIE support before your renewal date. Once cancellation is
               processed, you will receive an email confirmation.
             </p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -120,7 +120,7 @@ export default function RefundPolicy() {
           <section>
             <h2 className="mb-3 text-2xl font-bold text-foreground">8. Contact</h2>
             <div className="rounded-card border border-border bg-card p-5">
-              <p className="font-semibold text-foreground">DMGennie Support</p>
+              <p className="font-semibold text-foreground">DM-GENIE Support</p>
               <p className="mt-1 text-muted-foreground">
                 Email:{' '}
                 <a href={`mailto:${supportEmail}`} className="text-accent-blue hover:underline">

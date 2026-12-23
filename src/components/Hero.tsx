@@ -33,8 +33,8 @@ export function Hero() {
     // `isolate` scopes the fixed navbar's z-index to this subtree, so without a z-index
     // here every later section paints over the nav. z-50 lifts the whole hero context
     // (nav + mobile menu) above the sections that follow.
-    <div className="premium-gradient relative isolate z-50 min-h-screen w-full overflow-hidden">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-white/50 dark:bg-transparent" />
+    <div className="premium-gradient hero-mesh relative isolate z-50 min-h-screen w-full overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgb(var(--brand)/0.16)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]" />
 
       {/* Navbar */}
       <motion.nav initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3 }} className="fixed left-0 right-0 top-0 z-[110] w-full">
@@ -46,7 +46,7 @@ export function Hero() {
           }`}>
             <motion.div className="flex cursor-pointer items-center gap-2.5" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
               <BrandMark size={32} />
-              <span className="font-black text-xl tracking-tight text-foreground">DMGennie</span>
+              <span className="font-black text-xl tracking-tight text-foreground">DM-GENIE</span>
             </motion.div>
 
             <div className="hidden items-center gap-8 md:flex">
@@ -116,9 +116,22 @@ export function Hero() {
 
       {/* Hero Content */}
       <div className="relative z-10 mx-auto grid min-h-[calc(100vh-2rem)] max-w-[1440px] grid-cols-1 items-center gap-12 px-6 pb-16 pt-32 sm:px-8 sm:pb-20 sm:pt-36 lg:grid-cols-[minmax(0,1.02fr)_minmax(340px,0.88fr)] lg:gap-10 lg:px-12 xl:gap-16">
-        <motion.div initial={{ opacity: 0, x: -42 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: 0.45 }} className="mx-auto w-full max-w-[660px] text-center text-foreground lg:mx-0 lg:text-left">
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-[660px] text-center text-foreground lg:mx-0 lg:text-left">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-brand/20 bg-brand-soft px-4 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-brand"
+          >
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            Official Meta Tech Provider
+          </motion.div>
+
           <h1 className="mx-auto mb-6 max-w-[760px] text-4xl font-black leading-[0.98] tracking-tight text-slate-900 dark:text-slate-50 sm:text-5xl md:text-6xl lg:mx-0 lg:max-w-[680px] xl:text-[4.55rem]">
-            Automate Instagram DMs from Comments
+            Automate Instagram DMs from{' '}
+            <span className="brand-gradient-text">
+              Comments
+            </span>
           </h1>
 
           <p className="mx-auto mb-8 max-w-[620px] text-lg font-medium leading-relaxed text-slate-600 dark:text-slate-300 sm:text-xl lg:mx-0">
@@ -153,7 +166,7 @@ export function Hero() {
                 <div className="border-b border-slate-200/70 bg-white px-5 pb-4 pt-12 sm:pt-14">
                   <div className="flex items-center gap-3">
                     <ArrowLeft className="h-5 w-5 shrink-0 text-gray-900" />
-                    <div className="relative h-11 w-11 shrink-0 rounded-full bg-brand p-[3px] sm:h-12 sm:w-12">
+                    <div className="relative h-11 w-11 shrink-0 rounded-full bg-gradient-to-tr from-brand via-accent-violet to-accent-cyan p-[3px] sm:h-12 sm:w-12">
                       <div className="flex h-full w-full items-center justify-center rounded-full bg-white p-1">
                         <div className="h-full w-full overflow-hidden rounded-full">
                           <BrandMark className="h-full w-full" />
@@ -186,7 +199,7 @@ export function Hero() {
                   <div
                     className="my-6 flex items-center justify-end gap-2 text-[10px] font-black uppercase tracking-wider text-slate-400"
                   >
-                    DMGennie automated reply
+                    DM-GENIE automated reply
                   </div>
 
                   <div className="ml-auto max-w-[245px] rounded-card rounded-br-control bg-slate-900 px-4 py-3 text-sm font-semibold leading-relaxed text-white shadow-overlay">
@@ -200,7 +213,7 @@ export function Hero() {
                     className="ml-auto mt-4 max-w-[230px] rounded-card border border-slate-200 bg-white p-4 shadow-raised sm:max-w-[250px]"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-card bg-rose-50 text-accent-blue">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-card bg-brand-soft text-brand">
                         <Link2 className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
@@ -208,7 +221,7 @@ export function Hero() {
                         <div className="truncate text-xs font-medium text-slate-500">dmgennie.in/guide</div>
                       </div>
                     </div>
-                    <div className="mt-3 rounded-card bg-accent-blue px-4 py-2.5 text-center text-xs font-black text-white shadow-rest">
+                    <div className="mt-3 rounded-card bg-gradient-to-r from-brand via-accent-violet to-accent-cyan px-4 py-2.5 text-center text-xs font-black text-white shadow-rest">
                       Open Guide
                     </div>
                   </motion.div>
@@ -235,22 +248,30 @@ export function Hero() {
               </div>
             </div>
 
-            <div className="glass-card absolute -right-12 top-20 hidden rounded-card px-4 py-3 sm:block">
+            <motion.div
+              animate={{ y: [0, -7, 0] }}
+              transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+              className="glass-card absolute -right-12 top-20 hidden rounded-card px-4 py-3 sm:block"
+            >
               <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-accent-blue" />
+                <Zap className="h-4 w-4 text-brand" />
                 <div>
                   <div className="text-sm font-black text-slate-950">Keyword matched</div>
                   <div className="text-xs font-semibold text-slate-500">Reply sent instantly</div>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="glass-card absolute -left-2 bottom-28 hidden rounded-card px-4 py-3 sm:block">
+            <motion.div
+              animate={{ y: [0, 7, 0] }}
+              transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+              className="glass-card absolute -left-2 bottom-28 hidden rounded-card px-4 py-3 sm:block"
+            >
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                 <span className="text-sm font-black text-slate-950">Lead captured</span>
               </div>
-            </div>
+            </motion.div>
           </div>
         </motion.div>
       </div>

@@ -62,7 +62,7 @@ export default function RubberSegment({
   glide = 75,
   draggable = true,
   disabled = false,
-  // 'vertical' (DMGennie sidebar): same mechanics on the Y axis. Slot `l`/`r` then mean top/bottom.
+  // 'vertical' (DM-GENIE sidebar): same mechanics on the Y axis. Slot `l`/`r` then mean top/bottom.
   orientation = 'horizontal',
   className = '',
   'aria-label': ariaLabel = 'Segmented control'

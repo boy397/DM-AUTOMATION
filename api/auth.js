@@ -11,6 +11,14 @@ import {
     disconnectInstagramAccount,
     refreshInstagramTokenIfNeeded,
 } from '../server/instagramApi.js';
+import {
+    buildGoogleAuthUrl,
+    createGoogleOAuthState,
+    createSessionForGoogleUser,
+    exchangeGoogleCode,
+    fetchGoogleUserInfo,
+    verifyGoogleOAuthState,
+} from '../server/googleAuth.js';
 
 const INSTAGRAM_AUTH_LIMIT = 10;
 const INSTAGRAM_AUTH_WINDOW_MS = 60 * 1000;
@@ -334,6 +342,91 @@ function getAppBaseUrl() {
     return (process.env.APP_URL || process.env.FRONTEND_URL || 'https://dm-gennie-in.vercel.app').replace(/\/+$/, '');
 }
 
+function getGoogleRedirectUri(req) {
+    if (process.env.GOOGLE_REDIRECT_URI?.trim()) {
+        return process.env.GOOGLE_REDIRECT_URI.trim();
+    }
+    const apiBase = (process.env.API_URL || '').trim().replace(/\/+$/, '');
+    if (apiBase) return `${apiBase}/api/auth/google/callback`;
+    const host = req.headers['x-forwarded-host'] || req.headers.host;
+    const proto = req.headers['x-forwarded-proto'] || (String(host || '').includes('localhost') ? 'http' : 'https');
+    return `${proto}://${host}/api/auth/google/callback`;
+}
+
+function redirectToSignupWithError(res, mode, message) {
+    const query = new URLSearchParams({
+        mode: mode === 'signup' ? 'signup' : 'signin',
+        auth_error: message,
+    });
+    return res.redirect(`${getAppBaseUrl()}/signup?${query.toString()}`);
+}
+
+async function googleAuthHandler(req, res) {
+    if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+
+    const mode = req.query.mode === 'signup' ? 'signup' : 'signin';
+    const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+    const secret = getOAuthStateSecret() || process.env.GOOGLE_CLIENT_SECRET?.trim();
+    if (!clientId || !secret) {
+        return redirectToSignupWithError(res, mode, 'Google sign-in is not configured yet.');
+    }
+
+    const state = createGoogleOAuthState({ mode, secret });
+    const redirectUri = getGoogleRedirectUri(req);
+    const authUrl = buildGoogleAuthUrl({ clientId, redirectUri, state });
+    return res.redirect(authUrl);
+}
+
+async function googleCallbackHandler(req, res) {
+    if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+
+    const { code, state, error } = req.query;
+    const secret = getOAuthStateSecret() || process.env.GOOGLE_CLIENT_SECRET?.trim();
+    const parsedState = verifyGoogleOAuthState(String(state || ''), secret);
+    const mode = parsedState?.mode || 'signin';
+
+    if (error) {
+        return redirectToSignupWithError(res, mode, 'Google authentication was cancelled or failed.');
+    }
+    if (!code || !parsedState) {
+        return redirectToSignupWithError(res, mode, 'Invalid or expired Google login session. Please try again.');
+    }
+
+    const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+    if (!clientId || !clientSecret) {
+        return redirectToSignupWithError(res, mode, 'Google OAuth credentials are missing.');
+    }
+
+    try {
+        const redirectUri = getGoogleRedirectUri(req);
+        const tokenData = await exchangeGoogleCode({
+            code: String(code),
+            clientId,
+            clientSecret,
+            redirectUri,
+        });
+        const googleUser = await fetchGoogleUserInfo(tokenData.access_token);
+        const session = await createSessionForGoogleUser({
+            supabaseAdmin: supabase,
+            supabaseUrl: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
+            supabaseKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+            googleUser,
+        });
+
+        const hash = new URLSearchParams({
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+            expires_in: String(session.expires_in || 3600),
+            token_type: 'bearer',
+        });
+        return res.redirect(`${getAppBaseUrl()}/signup?mode=${mode}#${hash.toString()}`);
+    } catch (err) {
+        console.error('[Google OAuth] Callback failed:', err?.message || err);
+        return redirectToSignupWithError(res, mode, 'Unable to complete Google sign-in. Please try again.');
+    }
+}
+
 async function deauthorizeHandler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
@@ -507,6 +600,8 @@ export default async function handler(req, res) {
     if (action === 'instagram') return instagramAuthHandler(req, res);
     if (action === 'callback') return instagramCallbackHandler(req, res);
     if (action === 'disconnect') return disconnectHandler(req, res);
+    if (action === 'google') return googleAuthHandler(req, res);
+    if (action === 'google-callback') return googleCallbackHandler(req, res);
     if (action === 'deauthorize') return deauthorizeHandler(req, res);
     if (action === 'data-deletion') return dataDeletionHandler(req, res);
     if (action === 'profile') return profileHandler(req, res);

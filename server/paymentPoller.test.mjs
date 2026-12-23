@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test-service-role-key';
+process.env.RAZORPAY_PRO_MONTHLY_PLAN_ID = 'plan_monthly_test';
+
+const { reconcilePendingPayments } = await import('./paymentPoller.js');
+
+function makeMockSupabase(rows, usersById = {}) {
+    return {
+        from() {
+            return {
+                select() {
+                    return {
+                        eq() {
+                            return {
+                                limit: async () => ({ data: rows, error: null }),
+                            };
+                        },
+                    };
+                },
+            };
+        },
+        auth: {
+            admin: {
+                getUserById: async (id) => ({ data: { user: usersById[id] || null } }),
+            },
+        },
+    };
+}
+
+const mockBillingConfig = (currency) => ({
+    currency,
+    razorpay: {
+        keyId: 'rzp_test_123',
+        keySecret: 'rzp_secret_123',
+        proMonthlyPlanId: 'plan_monthly_test',
+        proAnnualPlanId: 'plan_annual_test',
+        proFirstMonthOfferId: 'offer_intro_test',
+    },
+    dodo: {
+        apiKey: 'dodo_test_key',
+        environment: 'test_mode',
+    },
+});
+
+process.env.RAZORPAY_PRO_MONTHLY_PLAN_ID = 'plan_monthly_test';
+
+const activatedCalls = [];
+const closedCalls = [];
+
+const result = await reconcilePendingPayments({
+    supabaseClient: makeMockSupabase(
+        [
+            { user_id: 'u_rzp_ok', payment_gateway: 'razorpay', razorpay_subscription_id: 'sub_ok' },
+            { user_id: 'u_rzp_cancel', payment_gateway: 'razorpay', razorpay_subscription_id: 'sub_cancel' },
+            { user_id: 'u_dodo_ok', payment_gateway: 'dodo', razorpay_subscription_id: null },
+        ],
+        {
+            u_dodo_ok: { id: 'u_dodo_ok', app_metadata: { dodo_checkout_session_id: 'cs_dodo_123' } },
+        }
+    ),
+    getBillingConfigFn: mockBillingConfig,
+    createRazorpayClient: () => ({
+        subscriptions: {
+            fetch: async (id) => {
+                if (id === 'sub_ok') {
+                    return { id, status: 'active', plan_id: 'plan_monthly_test', offer_id: 'offer_intro_test', paid_count: 1 };
+                }
+                return { id, status: 'cancelled', plan_id: 'plan_monthly_test' };
+            },
+        },
+    }),
+    fetchDodoSessionFn: async ({ sessionId }) => ({
+        session_id: sessionId,
+        payment_status: 'succeeded',
+        subscription_id: 'sub_dodo_99',
+        payment_id: 'pay_dodo_99',
+        metadata: { user_id: 'u_dodo_ok', intro_offer: 'true' },
+    }),
+    markSuccessFn: async (userId, _entity, opts) => {
+        activatedCalls.push({ userId, ...opts });
+    },
+    markNotCompletedFn: async (userId, status) => {
+        closedCalls.push({ userId, status });
+    },
+});
+
+assert.deepEqual(result, { checked: 3, activated: 2, closed: 1 });
+assert.equal(activatedCalls.length, 2);
+assert.equal(activatedCalls[0].userId, 'u_rzp_ok');
+assert.equal(activatedCalls[0].introApplied, true);
+assert.equal(activatedCalls[0].gateway, 'razorpay');
+assert.equal(activatedCalls[1].userId, 'u_dodo_ok');
+assert.equal(activatedCalls[1].gateway, 'dodo');
+assert.equal(closedCalls.length, 1);
+assert.deepEqual(closedCalls[0], { userId: 'u_rzp_cancel', status: 'cancelled' });
+
+console.log('paymentPoller unit tests passed');

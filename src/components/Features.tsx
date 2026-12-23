@@ -59,34 +59,46 @@ export function Features() {
 
   return (
     <section id="features" className="relative overflow-hidden bg-slate-950 py-16 text-white sm:py-20 lg:py-24">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_25%_0%,rgba(49,43,229,0.28),transparent_70%),radial-gradient(ellipse_50%_40%_at_80%_10%,rgba(6,182,212,0.18),transparent_70%)]" />
       <div className="pointer-events-none absolute inset-0 opacity-[0.065] [background-image:linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:46px_46px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_76%)]" />
       <div className="container relative mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="relative mx-auto mb-16 max-w-5xl text-center sm:mb-18 lg:mb-20">
-          <div className="relative mb-6 inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.07] px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-white/62 shadow-raised backdrop-blur-xl">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#f1bd51]" />
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55 }}
+          className="relative mx-auto mb-16 max-w-5xl text-center sm:mb-18 lg:mb-20"
+        >
+          <div className="relative mb-6 inline-flex items-center gap-3 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-indigo-200 shadow-raised backdrop-blur-xl">
+            <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse" />
             All the features you need
           </div>
           <h2 className="relative mx-auto max-w-5xl text-balance text-4xl font-black leading-[0.96] tracking-tight text-white sm:text-5xl lg:text-7xl">
             Unlock the Full Power of{' '}
-            <span>
+            <span className="bg-gradient-to-r from-indigo-300 via-violet-300 to-cyan-300 bg-clip-text text-transparent">
               Instagram
             </span>
           </h2>
-          <p className="relative mx-auto mt-6 max-w-2xl text-lg font-medium leading-relaxed text-white/58">
+          <p className="relative mx-auto mt-6 max-w-2xl text-lg font-medium leading-relaxed text-white/62">
             Automate comments, stories, live replies, follow gates, re-triggers, and lead capture from one polished workspace.
           </p>
-          <div className="relative mx-auto mt-8 h-px max-w-2xl bg-gradient-to-r from-transparent via-white/24 to-transparent" />
+          <div className="relative mx-auto mt-8 h-px max-w-2xl bg-gradient-to-r from-transparent via-cyan-400/45 to-transparent" />
 
-        </div>
+        </motion.div>
 
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-7">
-          {features.map((feature) => {
+          {features.map((feature, index) => {
             return (
               <motion.div
                 key={feature.id}
-                className="group relative overflow-hidden rounded-panel border border-white/[0.11] bg-white/[0.065] p-2 shadow-overlay backdrop-blur-xl transition-all duration-300 hover:border-brand/14 hover:bg-white/[0.085]"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.45, delay: index * 0.05 }}
+                whileHover={{ y: -5 }}
+                className="group relative overflow-hidden rounded-panel border border-white/[0.11] bg-white/[0.06] p-2 shadow-overlay backdrop-blur-xl transition-all duration-300 hover:border-cyan-400/45 hover:bg-white/[0.09] hover:shadow-[0_16px_44px_-12px_rgba(6,182,212,0.28)]"
               >
-                <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/50 to-transparent" />
                 <div className="relative aspect-[1.42] overflow-hidden rounded-card bg-white">
                   {feature.image ? (
                     <img
@@ -99,7 +111,7 @@ export function Features() {
                     <div className="flex h-full w-full items-center justify-center bg-white text-slate-900">
                       <div className="flex items-center gap-3 rounded-card border border-slate-200 bg-white px-5 py-4 shadow-rest">
                         <BrandMark size={32} />
-                        <div className="text-2xl font-black tracking-tight">DMGennie AI</div>
+                        <div className="text-2xl font-black tracking-tight">DM-GENIE AI</div>
                       </div>
                     </div>
                   )}

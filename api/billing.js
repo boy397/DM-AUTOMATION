@@ -87,14 +87,14 @@ function verifySignature(rawBody, signature, secret) {
     return expectedBuffer.length === signatureBuffer.length && crypto.timingSafeEqual(expectedBuffer, signatureBuffer);
 }
 
-async function updateCheckoutReference(userId, subscriptionId, gateway = 'razorpay') {
+async function updateCheckoutReference(userId, referenceId, gateway = 'razorpay') {
     const updates = {
         subscription_plan: 'starter',
         subscription_status: 'payment_pending',
         updated_at: new Date().toISOString(),
     };
-    if (gateway === 'razorpay' && subscriptionId) {
-        updates.razorpay_subscription_id = subscriptionId;
+    if (gateway === 'razorpay' && referenceId) {
+        updates.razorpay_subscription_id = referenceId;
     }
 
     const withGateway = { ...updates, payment_gateway: gateway };
@@ -104,9 +104,22 @@ async function updateCheckoutReference(userId, subscriptionId, gateway = 'razorp
     }
 
     if (error) throw new Error(`Unable to store checkout reference: ${error.message}`);
+
+    if (gateway === 'dodo' && referenceId) {
+        const { data: { user } } = await supabase.auth.admin.getUserById(userId);
+        if (user) {
+            await supabase.auth.admin.updateUserById(userId, {
+                app_metadata: {
+                    ...(user.app_metadata || {}),
+                    payment_gateway: 'dodo',
+                    dodo_checkout_session_id: referenceId,
+                },
+            });
+        }
+    }
 }
 
-async function markPaymentSuccess(
+export async function markPaymentSuccess(
     userId,
     entity = {},
     { introApplied = false, subscriptionId = null, paymentId = null, gateway = 'razorpay' } = {}
@@ -180,7 +193,7 @@ async function markPaymentSuccess(
     }
 }
 
-async function markPaymentNotCompleted(userId, status = 'payment_failed') {
+export async function markPaymentNotCompleted(userId, status = 'payment_failed') {
     if (!userId) return;
 
     const safeStatus = ['payment_failed', 'cancelled', 'expired', 'inactive'].includes(status) ? status : 'payment_failed';
@@ -412,7 +425,7 @@ async function verifyDodoCheckout(req, res, user, sessionId) {
         });
 
         const ownerId = session.metadata?.user_id;
-        if (ownerId && ownerId !== user.id) {
+        if (!ownerId || ownerId !== user.id) {
             return res.status(403).json({ error: 'Subscription does not belong to this user' });
         }
 

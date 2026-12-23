@@ -69,7 +69,7 @@ export const BLOCKS: Record<BlockType, BlockSpec> = {
     label: "Start",
     description: "When someone triggers this flow",
     icon: Zap,
-    accent: "#C13584",
+    accent: "#312be5",
     hasTarget: false,
     sources: [{ id: "out" }],
     fields: [
@@ -105,7 +105,7 @@ export const BLOCKS: Record<BlockType, BlockSpec> = {
     label: "Buttons",
     description: "Message with tappable buttons",
     icon: MousePointerClick,
-    accent: "#C13584",
+    accent: "#312be5",
     hasTarget: true,
     sources: [{ id: "out" }],
     fields: [

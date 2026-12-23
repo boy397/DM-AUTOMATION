@@ -9,6 +9,8 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  Lock,
+  Mail,
   Send,
   Shield,
 } from 'lucide-react'
@@ -19,11 +21,11 @@ import { apiUrl } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
 import { BrandMark } from '@/components/BrandMark'
 
-function DMGennieLogo() {
+function DMGenieLogo() {
   return (
     <Link to="/" className="inline-flex items-center gap-2.5 group">
       <BrandMark size={38} />
-      <span className="text-2xl font-black tracking-tight text-slate-900 transition-colors group-hover:text-brand">DMGennie</span>
+      <span className="text-2xl font-black tracking-tight text-slate-900 transition-colors group-hover:text-brand">DM-GENIE</span>
     </Link>
   )
 }
@@ -159,7 +161,7 @@ function AuthShowcase() {
                   <div className="flex min-w-0 items-center gap-2.5">
                     <BrandMark size={32} className="shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-[13px] font-bold leading-tight">DMGennie</p>
+                      <p className="text-[13px] font-bold leading-tight">DM-GENIE</p>
                       <p className="mt-0.5 text-[10px] font-medium text-white/[0.44]">Instagram Connected</p>
                     </div>
                   </div>
@@ -270,6 +272,12 @@ export default function Signup() {
   useEffect(() => {
     const nextMode = searchParams.get('mode') === 'signin' ? 'signin' : 'signup'
     setAuthMode(nextMode)
+
+    const authError = searchParams.get('auth_error')
+    if (authError) {
+      if (nextMode === 'signin') setSignInError(authError)
+      else setSignUpError(authError)
+    }
   }, [searchParams])
 
   useEffect(() => {
@@ -468,40 +476,25 @@ export default function Signup() {
     // Capture the session preference before redirecting out to Google.
     beginSession(rememberMe)
 
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: `${window.location.origin}/signup?mode=signin` },
-      })
-
-      if (error) {
-        if (authMode === 'signin') setSignInError('Google sign in could not be started. Please try again.')
-        else setSignUpError('Google signup could not be started. Please try again.')
-        setGoogleLoading(false)
-      }
-    } catch {
-      if (authMode === 'signin') setSignInError('Google sign in could not be started. Please try again.')
-      else setSignUpError('Google signup could not be started. Please try again.')
-      setGoogleLoading(false)
-    }
+    window.location.href = apiUrl(`/api/auth/google?mode=${authMode}`)
   }
 
-  const inputCls = 'h-11 w-full rounded-control border border-slate-200 bg-white/[0.82] px-3.5 text-sm font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-brand/35 focus:bg-white focus:ring-4 focus:ring-brand/[0.08]'
+  const inputCls = 'h-12 w-full rounded-control border border-slate-200/90 bg-slate-50/75 pl-11 pr-4 text-sm font-medium text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/10 dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-100 dark:placeholder:text-slate-400 dark:hover:border-white/25 dark:focus:border-indigo-400/70 dark:focus:bg-slate-900 dark:focus:ring-indigo-500/20'
 
   if (authLoading || sessionRedirecting) {
     return (
       <LoadingScreen
         title="Signing you in..."
         subtitle="Preparing your dashboard..."
-        detail="Checking your secure DMGennie session..."
+        detail="Checking your secure DM-GENIE session..."
       />
     )
   }
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-200">
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.65),rgba(251,247,248,0.9))] dark:opacity-0" />
-      <div className="pointer-events-none absolute inset-0 opacity-[0.13] [background-image:linear-gradient(rgba(193,53,132,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(193,53,132,0.08)_1px,transparent_1px)] [background-size:56px_56px]" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.65),rgba(245,247,255,0.92))] dark:opacity-0" />
+      <div className="pointer-events-none absolute inset-0 opacity-[0.16] [background-image:linear-gradient(rgba(49,43,229,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(49,43,229,0.08)_1px,transparent_1px)] [background-size:56px_56px]" />
 
       <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
         <ThemeToggle />
@@ -515,24 +508,34 @@ export default function Signup() {
             transition={{ duration: 0.5 }}
             className="w-full max-w-[25.5rem]"
           >
-            <DMGennieLogo />
+            <DMGenieLogo />
 
             <div className="mt-7 rounded-panel border border-white/80 bg-white/[0.78] p-5 backdrop-blur-xl sm:p-6">
-              <div className="mb-5 grid grid-cols-2 rounded-card border border-slate-200 bg-white/[0.62] p-1">
-                {(['signup', 'signin'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => switchAuthMode(mode)}
-                    className={`h-10 rounded-control text-sm font-black transition-all duration-200 ${
-                      authMode === mode
-                        ? 'bg-slate-900 text-white shadow-rest'
-                        : 'text-slate-500 hover:bg-white/70 hover:text-slate-900'
-                    }`}
-                  >
-                    {mode === 'signup' ? 'Sign Up' : 'Sign In'}
-                  </button>
-                ))}
+              <div className="mb-5 grid grid-cols-2 rounded-card border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/12 dark:bg-slate-950/70">
+                {(['signup', 'signin'] as const).map((mode) => {
+                  const active = authMode === mode
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => switchAuthMode(mode)}
+                      className={`relative h-10 rounded-control text-sm font-black transition-colors duration-200 ${
+                        active
+                          ? 'text-white'
+                          : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="authModePill"
+                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                          className="absolute inset-0 rounded-control bg-gradient-to-r from-brand via-accent-violet to-accent-cyan shadow-[0_6px_18px_-4px_rgba(49,43,229,0.55)]"
+                        />
+                      )}
+                      <span className="relative z-10">{mode === 'signup' ? 'Sign Up' : 'Sign In'}</span>
+                    </button>
+                  )
+                })}
               </div>
 
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/[0.74] px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.14em] text-brand">
@@ -600,8 +603,12 @@ export default function Signup() {
                         )}
 
                         <form onSubmit={handleSignUp} className="space-y-3.5" noValidate>
-                          <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="email" />
                           <div className="relative">
+                            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                            <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="email" />
+                          </div>
+                          <div className="relative">
+                            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                             <input type={showSignUpPassword ? 'text' : 'password'} placeholder="Password (min. 6 characters)" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputCls} pr-11`} autoComplete="new-password" />
                             <button
                               type="button"
@@ -623,7 +630,7 @@ export default function Signup() {
                           <button
                             type="submit"
                             disabled={signUpLoading || googleLoading}
-                            className="flex h-12 w-full items-center justify-center gap-2 rounded-control bg-brand text-sm font-black text-white transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="premium-button flex h-12 w-full items-center justify-center gap-2 rounded-control text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {signUpLoading ? (
                               <><Loader2 className="h-5 w-5 animate-spin" /> Creating account...</>
@@ -655,7 +662,7 @@ export default function Signup() {
                   >
                     <h1 className="text-[1.65rem] font-black tracking-[-0.02em] text-slate-900 sm:text-3xl">Welcome Back</h1>
                     <p className="mt-2.5 text-sm font-medium leading-6 text-slate-500">
-                      Sign in to continue to your DMGennie dashboard.
+                      Sign in to continue to your DM-GENIE dashboard.
                     </p>
 
                     <button
@@ -682,8 +689,12 @@ export default function Signup() {
                     )}
 
                     <form onSubmit={handleSignIn} className="space-y-3.5" noValidate>
-                      <input type="email" placeholder="Email Address" value={signInEmail} onChange={(e) => setSignInEmail(e.target.value)} className={inputCls} autoComplete="email" />
                       <div className="relative">
+                        <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input type="email" placeholder="Email Address" value={signInEmail} onChange={(e) => setSignInEmail(e.target.value)} className={inputCls} autoComplete="email" />
+                      </div>
+                      <div className="relative">
+                        <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                         <input type={showSignInPassword ? 'text' : 'password'} placeholder="Password" value={signInPassword} onChange={(e) => setSignInPassword(e.target.value)} className={`${inputCls} pr-11`} autoComplete="current-password" />
                         <button
                           type="button"
@@ -716,7 +727,7 @@ export default function Signup() {
                       <button
                         type="submit"
                         disabled={signInLoading || googleLoading || passwordResetLoading}
-                        className="flex h-12 w-full items-center justify-center gap-2 rounded-control bg-brand text-sm font-black text-white transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="premium-button flex h-12 w-full items-center justify-center gap-2 rounded-control text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {signInLoading ? <><Loader2 className="h-5 w-5 animate-spin" /> Signing in...</> : 'Sign In'}
                       </button>

@@ -1192,7 +1192,7 @@ async function sendPublicReply(settings, commentId, message) {
 }
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`[DMGennie] Backend listening on port ${PORT}`));
+app.listen(PORT, () => console.log(`[DM-GENIE] Backend listening on port ${PORT}`));
 
 // ══════════════════════════════════════════════════════════
 // Instagram OAuth Flow

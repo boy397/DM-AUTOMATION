@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node server/awsServer.js",
+    "dev:all": "concurrently -k -n API,WEB -c blue,magenta \"npm run dev:api\" \"npm run dev\"",
     "build": "vite build",
     "preview": "vite preview",
     "start:aws": "node server/awsServer.js",
@@ -73,6 +75,7 @@
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^0.9.9",
+    "ws": "^8.23.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {

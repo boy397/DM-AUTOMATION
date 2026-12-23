@@ -42,7 +42,7 @@ export default function AdminRoute({ children }: { children: React.ReactNode }) 
     return (
       <LoadingScreen
         title="Loading Admin"
-        subtitle="Verifying your DMGennie admin access..."
+        subtitle="Verifying your DM-GENIE admin access..."
         detail="Checking secure role permissions..."
       />
     )
@@ -59,7 +59,7 @@ export default function AdminRoute({ children }: { children: React.ReactNode }) 
           <p className="text-xs font-black uppercase tracking-[0.2em] text-brand">Access denied</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-900">Admin only</h1>
           <p className="mt-3 text-sm leading-6 text-slate-500">
-            This area is restricted to DMGennie admins. Your regular dashboard is still available.
+            This area is restricted to DM-GENIE admins. Your regular dashboard is still available.
           </p>
           <Link
             to="/dashboard"

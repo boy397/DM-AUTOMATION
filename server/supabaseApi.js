@@ -1,3 +1,7 @@
+import WebSocket from 'ws';
+if (typeof globalThis.WebSocket === 'undefined') {
+    globalThis.WebSocket = WebSocket;
+}
 import { createClient } from '@supabase/supabase-js';
 
 export const supabase = createClient(
@@ -70,7 +74,7 @@ export async function ensureSettings(userId) {
     return created;
 }
 
-function getAllowedCorsOrigins() {
+export function getAllowedCorsOrigins() {
     const origins = ['https://www.dmgennie.in', 'https://dmgennie.in', 'https://dm-gennie-in.vercel.app'];
     for (const envOrigin of [process.env.FRONTEND_URL, process.env.APP_URL]) {
         const clean = String(envOrigin || '').trim().replace(/\/+$/, '');
