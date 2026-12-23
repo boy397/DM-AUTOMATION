@@ -65,7 +65,7 @@ function withQuery(defaults, handler) {
 
 // Health check for AWS ALB / ECS / Load Balancer target groups.
 app.get(['/health', '/api/health'], (_req, res) => {
-    res.status(200).json({ ok: true, service: 'dmgennie-api' });
+    res.status(200).json({ ok: true, service: 'dmgenie-api' });
 });
 
 // Tiered API rate limiting (webhooks & health checks are exempt).
