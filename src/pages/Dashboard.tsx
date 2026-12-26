@@ -1296,7 +1296,7 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
     }
 
     return (
-        <div className="dmg-dash min-h-screen overflow-x-hidden bg-slate-100 text-slate-950">
+        <div className="dmg-dash min-h-screen overflow-x-clip bg-slate-100 text-slate-950">
             {/* Mobile top bar — the sidebar is an off-canvas drawer below lg */}
             <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 py-2.5 backdrop-blur lg:hidden">
                 <Link to="/" className="flex items-center gap-2">
@@ -1498,7 +1498,7 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
 
 function DashboardLoadingState() {
     return (
-        <div className="dmg-dash min-h-screen overflow-x-hidden bg-slate-100 text-slate-950">
+        <div className="dmg-dash min-h-screen overflow-x-clip bg-slate-100 text-slate-950">
             <div className="flex w-full">
                 <aside className="hidden h-screen w-[272px] shrink-0 border-r border-slate-200 bg-white p-5 lg:block">
                     <div className="flex items-center gap-3">

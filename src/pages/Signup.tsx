@@ -60,51 +60,6 @@ function isValidEmail(value: string) {
 }
 
 
-function SignupTrustBadges() {
-  const badges = [
-    {
-      title: 'Meta Approved',
-      subtitle: 'Business Partner',
-      logo: true,
-    },
-    {
-      title: 'Official API Connection',
-      subtitle: 'Secure OAuth Authentication',
-      logo: false,
-    },
-  ]
-
-  return (
-    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-      {badges.map((badge) => (
-        <div
-          key={badge.title}
-          className="flex min-h-[3.65rem] items-start gap-2 rounded-control border border-slate-200 bg-white/[0.66] px-2.5 py-2.5"
-        >
-          {badge.logo ? (
-            <span className="flex h-8 w-14 shrink-0 items-center justify-center rounded-control border border-slate-200 bg-white px-1">
-              <img
-                src="/brand-assets/meta-business-partner.png"
-                alt="Meta Business Partner"
-                className="h-full w-full object-contain"
-                loading="lazy"
-              />
-            </span>
-          ) : (
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/[0.10] text-emerald-600">
-              <Check className="h-3.5 w-3.5 stroke-[3]" />
-            </span>
-          )}
-          <span className="min-w-0">
-            <span className="block text-[10px] font-black leading-tight text-brand">{badge.title}</span>
-            <span className="mt-0.5 block text-[9px] font-bold leading-tight text-slate-500">{badge.subtitle}</span>
-          </span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function CreatorProof() {
   return (
     <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
@@ -289,20 +244,7 @@ export default function Signup() {
 
     let cancelled = false
     setSessionRedirecting(true)
-
-    fetch(apiUrl('/api/me'), {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('Unable to load profile')
-        return response.json()
-      })
-      .then((profile) => {
-        if (!cancelled) navigate(profile.role === 'admin' ? '/admin' : '/dashboard', { replace: true })
-      })
-      .catch(() => {
-        if (!cancelled) navigate('/dashboard', { replace: true })
-      })
+    if (!cancelled) navigate('/dashboard', { replace: true })
 
     return () => {
       cancelled = true
@@ -423,23 +365,6 @@ export default function Signup() {
 
     // Start the session clock and capture the "remember me" preference.
     beginSession(rememberMe)
-
-    try {
-      const token = data.session?.access_token
-      if (token) {
-        const roleRes = await fetch(apiUrl('/api/me'), {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        if (roleRes.ok) {
-          const profile = await roleRes.json()
-          navigate(profile.role === 'admin' ? '/admin' : '/dashboard')
-          return
-        }
-      }
-    } catch {
-      // Fall through to the normal dashboard if role lookup is temporarily unavailable.
-    }
-
     navigate('/dashboard')
   }
 
@@ -510,7 +435,7 @@ export default function Signup() {
           >
             <DMGenieLogo />
 
-            <div className="mt-7 rounded-panel border border-white/80 bg-white/[0.78] p-5 backdrop-blur-xl sm:p-6">
+            <div className="mt-7 rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.03)] backdrop-blur-xl transition-all duration-300 dark:border-white/10 dark:bg-slate-900/90 dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.5)] sm:p-7">
               <div className="mb-5 grid grid-cols-2 rounded-card border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/12 dark:bg-slate-950/70">
                 {(['signup', 'signin'] as const).map((mode) => {
                   const active = authMode === mode
@@ -639,7 +564,6 @@ export default function Signup() {
                             )}
                           </button>
                           <p className="text-center text-[11px] font-semibold text-slate-500">No credit card required &bull; Cancel anytime</p>
-                          <SignupTrustBadges />
                         </form>
 
                         <p className="mt-5 text-center text-sm font-medium text-slate-500">
