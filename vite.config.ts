@@ -29,4 +29,18 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (id.includes("recharts") || id.includes("d3-")) return "charts-vendor";
+          if (id.includes("@xyflow/")) return "flow-vendor";
+          if (id.includes("framer-motion") || id.includes("/motion/") || id.includes("gsap")) return "motion-vendor";
+          if (id.includes("@supabase/")) return "supabase-vendor";
+          if (id.includes("react-dom") || id.includes("react-router") || id.includes("/react/")) return "react-vendor";
+        },
+      },
+    },
+  },
 }));

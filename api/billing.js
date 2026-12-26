@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import { supabase, cors, getUser, ensureSettings } from '../server/supabaseApi.js';
 import {
-    getBillingConfig,
+    getDynamicBillingConfig,
     getProIntroEligibility,
     isValidRazorpayPlanId,
     resolveGeoPricing,
@@ -225,7 +225,7 @@ async function pricingHandler(req, res) {
     if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
     const geo = resolveGeoPricing(req, req.query.currency);
-    const configData = getBillingConfig(geo.currency);
+    const configData = await getDynamicBillingConfig(geo.currency, supabase);
     const user = await getUser(req);
     let eligibility = {
         eligible: false,
@@ -241,6 +241,8 @@ async function pricingHandler(req, res) {
     if (user) {
         const settings = await getSafeSettings(user.id);
         eligibility = getProIntroEligibility(user, settings);
+    } else {
+        res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     }
 
     const introConfigured = geo.gateway === 'dodo'
@@ -286,7 +288,7 @@ async function checkoutHandler(req, res) {
     if (!user) return res.status(401).json({ error: 'Unauthorized' });
 
     const geo = resolveGeoPricing(req, body.currency || req.query.currency);
-    const configData = getBillingConfig(geo.currency);
+    const configData = await getDynamicBillingConfig(geo.currency, supabase);
     const billingCycle = body.billingCycle === 'yearly' || body.billingCycle === 'annual' ? 'annual' : 'monthly';
     const settings = await getSafeSettings(user.id);
     const eligibility = getProIntroEligibility(user, settings);
@@ -426,7 +428,7 @@ function isValidDodoSessionProduct(session, billing) {
 }
 
 async function verifyDodoCheckout(req, res, user, sessionId) {
-    const billing = getBillingConfig('USD');
+    const billing = await getDynamicBillingConfig('USD', supabase);
     if (!billing.dodo.apiKey) {
         return res.status(501).json({ error: 'Dodo Payments checkout setup required' });
     }
@@ -501,7 +503,7 @@ async function verifyCheckoutHandler(req, res) {
         return res.status(400).json({ error: 'Missing Razorpay payment verification fields' });
     }
 
-    const billing = getBillingConfig('INR');
+    const billing = await getDynamicBillingConfig('INR', supabase);
     if (!billing.razorpay.keyId || !billing.razorpay.keySecret) {
         return res.status(501).json({ error: 'Checkout setup required' });
     }
@@ -525,7 +527,7 @@ async function verifyCheckoutHandler(req, res) {
         if (subscription.notes?.user_id && subscription.notes.user_id !== user.id) {
             return res.status(403).json({ error: 'Subscription does not belong to this user' });
         }
-        if (!isValidRazorpayPlanId(subscription.plan_id)) {
+        if (!isValidRazorpayPlanId(subscription.plan_id, [billing.razorpay.proMonthlyPlanId, billing.razorpay.proAnnualPlanId])) {
             return res.status(400).json({ error: 'Unexpected Razorpay plan' });
         }
         const subStatus = String(subscription.status || '').toLowerCase();
@@ -553,7 +555,7 @@ async function verifyCheckoutHandler(req, res) {
 async function webhookHandler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-    const billing = getBillingConfig('INR');
+    const billing = await getDynamicBillingConfig('INR', supabase);
     const rawBody = await getRawBody(req);
     const signature = req.headers['x-razorpay-signature'];
 
@@ -576,10 +578,11 @@ async function webhookHandler(req, res) {
     const userId = notes.user_id;
     const introApplied = notes.intro_offer === 'true';
 
+    const dynamicPlans = [billing.razorpay.proMonthlyPlanId, billing.razorpay.proAnnualPlanId];
     const isProPayment =
         String(notes.plan || '').toLowerCase() === 'pro' ||
-        isValidRazorpayPlanId(entity.plan_id) ||
-        isValidRazorpayPlanId(subscription?.plan_id);
+        isValidRazorpayPlanId(entity.plan_id, dynamicPlans) ||
+        isValidRazorpayPlanId(subscription?.plan_id, dynamicPlans);
 
     if ((event.event === 'subscription.charged' || event.event === 'payment.captured') && userId && isProPayment) {
         await markPaymentSuccess(userId, subscription || entity, {
@@ -608,7 +611,7 @@ async function webhookHandler(req, res) {
 async function dodoWebhookHandler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-    const billing = getBillingConfig('USD');
+    const billing = await getDynamicBillingConfig('USD', supabase);
     const rawBody = await getRawBody(req);
 
     if (!verifyDodoWebhookSignature(rawBody, req.headers, billing.dodo.webhookKey)) {
@@ -663,7 +666,7 @@ async function cancelSubscriptionHandler(req, res) {
 
     try {
         if (dodoSubId) {
-            const billing = getBillingConfig('USD');
+            const billing = await getDynamicBillingConfig('USD', supabase);
             if (!billing.dodo.apiKey) return res.status(501).json({ error: 'Dodo Payments is not configured.' });
             await cancelDodoSubscription({
                 apiKey: billing.dodo.apiKey,
@@ -671,7 +674,7 @@ async function cancelSubscriptionHandler(req, res) {
                 subscriptionId: dodoSubId,
             });
         } else if (razorpaySubId) {
-            const billing = getBillingConfig('INR');
+            const billing = await getDynamicBillingConfig('INR', supabase);
             if (!billing.razorpay.keyId || !billing.razorpay.keySecret) {
                 return res.status(501).json({ error: 'Razorpay is not configured.' });
             }
@@ -712,7 +715,7 @@ async function abandonCheckoutHandler(req, res) {
     // Re-check gateway first so a race with a completed payment never falsely fails.
     try {
         if (gateway === 'dodo') {
-            const billing = getBillingConfig('USD');
+            const billing = await getDynamicBillingConfig('USD', supabase);
             const sessionId = String(body.session_id || user.app_metadata?.dodo_checkout_session_id || '');
             if (billing.dodo.apiKey && sessionId) {
                 const session = await fetchDodoCheckoutSession({
@@ -732,12 +735,12 @@ async function abandonCheckoutHandler(req, res) {
                 }
             }
         } else if (settings.razorpay_subscription_id) {
-            const billing = getBillingConfig('INR');
+            const billing = await getDynamicBillingConfig('INR', supabase);
             if (billing.razorpay.keyId && billing.razorpay.keySecret) {
                 const razorpay = new Razorpay({ key_id: billing.razorpay.keyId, key_secret: billing.razorpay.keySecret });
                 const sub = await razorpay.subscriptions.fetch(settings.razorpay_subscription_id);
                 const status = String(sub?.status || '').toLowerCase();
-                if ((status === 'active' || (status === 'authenticated' && Number(sub?.paid_count || 0) > 0)) && isValidRazorpayPlanId(sub?.plan_id)) {
+                if ((status === 'active' || (status === 'authenticated' && Number(sub?.paid_count || 0) > 0)) && isValidRazorpayPlanId(sub?.plan_id, [billing.razorpay.proMonthlyPlanId, billing.razorpay.proAnnualPlanId])) {
                     await markPaymentSuccess(user.id, sub, {
                         introApplied: Boolean(billing.razorpay.proFirstMonthOfferId && sub.offer_id === billing.razorpay.proFirstMonthOfferId),
                         subscriptionId: settings.razorpay_subscription_id,

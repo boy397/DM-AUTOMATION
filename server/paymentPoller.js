@@ -1,6 +1,6 @@
 import Razorpay from 'razorpay';
 import { supabase } from './supabaseApi.js';
-import { getBillingConfig, isValidRazorpayPlanId } from './billingConfig.js';
+import { getDynamicBillingConfig, isValidRazorpayPlanId } from './billingConfig.js';
 import { fetchDodoCheckoutSession } from './dodoApi.js';
 import { markPaymentNotCompleted, markPaymentSuccess } from '../api/billing.js';
 
@@ -22,7 +22,7 @@ function isStalePendingRow(row, nowMs, timeoutMs) {
  */
 export async function reconcilePendingPayments({
     supabaseClient = supabase,
-    getBillingConfigFn = getBillingConfig,
+    getBillingConfigFn = (currency) => getDynamicBillingConfig(currency, supabaseClient),
     createRazorpayClient = (keyId, keySecret) => new Razorpay({ key_id: keyId, key_secret: keySecret }),
     fetchDodoSessionFn = fetchDodoCheckoutSession,
     markSuccessFn = markPaymentSuccess,
@@ -45,8 +45,8 @@ export async function reconcilePendingPayments({
         return { checked: 0, activated: 0, closed: 0 };
     }
 
-    const rzpBilling = getBillingConfigFn('INR');
-    const dodoBilling = getBillingConfigFn('USD');
+    const rzpBilling = await getBillingConfigFn('INR');
+    const dodoBilling = await getBillingConfigFn('USD');
     const razorpay = rzpBilling.razorpay.keyId && rzpBilling.razorpay.keySecret
         ? createRazorpayClient(rzpBilling.razorpay.keyId, rzpBilling.razorpay.keySecret)
         : null;
@@ -63,7 +63,7 @@ export async function reconcilePendingPayments({
                 const sub = await razorpay.subscriptions.fetch(row.razorpay_subscription_id);
                 const status = String(sub?.status || '').toLowerCase();
 
-                if ((status === 'active' || (status === 'authenticated' && Number(sub?.paid_count || 0) > 0)) && isValidRazorpayPlanId(sub?.plan_id)) {
+                if ((status === 'active' || (status === 'authenticated' && Number(sub?.paid_count || 0) > 0)) && isValidRazorpayPlanId(sub?.plan_id, [rzpBilling.razorpay.proMonthlyPlanId, rzpBilling.razorpay.proAnnualPlanId])) {
                     const introApplied = Boolean(
                         rzpBilling.razorpay.proFirstMonthOfferId && sub.offer_id === rzpBilling.razorpay.proFirstMonthOfferId
                     );

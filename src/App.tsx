@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { Hero } from './components/Hero'
 import { FeatureShowcase } from './components/FeatureShowcase'
@@ -11,24 +11,26 @@ import { Testimonials } from './components/Testimonials'
 import { FAQ } from './components/FAQ'
 import { Footer } from './components/Footer'
 import { PageHeader } from './components/PageHeader'
-import Signup from './pages/Signup'
-import Dashboard from './pages/Dashboard'
-import FlowBuilderPage from './pages/flows/FlowBuilderPage'
-import AdminDashboard from './pages/AdminDashboard'
-import Privacy from './pages/Privacy'
-import Terms from './pages/Terms'
-import RefundPolicy from './pages/RefundPolicy'
-import DeleteData from './pages/DeleteData'
-import ReviewerDemo from './pages/ReviewerDemo'
-import Compare from './pages/Compare'
-import Referral from './pages/Referral'
-import BioPage from './pages/BioPage'
-import NotFound from './pages/NotFound'
+import { LoadingScreen } from './components/Loading'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
 import { Toaster } from './lib/toast'
 import { applySeo, resolveRouteSeo } from './lib/seo'
+
+const Signup = lazy(() => import('./pages/Signup'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const FlowBuilderPage = lazy(() => import('./pages/flows/FlowBuilderPage'))
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const Terms = lazy(() => import('./pages/Terms'))
+const RefundPolicy = lazy(() => import('./pages/RefundPolicy'))
+const DeleteData = lazy(() => import('./pages/DeleteData'))
+const ReviewerDemo = lazy(() => import('./pages/ReviewerDemo'))
+const Compare = lazy(() => import('./pages/Compare'))
+const Referral = lazy(() => import('./pages/Referral'))
+const BioPage = lazy(() => import('./pages/BioPage'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 function HomePage() {
   const { session } = useAuth();
@@ -104,6 +106,7 @@ export default function App() {
         <Toaster />
         <RouteSeoManager />
         <ReferralCodeTracker />
+        <Suspense fallback={<LoadingScreen title="Loading..." subtitle="Preparing DM-GENIE..." />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/signup" element={<Signup />} />
@@ -152,6 +155,7 @@ export default function App() {
           />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   )

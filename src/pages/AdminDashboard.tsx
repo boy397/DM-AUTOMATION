@@ -607,8 +607,103 @@ function ContactsPage({ data, search, setSearch, onPageChange }: any) {
 }
 
 function BillingPage({ data }: { data: any }) {
+  const { session } = useAuth()
   const metrics = data?.metrics || {}
   const subscribers = data?.subscribers || []
+  const [pricingForm, setPricingForm] = useState({
+    proMonthlyInr: '',
+    proAnnualMonthlyInr: '',
+    proIntroInr: '',
+    razorpayMonthlyPlanId: '',
+    razorpayAnnualPlanId: '',
+    razorpayIntroOfferId: '',
+    proMonthlyUsd: '',
+    proAnnualMonthlyUsd: '',
+    proIntroUsd: '',
+    dodoMonthlyProductId: '',
+    dodoAnnualProductId: '',
+    dodoIntroDiscountCode: '',
+  })
+  const [pricingLoading, setPricingLoading] = useState(true)
+  const [pricingSaving, setPricingSaving] = useState(false)
+  const [pricingNotice, setPricingNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    if (!session?.access_token) return
+    fetch(apiUrl('/api/admin?action=pricing'), {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    })
+      .then((res) => res.json())
+      .then((payload) => {
+        if (cancelled || !payload?.pricing) return
+        const p = payload.pricing
+        setPricingForm({
+          proMonthlyInr: String(p.proMonthlyInr ?? 499),
+          proAnnualMonthlyInr: String(p.proAnnualMonthlyInr ?? 399),
+          proIntroInr: String(p.proIntroInr ?? 1),
+          razorpayMonthlyPlanId: String(p.razorpayMonthlyPlanId ?? ''),
+          razorpayAnnualPlanId: String(p.razorpayAnnualPlanId ?? ''),
+          razorpayIntroOfferId: String(p.razorpayIntroOfferId ?? ''),
+          proMonthlyUsd: String(p.proMonthlyUsd ?? 15),
+          proAnnualMonthlyUsd: String(p.proAnnualMonthlyUsd ?? 12),
+          proIntroUsd: String(p.proIntroUsd ?? 1),
+          dodoMonthlyProductId: String(p.dodoMonthlyProductId ?? ''),
+          dodoAnnualProductId: String(p.dodoAnnualProductId ?? ''),
+          dodoIntroDiscountCode: String(p.dodoIntroDiscountCode ?? ''),
+        })
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setPricingLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [session?.access_token])
+
+  const handleSavePricing = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!session?.access_token) return
+    setPricingSaving(true)
+    setPricingNotice(null)
+    try {
+      const res = await fetch(apiUrl('/api/admin?action=pricing'), {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify(pricingForm),
+      })
+      const payload = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setPricingNotice({ tone: 'warn', text: payload.error || 'Unable to save pricing.' })
+        return
+      }
+      if (payload.pricing) {
+        const p = payload.pricing
+        setPricingForm((prev) => ({
+          ...prev,
+          razorpayMonthlyPlanId: String(p.razorpayMonthlyPlanId ?? prev.razorpayMonthlyPlanId),
+          razorpayAnnualPlanId: String(p.razorpayAnnualPlanId ?? prev.razorpayAnnualPlanId),
+        }))
+      }
+      const warnings = [
+        ...(payload.sync?.razorpay?.warnings || []),
+        ...(payload.sync?.dodo?.warnings || []),
+      ]
+      setPricingNotice(
+        warnings.length
+          ? { tone: 'warn', text: `Saved to database. Gateway note: ${warnings.join(' · ')}` }
+          : { tone: 'ok', text: 'Pricing saved and synced with Razorpay & Dodo Payments.' }
+      )
+    } catch {
+      setPricingNotice({ tone: 'warn', text: 'Network error while saving pricing.' })
+    } finally {
+      setPricingSaving(false)
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -638,6 +733,172 @@ function BillingPage({ data }: { data: any }) {
           icon={<Users className="h-5 w-5" />}
         />
       </div>
+
+      <Panel title="Live Pricing & Gateway Sync">
+        {pricingLoading ? (
+          <div className="text-sm font-medium text-slate-500">Loading current pricing...</div>
+        ) : (
+          <form onSubmit={handleSavePricing} className="space-y-5">
+            {pricingNotice && (
+              <div
+                className={`rounded-control border px-4 py-3 text-sm font-semibold ${
+                  pricingNotice.tone === 'ok'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-amber-200 bg-amber-50 text-amber-800'
+                }`}
+              >
+                {pricingNotice.text}
+              </div>
+            )}
+
+            <div className="grid gap-5 lg:grid-cols-2">
+              <div className="space-y-3 rounded-card border border-slate-200 bg-slate-50/70 p-4">
+                <div className="text-sm font-black text-slate-900">India Pricing (INR · Razorpay)</div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="block text-xs font-bold text-slate-600">
+                    Monthly (₹)
+                    <input
+                      type="number"
+                      min={1}
+                      value={pricingForm.proMonthlyInr}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, proMonthlyInr: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-sm font-bold text-slate-900"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-slate-600">
+                    Annual / mo (₹)
+                    <input
+                      type="number"
+                      min={1}
+                      value={pricingForm.proAnnualMonthlyInr}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, proAnnualMonthlyInr: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-sm font-bold text-slate-900"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-slate-600">
+                    First Month (₹)
+                    <input
+                      type="number"
+                      min={0}
+                      value={pricingForm.proIntroInr}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, proIntroInr: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-sm font-bold text-slate-900"
+                    />
+                  </label>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block text-xs font-bold text-slate-600">
+                    Monthly Plan ID (auto-created on price change)
+                    <input
+                      type="text"
+                      value={pricingForm.razorpayMonthlyPlanId}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, razorpayMonthlyPlanId: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-mono text-slate-800"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-slate-600">
+                    Annual Plan ID (auto-created on price change)
+                    <input
+                      type="text"
+                      value={pricingForm.razorpayAnnualPlanId}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, razorpayAnnualPlanId: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-mono text-slate-800"
+                    />
+                  </label>
+                </div>
+                <label className="block text-xs font-bold text-slate-600">
+                  Razorpay Intro Offer ID (optional)
+                  <input
+                    type="text"
+                    placeholder="offer_..."
+                    value={pricingForm.razorpayIntroOfferId}
+                    onChange={(e) => setPricingForm((p) => ({ ...p, razorpayIntroOfferId: e.target.value }))}
+                    className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-mono text-slate-800"
+                  />
+                </label>
+              </div>
+
+              <div className="space-y-3 rounded-card border border-slate-200 bg-slate-50/70 p-4">
+                <div className="text-sm font-black text-slate-900">Global Pricing (USD · Dodo Payments)</div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="block text-xs font-bold text-slate-600">
+                    Monthly ($)
+                    <input
+                      type="number"
+                      step="0.01"
+                      min={1}
+                      value={pricingForm.proMonthlyUsd}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, proMonthlyUsd: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-sm font-bold text-slate-900"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-slate-600">
+                    Annual / mo ($)
+                    <input
+                      type="number"
+                      step="0.01"
+                      min={1}
+                      value={pricingForm.proAnnualMonthlyUsd}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, proAnnualMonthlyUsd: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-sm font-bold text-slate-900"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-slate-600">
+                    First Month ($)
+                    <input
+                      type="number"
+                      step="0.01"
+                      min={0}
+                      value={pricingForm.proIntroUsd}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, proIntroUsd: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-sm font-bold text-slate-900"
+                    />
+                  </label>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block text-xs font-bold text-slate-600">
+                    Dodo Monthly Product ID
+                    <input
+                      type="text"
+                      value={pricingForm.dodoMonthlyProductId}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, dodoMonthlyProductId: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-mono text-slate-800"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-slate-600">
+                    Dodo Annual Product ID
+                    <input
+                      type="text"
+                      value={pricingForm.dodoAnnualProductId}
+                      onChange={(e) => setPricingForm((p) => ({ ...p, dodoAnnualProductId: e.target.value }))}
+                      className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-mono text-slate-800"
+                    />
+                  </label>
+                </div>
+                <label className="block text-xs font-bold text-slate-600">
+                  Dodo Intro Discount Code (optional)
+                  <input
+                    type="text"
+                    value={pricingForm.dodoIntroDiscountCode}
+                    onChange={(e) => setPricingForm((p) => ({ ...p, dodoIntroDiscountCode: e.target.value }))}
+                    className="mt-1 h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-mono text-slate-800"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end">
+              <button
+                type="submit"
+                disabled={pricingSaving}
+                className="inline-flex h-10 items-center justify-center rounded-control bg-brand px-5 text-sm font-black text-white transition hover:opacity-90 disabled:opacity-60"
+              >
+                {pricingSaving ? 'Saving & Syncing...' : 'Save & Sync Gateways'}
+              </button>
+            </div>
+          </form>
+        )}
+      </Panel>
 
       <Panel
         title="Subscribers & Payment Gateways"

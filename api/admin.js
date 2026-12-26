@@ -1,4 +1,10 @@
+import Razorpay from 'razorpay';
 import { supabase, requireAdmin, cors } from '../server/supabaseApi.js';
+import {
+    getDynamicBillingConfig,
+    invalidateBillingOverridesCache,
+} from '../server/billingConfig.js';
+import { updateDodoProductPrice } from '../server/dodoApi.js';
 import {
     buildAdminBillingSummary,
     deduplicateAdminContacts,
@@ -311,6 +317,183 @@ async function contactsHandler(req, res) {
     return res.json({ contacts: paged.items, pagination: paged.pagination });
 }
 
+async function pricingHandler(req, res, admin) {
+    if (req.method === 'GET') {
+        const [inr, usd] = await Promise.all([
+            getDynamicBillingConfig('INR', supabase),
+            getDynamicBillingConfig('USD', supabase),
+        ]);
+        return res.json({
+            pricing: {
+                proMonthlyInr: inr.plans.pro.monthlyPrice,
+                proAnnualMonthlyInr: inr.plans.pro.annualMonthlyPrice,
+                proIntroInr: inr.plans.pro.introOffer.amount,
+                razorpayMonthlyPlanId: inr.razorpay.proMonthlyPlanId,
+                razorpayAnnualPlanId: inr.razorpay.proAnnualPlanId,
+                razorpayIntroOfferId: inr.razorpay.proFirstMonthOfferId,
+                proMonthlyUsd: usd.plans.pro.monthlyPrice,
+                proAnnualMonthlyUsd: usd.plans.pro.annualMonthlyPrice,
+                proIntroUsd: usd.plans.pro.introOffer.amount,
+                dodoMonthlyProductId: usd.dodo.proMonthlyProductId,
+                dodoAnnualProductId: usd.dodo.proAnnualProductId,
+                dodoIntroDiscountCode: usd.dodo.proIntroDiscountCode,
+            },
+        });
+    }
+
+    if (req.method === 'PUT') {
+        const body = req.body || {};
+        const proMonthlyInr = Math.round(Number(body.proMonthlyInr));
+        const proAnnualMonthlyInr = Math.round(Number(body.proAnnualMonthlyInr));
+        const proIntroInr = Math.round(Number(body.proIntroInr ?? 1));
+        const proMonthlyUsd = Number(body.proMonthlyUsd);
+        const proAnnualMonthlyUsd = Number(body.proAnnualMonthlyUsd);
+        const proIntroUsd = Number(body.proIntroUsd ?? 1);
+
+        if (
+            !Number.isFinite(proMonthlyInr) || proMonthlyInr <= 0 ||
+            !Number.isFinite(proAnnualMonthlyInr) || proAnnualMonthlyInr <= 0 ||
+            !Number.isFinite(proIntroInr) || proIntroInr < 0 ||
+            !Number.isFinite(proMonthlyUsd) || proMonthlyUsd <= 0 ||
+            !Number.isFinite(proAnnualMonthlyUsd) || proAnnualMonthlyUsd <= 0 ||
+            !Number.isFinite(proIntroUsd) || proIntroUsd < 0
+        ) {
+            return res.status(400).json({ error: 'All plan prices must be valid positive numbers.' });
+        }
+
+        const [prevInr, prevUsd] = await Promise.all([
+            getDynamicBillingConfig('INR', supabase),
+            getDynamicBillingConfig('USD', supabase),
+        ]);
+
+        let razorpayMonthlyPlanId = String(body.razorpayMonthlyPlanId ?? prevInr.razorpay.proMonthlyPlanId ?? '').trim();
+        let razorpayAnnualPlanId = String(body.razorpayAnnualPlanId ?? prevInr.razorpay.proAnnualPlanId ?? '').trim();
+        const razorpayIntroOfferId = String(body.razorpayIntroOfferId ?? '').trim();
+        const dodoMonthlyProductId = String(body.dodoMonthlyProductId ?? prevUsd.dodo.proMonthlyProductId ?? '').trim();
+        const dodoAnnualProductId = String(body.dodoAnnualProductId ?? prevUsd.dodo.proAnnualProductId ?? '').trim();
+        const dodoIntroDiscountCode = String(body.dodoIntroDiscountCode ?? '').trim();
+
+        const sync = { razorpay: { synced: false, warnings: [] }, dodo: { synced: false, warnings: [] } };
+
+        // Sync Razorpay Plans when INR prices change or plan IDs are missing.
+        if (prevInr.razorpay.keyId && prevInr.razorpay.keySecret) {
+            const razorpay = new Razorpay({ key_id: prevInr.razorpay.keyId, key_secret: prevInr.razorpay.keySecret });
+            try {
+                if (proMonthlyInr !== prevInr.plans.pro.monthlyPrice || !razorpayMonthlyPlanId) {
+                    const createdMonthly = await razorpay.plans.create({
+                        period: 'monthly',
+                        interval: 1,
+                        item: {
+                            name: `DM-GENIE Pro Monthly (INR ${proMonthlyInr})`,
+                            amount: proMonthlyInr * 100,
+                            currency: 'INR',
+                        },
+                    });
+                    if (createdMonthly?.id) {
+                        razorpayMonthlyPlanId = createdMonthly.id;
+                        sync.razorpay.synced = true;
+                    }
+                }
+                if (proAnnualMonthlyInr !== prevInr.plans.pro.annualMonthlyPrice || !razorpayAnnualPlanId) {
+                    const createdAnnual = await razorpay.plans.create({
+                        period: 'yearly',
+                        interval: 1,
+                        item: {
+                            name: `DM-GENIE Pro Annual (INR ${proAnnualMonthlyInr}/mo)`,
+                            amount: proAnnualMonthlyInr * 12 * 100,
+                            currency: 'INR',
+                        },
+                    });
+                    if (createdAnnual?.id) {
+                        razorpayAnnualPlanId = createdAnnual.id;
+                        sync.razorpay.synced = true;
+                    }
+                }
+            } catch (err) {
+                sync.razorpay.warnings.push(err?.error?.description || err?.message || 'Unable to create Razorpay plan');
+            }
+        } else {
+            sync.razorpay.warnings.push('Razorpay API keys not configured on backend.');
+        }
+
+        // Sync Dodo Payments product prices when USD prices change.
+        if (prevUsd.dodo.apiKey) {
+            try {
+                if (dodoMonthlyProductId && proMonthlyUsd !== prevUsd.plans.pro.monthlyPrice) {
+                    await updateDodoProductPrice({
+                        apiKey: prevUsd.dodo.apiKey,
+                        environment: prevUsd.dodo.environment,
+                        productId: dodoMonthlyProductId,
+                        usdAmount: proMonthlyUsd,
+                        billingCycle: 'monthly',
+                    });
+                    sync.dodo.synced = true;
+                }
+                if (dodoAnnualProductId && proAnnualMonthlyUsd !== prevUsd.plans.pro.annualMonthlyPrice) {
+                    await updateDodoProductPrice({
+                        apiKey: prevUsd.dodo.apiKey,
+                        environment: prevUsd.dodo.environment,
+                        productId: dodoAnnualProductId,
+                        usdAmount: proAnnualMonthlyUsd * 12,
+                        billingCycle: 'annual',
+                    });
+                    sync.dodo.synced = true;
+                }
+            } catch (err) {
+                sync.dodo.warnings.push(err?.message || 'Unable to update Dodo product price');
+            }
+        } else {
+            sync.dodo.warnings.push('Dodo Payments API key not configured on backend.');
+        }
+
+        const record = {
+            id: 'default',
+            pro_monthly_inr: proMonthlyInr,
+            pro_annual_monthly_inr: proAnnualMonthlyInr,
+            pro_intro_inr: proIntroInr,
+            razorpay_monthly_plan_id: razorpayMonthlyPlanId || null,
+            razorpay_annual_plan_id: razorpayAnnualPlanId || null,
+            razorpay_intro_offer_id: razorpayIntroOfferId || null,
+            pro_monthly_usd: proMonthlyUsd,
+            pro_annual_monthly_usd: proAnnualMonthlyUsd,
+            pro_intro_usd: proIntroUsd,
+            dodo_monthly_product_id: dodoMonthlyProductId || null,
+            dodo_annual_product_id: dodoAnnualProductId || null,
+            dodo_intro_discount_code: dodoIntroDiscountCode || null,
+            updated_by: admin.user.id,
+            updated_at: new Date().toISOString(),
+        };
+
+        const { error } = await supabase
+            .from('billing_pricing_config')
+            .upsert(record, { onConflict: 'id' });
+        if (error) throw error;
+
+        invalidateBillingOverridesCache();
+
+        return res.json({
+            success: true,
+            pricing: {
+                proMonthlyInr,
+                proAnnualMonthlyInr,
+                proIntroInr,
+                razorpayMonthlyPlanId,
+                razorpayAnnualPlanId,
+                razorpayIntroOfferId,
+                proMonthlyUsd,
+                proAnnualMonthlyUsd,
+                proIntroUsd,
+                dodoMonthlyProductId,
+                dodoAnnualProductId,
+                dodoIntroDiscountCode,
+            },
+            sync,
+        });
+    }
+
+    return res.status(405).json({ error: 'Method not allowed' });
+}
+
 export default async function handler(req, res) {
     cors(req, res);
     if (req.method === 'OPTIONS') return res.status(200).end();
@@ -324,6 +507,7 @@ export default async function handler(req, res) {
         if (action === 'users') return usersHandler(req, res, admin);
         if (action === 'automations') return automationsHandler(req, res);
         if (action === 'contacts') return contactsHandler(req, res);
+        if (action === 'pricing') return pricingHandler(req, res, admin);
         return res.status(400).json({ error: 'Unsupported admin action.' });
     } catch (error) {
         console.error('[admin] Request failed:', error?.message || error);

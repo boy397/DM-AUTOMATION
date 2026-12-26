@@ -3,6 +3,7 @@ import axios from 'axios';
 import { createClient } from '@supabase/supabase-js';
 import { getPlanLimitsForState, getSubscriptionState } from '../server/billingConfig.js';
 import { matchFlowForEvent } from '../server/flowEngine.js';
+import { getAntiSpamCommentReply } from '../server/geminiReplies.js';
 
 const API_VERSION = 'v25.0';
 // Meta allows 750 private replies/hour per IG professional account for post/reel comments.
@@ -195,9 +196,20 @@ async function processComment(supabase, commentValue, igAccountId) {
     const dmResult = await sendPrivateReply(settings, commentId, matched.dmMessage);
     await recordDmOutcome(supabase, settings, username, matched.keyword, dmResult);
 
-    const publicReplyText = dmResult.ok
+    let publicReplyText = dmResult.ok
         ? (matched.publicReply || settings.success_public_reply)
         : settings.fallback_public_reply;
+
+    if (publicReplyText && dmResult.ok) {
+        const subState = getSubscriptionState(null, settings);
+        if (subState.limits?.aiComments) {
+            publicReplyText = await getAntiSpamCommentReply({
+                userId: settings.user_id,
+                baseReply: publicReplyText,
+                commentText,
+            });
+        }
+    }
 
     if (publicReplyText) {
         const sentPublic = await sendPublicReply(settings, commentId, publicReplyText);

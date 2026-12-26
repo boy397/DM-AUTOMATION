@@ -90,6 +90,47 @@ export async function cancelDodoSubscription({ apiKey, environment = 'live_mode'
 }
 
 /**
+ * Updates a Dodo Payments recurring product price (amount in USD, converted to cents).
+ */
+export async function updateDodoProductPrice({
+    apiKey,
+    environment = 'live_mode',
+    productId,
+    usdAmount,
+    billingCycle = 'monthly',
+}) {
+    if (!apiKey || !productId) {
+        return { synced: false, skipped: true, reason: 'Missing Dodo API key or product ID' };
+    }
+    const priceCents = Math.round(Number(usdAmount) * 100);
+    if (!Number.isFinite(priceCents) || priceCents <= 0) {
+        throw new Error('Invalid USD amount for Dodo product');
+    }
+
+    const isAnnual = billingCycle === 'annual';
+    const body = {
+        price: {
+            type: 'recurring_price',
+            currency: 'USD',
+            price: priceCents,
+            discount: 0,
+            purchasing_power_parity: false,
+            payment_frequency_count: 1,
+            payment_frequency_interval: isAnnual ? 'Year' : 'Month',
+            subscription_period_count: 1,
+            subscription_period_interval: isAnnual ? 'Year' : 'Month',
+        },
+    };
+
+    const data = await dodoRequest('PATCH', `/products/${encodeURIComponent(productId)}`, {
+        apiKey,
+        environment,
+        body,
+    });
+    return { synced: true, product: data };
+}
+
+/**
  * Verifies Dodo Payments' Standard Webhooks signature (`webhook-id`,
  * `webhook-timestamp`, `webhook-signature`) using timing-safe HMAC-SHA256.
  */

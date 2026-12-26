@@ -3214,6 +3214,14 @@ function ConfirmInstagramDisconnectModal({ onCancel, onConfirm }: { onCancel: ()
 
 function UpgradeModal({ proOffer, onClose, onUpgrade, busy }: { proOffer: ProOfferData; onClose: () => void; onUpgrade: () => void; busy?: boolean }) {
     const isPaymentPending = proOffer.reason.toLowerCase().includes("payment pending");
+    const proFeatures = [
+        "20,000 DMs / month (20x Starter limit)",
+        "Unlimited contacts & automations",
+        "AI-varied comment replies (Gemini) to avoid spam flags",
+        "Lead generation & Follow-up sequences",
+        "Advanced analytics & CSV exports",
+        "Priority support",
+    ];
     return (
         <ModalShell onClose={onClose}>
             <div className="text-center">
@@ -3222,12 +3230,22 @@ function UpgradeModal({ proOffer, onClose, onUpgrade, busy }: { proOffer: ProOff
                 </span>
                 <h2 className="mt-5 text-2xl font-black text-slate-900">Unlock Pro</h2>
                 <p className="mx-auto mt-2 max-w-md text-sm font-semibold leading-6 text-slate-500">
-                    Get 20,000 DMs, unlimited contacts, exports, and advanced analytics.
+                    Scale your Instagram automations without limits or spam flags.
                 </p>
-                <div className="mx-auto mt-5 max-w-md rounded-card border border-amber-100 bg-amber-50/70 p-3 text-left">
+                <ul className="mx-auto mt-4 max-w-md space-y-2 rounded-card border border-slate-200/80 bg-slate-50/70 p-3.5 text-left">
+                    {proFeatures.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5 text-xs font-bold text-slate-700">
+                            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
+                                <Check className="h-2.5 w-2.5 stroke-[3]" />
+                            </span>
+                            <span>{item}</span>
+                        </li>
+                    ))}
+                </ul>
+                <div className="mx-auto mt-4 max-w-md rounded-card border border-amber-100 bg-amber-50/70 p-3 text-left">
                     <p className="text-sm font-black text-slate-900">{isPaymentPending ? "Payment pending" : proOffer.eligible ? `Start Pro for ${formatPrice(proOffer.currency, proOffer.amount)}` : "Upgrade to Pro"}</p>
                     <p className="mt-1 text-xs font-bold leading-5 text-slate-500">
-                        {isPaymentPending ? "Complete payment to unlock Pro features." : proOffer.eligible ? `First month only. Then ${formatPrice(proOffer.currency, proOffer.renewalMonthly)}/month.` : "Unlock higher DM limits and Pro-only workflows."}
+                        {isPaymentPending ? "Complete payment to unlock Pro features." : proOffer.eligible ? `First month only. Then ${formatPrice(proOffer.currency, proOffer.renewalMonthly)}/month.` : "Unlock higher DM limits, AI anti-spam replies, and Pro workflows."}
                     </p>
                 </div>
                 <div className="mt-6 flex flex-col-reverse justify-center gap-2 sm:flex-row">
@@ -3929,6 +3947,24 @@ function AutomationBuilder({
                     {/* Public replies (keyword-style chips) */}
                     {showsCommentReplies && (
                         <BuilderCard title="Public comment replies" subtitle="Optional. DM-GENIE can also post a public reply under the comment. Add a few so replies feel natural.">
+                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-control border border-slate-200/80 bg-slate-50/80 px-3 py-2">
+                                <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                                    <Sparkles className="h-3.5 w-3.5 text-brand" />
+                                    {isPro
+                                        ? "Pro AI Anti-Spam Active — Gemini automatically varies your replies so comments stay unique."
+                                        : "Unlock Pro to let Gemini AI vary your public comment replies automatically (prevents spam flags)."}
+                                </div>
+                                {!isPro && (
+                                    <button
+                                        type="button"
+                                        onClick={onUpgrade}
+                                        className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black", goldCtaCls)}
+                                    >
+                                        <Crown className={cx("h-3 w-3", goldCrownCls)} />
+                                        Unlock Pro
+                                    </button>
+                                )}
+                            </div>
                             <InlineReplySetup
                                 replies={commentReplies}
                                 onAdd={(value) => setCommentReplies((prev) => prev.some((item) => item.toLowerCase() === value.toLowerCase()) ? prev : [...prev, value])}

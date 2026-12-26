@@ -15,6 +15,7 @@ export const PLAN_FEATURES = {
         leadGeneration: false,
         advancedFilters: false,
         prioritySupport: false,
+        aiComments: false,
     },
     pro: {
         planName: 'Pro',
@@ -32,6 +33,7 @@ export const PLAN_FEATURES = {
         leadGeneration: true,
         advancedFilters: true,
         prioritySupport: true,
+        aiComments: true,
     },
 };
 
@@ -125,25 +127,81 @@ export function getPaymentGatewayForCurrency(currency) {
     return normalizeCurrency(currency) === 'INR' ? 'razorpay' : 'dodo';
 }
 
-export function isValidRazorpayPlanId(planId) {
+export function isValidRazorpayPlanId(planId, extraValidPlans = []) {
     if (!planId) return false;
     const validPlans = [
         CURRENCY_PRICING.INR.planId(),
         CURRENCY_PRICING.INR.annualPlanId(),
         CURRENCY_PRICING.USD.planId(),
         CURRENCY_PRICING.USD.annualPlanId(),
+        ...extraValidPlans,
     ].filter(Boolean);
     return validPlans.includes(planId);
 }
 
-export function getBillingConfig(currency = 'INR') {
+let cachedBillingOverrides = null;
+let cachedBillingOverridesAt = 0;
+const BILLING_OVERRIDE_TTL_MS = 15_000;
+
+export function invalidateBillingOverridesCache() {
+    cachedBillingOverrides = null;
+    cachedBillingOverridesAt = 0;
+}
+
+export async function loadBillingOverrides(supabaseClient) {
+    if (!supabaseClient) return null;
+    const now = Date.now();
+    if (cachedBillingOverrides && (now - cachedBillingOverridesAt) < BILLING_OVERRIDE_TTL_MS) {
+        return cachedBillingOverrides;
+    }
+
+    try {
+        const { data, error } = await supabaseClient
+            .from('billing_pricing_config')
+            .select('*')
+            .eq('id', 'default')
+            .maybeSingle();
+
+        if (error) return cachedBillingOverrides;
+        cachedBillingOverrides = data || null;
+        cachedBillingOverridesAt = now;
+        return cachedBillingOverrides;
+    } catch {
+        return cachedBillingOverrides;
+    }
+}
+
+export async function getDynamicBillingConfig(currency = 'INR', supabaseClient = null) {
+    const overrides = await loadBillingOverrides(supabaseClient);
+    return getBillingConfig(currency, overrides);
+}
+
+export function getBillingConfig(currency = 'INR', overrides = null) {
     const cur = normalizeCurrency(currency);
     const p = CURRENCY_PRICING[cur];
     const symbol = p.symbol;
-    const monthly = p.monthly();
-    const annualMonthly = p.annualMonthly();
-    const intro = p.intro();
+    const ov = overrides || {};
+
+    const monthly = cur === 'INR'
+        ? (Number(ov.pro_monthly_inr) > 0 ? Number(ov.pro_monthly_inr) : p.monthly())
+        : (Number(ov.pro_monthly_usd) > 0 ? Number(ov.pro_monthly_usd) : p.monthly());
+    const annualMonthly = cur === 'INR'
+        ? (Number(ov.pro_annual_monthly_inr) > 0 ? Number(ov.pro_annual_monthly_inr) : p.annualMonthly())
+        : (Number(ov.pro_annual_monthly_usd) > 0 ? Number(ov.pro_annual_monthly_usd) : p.annualMonthly());
+    const intro = cur === 'INR'
+        ? (ov.pro_intro_inr != null && Number(ov.pro_intro_inr) >= 0 ? Number(ov.pro_intro_inr) : p.intro())
+        : (ov.pro_intro_usd != null && Number(ov.pro_intro_usd) >= 0 ? Number(ov.pro_intro_usd) : p.intro());
     const gateway = getPaymentGatewayForCurrency(cur);
+
+    const razorpayMonthlyPlanId = cur === 'INR' && ov.razorpay_monthly_plan_id
+        ? ov.razorpay_monthly_plan_id
+        : p.planId();
+    const razorpayAnnualPlanId = cur === 'INR' && ov.razorpay_annual_plan_id
+        ? ov.razorpay_annual_plan_id
+        : p.annualPlanId();
+    const razorpayIntroOfferId = cur === 'INR' && typeof ov.razorpay_intro_offer_id === 'string' && ov.razorpay_intro_offer_id !== ''
+        ? ov.razorpay_intro_offer_id
+        : p.introOfferId();
 
     return {
         currency: cur,
@@ -173,17 +231,19 @@ export function getBillingConfig(currency = 'INR') {
         razorpay: {
             keyId: process.env.RAZORPAY_KEY_ID || '',
             keySecret: process.env.RAZORPAY_KEY_SECRET || '',
-            proMonthlyPlanId: p.planId(),
-            proAnnualPlanId: p.annualPlanId(),
-            proFirstMonthOfferId: p.introOfferId(),
+            proMonthlyPlanId: razorpayMonthlyPlanId,
+            proAnnualPlanId: razorpayAnnualPlanId,
+            proFirstMonthOfferId: razorpayIntroOfferId,
             webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
         },
         dodo: {
             apiKey: process.env.DODO_PAYMENTS_API_KEY || '',
             environment: process.env.DODO_PAYMENTS_ENV === 'test_mode' ? 'test_mode' : 'live_mode',
-            proMonthlyProductId: process.env.DODO_PRO_MONTHLY_PRODUCT_ID || '',
-            proAnnualProductId: process.env.DODO_PRO_ANNUAL_PRODUCT_ID || '',
-            proIntroDiscountCode: process.env.DODO_PRO_FIRST_MONTH_DISCOUNT_CODE || '',
+            proMonthlyProductId: ov.dodo_monthly_product_id || process.env.DODO_PRO_MONTHLY_PRODUCT_ID || '',
+            proAnnualProductId: ov.dodo_annual_product_id || process.env.DODO_PRO_ANNUAL_PRODUCT_ID || '',
+            proIntroDiscountCode: typeof ov.dodo_intro_discount_code === 'string' && ov.dodo_intro_discount_code !== ''
+                ? ov.dodo_intro_discount_code
+                : (process.env.DODO_PRO_FIRST_MONTH_DISCOUNT_CODE || ''),
             webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY || '',
         },
     };
