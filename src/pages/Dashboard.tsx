@@ -957,6 +957,30 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                             showDashboardToast(error instanceof Error ? error.message : "Payment verification failed. Please contact support.");
                         }
                     },
+                    onDismiss: async () => {
+                        try {
+                            await authFetch("/api/billing?action=abandon", {
+                                method: "POST",
+                                body: JSON.stringify({ gateway: "razorpay" }),
+                            });
+                            await fetchAll();
+                        } catch {
+                            // Server poller will reconcile pending status if request fails.
+                        }
+                        showDashboardToast("Payment was cancelled.");
+                    },
+                    onFailed: async () => {
+                        try {
+                            await authFetch("/api/billing?action=abandon", {
+                                method: "POST",
+                                body: JSON.stringify({ gateway: "razorpay" }),
+                            });
+                            await fetchAll();
+                        } catch {
+                            // Server poller will reconcile pending status if request fails.
+                        }
+                        showDashboardToast("Payment failed. Please try again.");
+                    },
                 });
                 return;
             }
@@ -974,25 +998,57 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
     useEffect(() => {
         if (preview) return;
         const params = new URLSearchParams(window.location.search);
-        if (params.get("checkout") !== "success" || params.get("gateway") !== "dodo") return;
+        const checkoutParam = params.get("checkout");
+        const gatewayParam = params.get("gateway");
+        if (checkoutParam === "cancelled" || checkoutParam === "failed") {
+            let cancelled = false;
+            (async () => {
+                try {
+                    await authFetch("/api/billing?action=abandon", {
+                        method: "POST",
+                        body: JSON.stringify({ gateway: gatewayParam || "dodo", session_id: params.get("session_id") }),
+                    });
+                    if (!cancelled) await fetchAll();
+                } catch {
+                    // Server poller will reconcile pending status.
+                } finally {
+                    if (!cancelled) showDashboardToast("Payment was not completed.");
+                    window.history.replaceState({}, "", window.location.pathname);
+                }
+            })();
+            return () => {
+                cancelled = true;
+            };
+        }
+        if (checkoutParam !== "success" || gatewayParam !== "dodo") return;
         const sessionId = params.get("session_id");
         if (!sessionId) return;
 
         let cancelled = false;
         (async () => {
             try {
-                const verifyRes = await authFetch("/api/billing?action=verify", {
-                    method: "POST",
-                    body: JSON.stringify({ gateway: "dodo", session_id: sessionId }),
-                });
-                const data = await verifyRes.json().catch(() => ({}));
-                if (cancelled) return;
-                if (verifyRes.ok && data.verified) {
-                    showDashboardToast("Pro subscription activated.");
-                    await fetchAll();
-                } else {
-                    showDashboardToast(data.error || "Unable to verify Dodo payment.");
+                // Poll briefly in case Dodo settles asynchronously right after redirect.
+                for (let attempt = 0; attempt < 5; attempt++) {
+                    if (cancelled) return;
+                    const verifyRes = await authFetch("/api/billing?action=verify", {
+                        method: "POST",
+                        body: JSON.stringify({ gateway: "dodo", session_id: sessionId }),
+                    });
+                    const data = await verifyRes.json().catch(() => ({}));
+                    if (cancelled) return;
+                    if (verifyRes.ok && data.verified) {
+                        showDashboardToast("Pro subscription activated.");
+                        await fetchAll();
+                        return;
+                    }
+                    if (verifyRes.status !== 402 || ['failed', 'expired', 'cancelled'].includes(String(data.status || '').toLowerCase())) {
+                        showDashboardToast(data.error || "Unable to verify Dodo payment.");
+                        await fetchAll();
+                        return;
+                    }
+                    await new Promise((r) => setTimeout(r, 3000));
                 }
+                showDashboardToast("Payment still pending. We'll update your plan automatically once confirmed.");
             } catch {
                 if (!cancelled) showDashboardToast("Unable to verify Dodo payment.");
             } finally {
@@ -1727,20 +1783,13 @@ function Sidebar({
                     <div className={hideOnCollapse}>
                         <SidebarPlanCompact usage={usage} accountPlan={accountPlan} proOffer={proOffer} onUpgrade={onUpgrade} />
                     </div>
-                    {!accountPlan.isPro && (
+                    {!accountPlan.isPro && collapsed && (
                         <button
                             onClick={onUpgrade}
-                            title={collapsed ? "Upgrade to Pro" : undefined}
-                            className={cx("flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-black", collapsed && "lg:px-0", goldCtaCls)}
+                            title="Upgrade to Pro"
+                            className={cx("hidden h-10 w-full items-center justify-center gap-1.5 rounded-full px-0 text-[13px] font-black lg:flex", goldCtaCls)}
                         >
                             <Crown className={cx("h-4 w-4", goldCrownCls)} />
-                            <span className={hideOnCollapse}>
-                                {accountPlan.subscriptionStatus === "payment_pending"
-                                    ? "Complete payment"
-                                    : proOffer.eligible
-                                        ? `Start Pro for ${formatPrice(proOffer.currency, proOffer.amount)}`
-                                        : "Upgrade to Pro"}
-                            </span>
                         </button>
                     )}
                     <div className={cx("flex gap-1.5", collapsed && "lg:flex-col lg:items-center")}>
@@ -6511,10 +6560,22 @@ const referralTabs: ReferralDashboardTab[] = ["Overview", "Referred Users", "Com
 const referralFilters = ["All", "Joined", "Trial Active", "Converted", "Paying", "Churned", "Refunded"];
 const minimumPayoutAmount = 500;
 
+function deriveUserReferralCode(user?: { id?: string; email?: string; user_metadata?: Record<string, unknown> } | null): string {
+    const existing = typeof user?.user_metadata?.referral_code === "string" ? user.user_metadata.referral_code.trim() : "";
+    if (existing) return existing.toUpperCase();
+    const rawName = String(user?.user_metadata?.full_name || user?.email?.split("@")[0] || "USER");
+    const prefix = rawName.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5) || "USER";
+    const suffix = String(user?.id || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(-4) || "0001";
+    return `${prefix}${suffix}`;
+}
+
 function ReferralPage({ preview = false }: { preview?: boolean }) {
     const { session } = useAuth();
-    const referralCode = preview ? "PRINCE4686" : "USER_REFERRAL_CODE";
-    const referralLink = `https://dmgennie.in/?ref=${referralCode}`;
+    const referralCode = preview ? "PRINCE4686" : deriveUserReferralCode(session?.user);
+    const referralOrigin = typeof window !== "undefined" && window.location.origin && !window.location.hostname.includes("localhost")
+        ? window.location.origin
+        : "https://dmgenie.in";
+    const referralLink = `${referralOrigin}/?ref=${referralCode}`;
     const [activeTab, setActiveTab] = useState<ReferralDashboardTab>("Overview");
     const [publicPreviewOpen, setPublicPreviewOpen] = useState(false);
     const [payoutMethodOpen, setPayoutMethodOpen] = useState(false);

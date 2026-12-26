@@ -4,7 +4,10 @@ type CheckoutResult = {
   razorpay_signature: string
 }
 
-type RazorpayInstance = { open: () => void }
+type RazorpayInstance = {
+  open: () => void
+  on?: (event: string, cb: (payload?: unknown) => void) => void
+}
 
 declare global {
   interface Window {
@@ -33,17 +36,22 @@ export async function openProSubscriptionCheckout({
   customerName,
   customerEmail,
   onSuccess,
+  onDismiss,
+  onFailed,
 }: {
   subscriptionId: string
   customerName?: string
   customerEmail?: string
   onSuccess: (result: CheckoutResult) => void | Promise<void>
+  onDismiss?: () => void | Promise<void>
+  onFailed?: () => void | Promise<void>
 }) {
   const key = import.meta.env.VITE_RAZORPAY_KEY_ID
   if (!key) throw new Error('VITE_RAZORPAY_KEY_ID is not configured')
   await loadRazorpay()
   if (!window.Razorpay) throw new Error('Razorpay Checkout is unavailable')
 
+  let completed = false
   const checkout = new window.Razorpay({
     key,
     subscription_id: subscriptionId,
@@ -51,7 +59,18 @@ export async function openProSubscriptionCheckout({
     description: 'Pro monthly subscription',
     prefill: { name: customerName || '', email: customerEmail || '' },
     theme: { color: '#6d2948' },
-    handler: onSuccess,
+    modal: {
+      ondismiss: () => {
+        if (!completed) void onDismiss?.()
+      },
+    },
+    handler: async (result: CheckoutResult) => {
+      completed = true
+      await onSuccess(result)
+    },
+  })
+  checkout.on?.('payment.failed', () => {
+    if (!completed) void onFailed?.()
   })
   checkout.open()
 }

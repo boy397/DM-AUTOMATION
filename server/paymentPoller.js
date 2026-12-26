@@ -7,9 +7,18 @@ import { markPaymentNotCompleted, markPaymentSuccess } from '../api/billing.js';
 const DODO_SUCCESS_STATUSES = new Set(['succeeded', 'paid', 'complete', 'completed', 'active']);
 const DODO_FAILED_STATUSES = new Set(['failed', 'expired', 'cancelled']);
 
+const DEFAULT_PENDING_TIMEOUT_MS = Number(process.env.PAYMENT_PENDING_TIMEOUT_MS || 15 * 60 * 1000);
+
+function isStalePendingRow(row, nowMs, timeoutMs) {
+    if (!row?.updated_at || !Number.isFinite(timeoutMs) || timeoutMs <= 0) return false;
+    const updatedMs = Date.parse(row.updated_at);
+    return Number.isFinite(updatedMs) && (nowMs - updatedMs) >= timeoutMs;
+}
+
 /**
  * Reconciles `payment_pending` user_settings rows directly against Razorpay and
- * Dodo Payments APIs so missed redirects or delayed webhooks are recovered.
+ * Dodo Payments APIs so missed redirects, delayed webhooks, or abandoned checkouts
+ * are recovered or marked failed.
  */
 export async function reconcilePendingPayments({
     supabaseClient = supabase,
@@ -18,10 +27,12 @@ export async function reconcilePendingPayments({
     fetchDodoSessionFn = fetchDodoCheckoutSession,
     markSuccessFn = markPaymentSuccess,
     markNotCompletedFn = markPaymentNotCompleted,
+    pendingTimeoutMs = DEFAULT_PENDING_TIMEOUT_MS,
+    nowMs = Date.now(),
 } = {}) {
     const { data: pendingRows, error } = await supabaseClient
         .from('user_settings')
-        .select('user_id, payment_gateway, razorpay_subscription_id')
+        .select('user_id, payment_gateway, razorpay_subscription_id, updated_at')
         .eq('subscription_status', 'payment_pending')
         .limit(50);
 
@@ -66,6 +77,9 @@ export async function reconcilePendingPayments({
                     const mapped = status === 'expired' ? 'expired' : status === 'cancelled' ? 'cancelled' : 'payment_failed';
                     await markNotCompletedFn(userId, mapped);
                     closed += 1;
+                } else if (isStalePendingRow(row, nowMs, pendingTimeoutMs)) {
+                    await markNotCompletedFn(userId, 'payment_failed');
+                    closed += 1;
                 }
                 continue;
             }
@@ -95,6 +109,9 @@ export async function reconcilePendingPayments({
                 } else if (DODO_FAILED_STATUSES.has(status)) {
                     await markNotCompletedFn(userId, status === 'failed' ? 'payment_failed' : status);
                     closed += 1;
+                } else if (isStalePendingRow(row, nowMs, pendingTimeoutMs)) {
+                    await markNotCompletedFn(userId, 'payment_failed');
+                    closed += 1;
                 }
             }
         } catch (err) {
@@ -109,7 +126,7 @@ export async function reconcilePendingPayments({
  * Starts the background payment reconciliation poller in the Express server.
  */
 export function startPaymentPoller({
-    intervalMs = Number(process.env.PAYMENT_POLL_INTERVAL_MS || 60_000),
+    intervalMs = Number(process.env.PAYMENT_POLL_INTERVAL_MS || 30_000),
     initialDelayMs = 15_000,
 } = {}) {
     if (process.env.PAYMENT_POLL_ENABLED === 'false') {

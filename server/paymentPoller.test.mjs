@@ -96,4 +96,48 @@ assert.equal(activatedCalls[1].gateway, 'dodo');
 assert.equal(closedCalls.length, 1);
 assert.deepEqual(closedCalls[0], { userId: 'u_rzp_cancel', status: 'cancelled' });
 
+// Stale abandoned Razorpay `created` and Dodo `open` sessions should be marked payment_failed.
+const staleClosedCalls = [];
+const nowMs = Date.UTC(2026, 11, 26, 12, 0, 0);
+const staleIso = new Date(nowMs - 20 * 60 * 1000).toISOString();
+const freshIso = new Date(nowMs - 2 * 60 * 1000).toISOString();
+
+const staleResult = await reconcilePendingPayments({
+    supabaseClient: makeMockSupabase(
+        [
+            { user_id: 'u_rzp_stale', payment_gateway: 'razorpay', razorpay_subscription_id: 'sub_created_stale', updated_at: staleIso },
+            { user_id: 'u_rzp_fresh', payment_gateway: 'razorpay', razorpay_subscription_id: 'sub_created_fresh', updated_at: freshIso },
+            { user_id: 'u_dodo_stale', payment_gateway: 'dodo', razorpay_subscription_id: null, updated_at: staleIso },
+        ],
+        {
+            u_dodo_stale: { id: 'u_dodo_stale', app_metadata: { dodo_checkout_session_id: 'cs_dodo_stale' } },
+        }
+    ),
+    getBillingConfigFn: mockBillingConfig,
+    createRazorpayClient: () => ({
+        subscriptions: {
+            fetch: async (id) => ({ id, status: 'created', plan_id: 'plan_monthly_test', paid_count: 0 }),
+        },
+    }),
+    fetchDodoSessionFn: async ({ sessionId }) => ({
+        session_id: sessionId,
+        payment_status: 'open',
+        metadata: { user_id: 'u_dodo_stale' },
+    }),
+    markSuccessFn: async () => {
+        throw new Error('Should not activate stale pending payments');
+    },
+    markNotCompletedFn: async (userId, status) => {
+        staleClosedCalls.push({ userId, status });
+    },
+    pendingTimeoutMs: 15 * 60 * 1000,
+    nowMs,
+});
+
+assert.deepEqual(staleResult, { checked: 3, activated: 0, closed: 2 });
+assert.deepEqual(staleClosedCalls, [
+    { userId: 'u_rzp_stale', status: 'payment_failed' },
+    { userId: 'u_dodo_stale', status: 'payment_failed' },
+]);
+
 console.log('paymentPoller unit tests passed');

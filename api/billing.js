@@ -411,10 +411,29 @@ async function checkoutHandler(req, res) {
     }
 }
 
+function isValidDodoSessionProduct(session, billing) {
+    const allowed = [billing.dodo.proMonthlyProductId, billing.dodo.proAnnualProductId].filter(Boolean);
+    if (allowed.length === 0) return true;
+    const productIds = [];
+    if (session?.product_id) productIds.push(session.product_id);
+    if (Array.isArray(session?.product_cart)) {
+        for (const item of session.product_cart) {
+            if (item?.product_id) productIds.push(item.product_id);
+        }
+    }
+    if (productIds.length === 0) return true;
+    return productIds.some((id) => allowed.includes(id));
+}
+
 async function verifyDodoCheckout(req, res, user, sessionId) {
     const billing = getBillingConfig('USD');
     if (!billing.dodo.apiKey) {
         return res.status(501).json({ error: 'Dodo Payments checkout setup required' });
+    }
+
+    const expectedSessionId = user.app_metadata?.dodo_checkout_session_id;
+    if (expectedSessionId && expectedSessionId !== sessionId) {
+        return res.status(403).json({ error: 'Checkout session does not belong to this user' });
     }
 
     try {
@@ -429,9 +448,17 @@ async function verifyDodoCheckout(req, res, user, sessionId) {
             return res.status(403).json({ error: 'Subscription does not belong to this user' });
         }
 
+        if (!isValidDodoSessionProduct(session, billing)) {
+            return res.status(400).json({ error: 'Unexpected Dodo product' });
+        }
+
         const status = String(session.payment_status || session.status || '').toLowerCase();
+        if (['failed', 'expired', 'cancelled'].includes(status)) {
+            await markPaymentNotCompleted(user.id, status === 'failed' ? 'payment_failed' : status);
+            return res.status(402).json({ error: 'Payment was not completed', status });
+        }
         if (!['succeeded', 'paid', 'complete', 'completed', 'active'].includes(status)) {
-            return res.status(402).json({ error: 'Payment not completed yet' });
+            return res.status(402).json({ error: 'Payment not completed yet', status });
         }
 
         await markPaymentSuccess(user.id, session, {
@@ -495,8 +522,19 @@ async function verifyCheckoutHandler(req, res) {
     try {
         const razorpay = new Razorpay({ key_id: billing.razorpay.keyId, key_secret: billing.razorpay.keySecret });
         const subscription = await razorpay.subscriptions.fetch(subscriptionId);
+        if (subscription.notes?.user_id && subscription.notes.user_id !== user.id) {
+            return res.status(403).json({ error: 'Subscription does not belong to this user' });
+        }
         if (!isValidRazorpayPlanId(subscription.plan_id)) {
             return res.status(400).json({ error: 'Unexpected Razorpay plan' });
+        }
+        const subStatus = String(subscription.status || '').toLowerCase();
+        if (['cancelled', 'halted', 'expired'].includes(subStatus)) {
+            await markPaymentNotCompleted(user.id, subStatus === 'expired' ? 'expired' : subStatus === 'cancelled' ? 'cancelled' : 'payment_failed');
+            return res.status(402).json({ error: 'Payment was not completed', status: subStatus });
+        }
+        if (!['active', 'authenticated'].includes(subStatus)) {
+            return res.status(402).json({ error: 'Payment not completed yet', status: subStatus });
         }
 
         await markPaymentSuccess(user.id, subscription, {
@@ -651,6 +689,72 @@ async function cancelSubscriptionHandler(req, res) {
     }
 }
 
+async function abandonCheckoutHandler(req, res) {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+    const user = await getUser(req);
+    if (!user) return res.status(401).json({ error: 'Unauthorized' });
+
+    const settings = await getSafeSettings(user.id);
+    if (settings.subscription_status !== 'payment_pending') {
+        return res.json({ status: settings.subscription_status || 'inactive', unchanged: true });
+    }
+
+    let body = {};
+    try {
+        body = await getJsonBody(req);
+    } catch {
+        body = {};
+    }
+
+    const gateway = body.gateway || settings.payment_gateway || user.app_metadata?.payment_gateway || 'razorpay';
+
+    // Re-check gateway first so a race with a completed payment never falsely fails.
+    try {
+        if (gateway === 'dodo') {
+            const billing = getBillingConfig('USD');
+            const sessionId = String(body.session_id || user.app_metadata?.dodo_checkout_session_id || '');
+            if (billing.dodo.apiKey && sessionId) {
+                const session = await fetchDodoCheckoutSession({
+                    apiKey: billing.dodo.apiKey,
+                    environment: billing.dodo.environment,
+                    sessionId,
+                });
+                const status = String(session?.payment_status || session?.status || '').toLowerCase();
+                if (['succeeded', 'paid', 'complete', 'completed', 'active'].includes(status) && session?.metadata?.user_id === user.id) {
+                    await markPaymentSuccess(user.id, session, {
+                        introApplied: session.metadata?.intro_offer === 'true',
+                        subscriptionId: session.subscription_id || null,
+                        paymentId: session.payment_id || null,
+                        gateway: 'dodo',
+                    });
+                    return res.json({ verified: true, status: 'active' });
+                }
+            }
+        } else if (settings.razorpay_subscription_id) {
+            const billing = getBillingConfig('INR');
+            if (billing.razorpay.keyId && billing.razorpay.keySecret) {
+                const razorpay = new Razorpay({ key_id: billing.razorpay.keyId, key_secret: billing.razorpay.keySecret });
+                const sub = await razorpay.subscriptions.fetch(settings.razorpay_subscription_id);
+                const status = String(sub?.status || '').toLowerCase();
+                if ((status === 'active' || (status === 'authenticated' && Number(sub?.paid_count || 0) > 0)) && isValidRazorpayPlanId(sub?.plan_id)) {
+                    await markPaymentSuccess(user.id, sub, {
+                        introApplied: Boolean(billing.razorpay.proFirstMonthOfferId && sub.offer_id === billing.razorpay.proFirstMonthOfferId),
+                        subscriptionId: settings.razorpay_subscription_id,
+                        gateway: 'razorpay',
+                    });
+                    return res.json({ verified: true, status: 'active' });
+                }
+            }
+        }
+    } catch (err) {
+        console.warn('[billing] Gateway re-check during abandon failed:', err?.message || err);
+    }
+
+    await markPaymentNotCompleted(user.id, 'payment_failed');
+    return res.json({ status: 'payment_failed' });
+}
+
 export default async function handler(req, res) {
     const action = String(req.query.action || req.params?.action || 'pricing');
 
@@ -660,6 +764,7 @@ export default async function handler(req, res) {
     if (action === 'pricing') return pricingHandler(req, res);
     if (action === 'checkout') return checkoutHandler(req, res);
     if (action === 'verify') return verifyCheckoutHandler(req, res);
+    if (action === 'abandon') return abandonCheckoutHandler(req, res);
     if (action === 'cancel') return cancelSubscriptionHandler(req, res);
     if (action === 'webhook') return webhookHandler(req, res);
     if (action === 'dodo-webhook') return dodoWebhookHandler(req, res);
