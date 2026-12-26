@@ -193,10 +193,15 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-slate-300 pt-8 sm:flex-row">
-          <p className="max-w-2xl text-center text-xs leading-relaxed text-slate-500 sm:text-left">
-            © {new Date().getFullYear()} DM-GENIE. All rights reserved.
-            {' '}DM-GENIE is not affiliated with or endorsed by Meta Platforms, Inc.
-          </p>
+          <div className="max-w-2xl text-center sm:text-left">
+            <p className="text-xs leading-relaxed text-slate-500">
+              © {new Date().getFullYear()} DM-GENIE. All rights reserved.
+              {' '}DM-GENIE is not affiliated with or endorsed by Meta Platforms, Inc.
+            </p>
+            <p className="mt-1 text-[11px] font-medium text-slate-400">
+              Developed by Vaedra Global
+            </p>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
             <Link to="/privacy" onClick={() => window.scrollTo(0, 0)} className="text-xs text-slate-500 transition-colors hover:text-slate-900">Privacy</Link>
             <Link to="/terms" onClick={() => window.scrollTo(0, 0)} className="text-xs text-slate-500 transition-colors hover:text-slate-900">Terms</Link>
