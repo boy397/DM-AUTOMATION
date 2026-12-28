@@ -25,7 +25,7 @@ function DMGenieLogo() {
   return (
     <Link to="/" className="inline-flex items-center gap-2.5 group">
       <BrandMark size={38} />
-      <span className="text-2xl font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-brand">DM-GENIE</span>
+      <span className="text-2xl font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-brand dark:text-white">DM-GENIE</span>
     </Link>
   )
 }
@@ -450,7 +450,7 @@ export default function Signup() {
           >
             <DMGenieLogo />
 
-            <div className="mt-7 rounded-panel border border-white/80 bg-white/[0.78] p-5 backdrop-blur-xl sm:p-6">
+            <div className="mt-7 rounded-panel border border-white/80 bg-white/[0.78] p-5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80 sm:p-6">
               <div className="mb-5 grid grid-cols-2 rounded-card border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/12 dark:bg-slate-950/70">
                 {(['signup', 'signin'] as const).map((mode) => {
                   const active = authMode === mode
@@ -478,7 +478,7 @@ export default function Signup() {
                 })}
               </div>
 
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/[0.74] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/[0.74] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand dark:border-white/15 dark:bg-slate-900/75">
                 {authMode === 'signin' ? <Shield className="h-3.5 w-3.5 text-emerald-600" /> : <Check className="h-3.5 w-3.5 stroke-[3] text-emerald-600" />}
                 {authMode === 'signin' ? 'Secure sign in' : 'Secure signup'}
               </div>
@@ -492,8 +492,8 @@ export default function Signup() {
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.18 }}
                   >
-                    <h1 className="text-[1.65rem] font-semibold tracking-[-0.03em] text-slate-900 sm:text-3xl">Get Started <span className="type-accent pr-1">Free</span></h1>
-                    <p className="mt-2.5 text-sm font-medium leading-6 text-slate-500">
+                    <h1 className="text-[1.65rem] font-semibold tracking-[-0.03em] text-slate-900 dark:text-white sm:text-3xl">Get Started <span className="type-accent pr-1">Free</span></h1>
+                    <p className="mt-2.5 text-sm font-medium leading-6 text-slate-500 dark:text-slate-400">
                       Create your account and start automating Instagram DMs in minutes.
                     </p>
 
@@ -506,8 +506,8 @@ export default function Signup() {
                         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-card bg-emerald-500/10 text-emerald-600">
                           <Send className="h-6 w-6" />
                         </div>
-                        <h3 className="text-lg font-semibold text-slate-900">Check your inbox</h3>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Check your inbox</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                           We sent a confirmation email to <strong>{email}</strong>. Click the link to activate your account.
                         </p>
                         <button
@@ -524,7 +524,7 @@ export default function Signup() {
                           type="button"
                           onClick={handleGoogleSignIn}
                           disabled={googleLoading || signUpLoading}
-                          className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-control border border-slate-200 bg-white/[0.82] px-4 text-sm font-semibold text-slate-900 transition-all duration-200 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                          className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-control border border-slate-200 bg-white/[0.82] px-4 text-sm font-semibold text-slate-900 transition-all duration-200 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-800"
                         >
                           {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
                           {googleLoading ? 'Connecting...' : 'Continue with Google'}
@@ -599,7 +599,7 @@ export default function Signup() {
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.18 }}
                   >
-                    <h1 className="text-[1.65rem] font-semibold tracking-[-0.03em] text-slate-900 sm:text-3xl">Welcome <span className="type-accent pr-1">Back</span></h1>
+                    <h1 className="text-[1.65rem] font-semibold tracking-[-0.03em] text-slate-900 dark:text-white sm:text-3xl">Welcome <span className="type-accent pr-1">Back</span></h1>
                     <p className="mt-2.5 text-sm font-medium leading-6 text-slate-500">
                       Sign in to continue to your DM-GENIE dashboard.
                     </p>

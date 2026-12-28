@@ -86,14 +86,14 @@ export default function RefundPolicy() {
                 href={`https://wa.me/${whatsappNumber.replace(/\D/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-card border border-border bg-card p-5 font-semibold text-foreground transition hover:border-accent-blue/30 hover:bg-white"
+                className="flex items-center gap-3 rounded-card border border-border bg-card p-5 font-semibold text-foreground transition hover:border-accent-blue/30 hover:bg-secondary/60"
               >
                 <MessageCircle className="h-5 w-5 text-accent-blue" />
                 WhatsApp: {whatsappNumber}
               </a>
               <a
                 href={`mailto:${supportEmail}`}
-                className="flex items-center gap-3 rounded-card border border-border bg-card p-5 font-semibold text-foreground transition hover:border-accent-blue/30 hover:bg-white"
+                className="flex items-center gap-3 rounded-card border border-border bg-card p-5 font-semibold text-foreground transition hover:border-accent-blue/30 hover:bg-secondary/60"
               >
                 <Mail className="h-5 w-5 text-accent-blue" />
                 {supportEmail}
