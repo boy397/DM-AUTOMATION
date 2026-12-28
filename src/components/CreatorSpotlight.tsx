@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Send } from 'lucide-react'
@@ -28,6 +28,9 @@ export function CreatorSpotlight() {
           >
             <img
               src="/brand-assets/creator-editorial.webp"
+          srcSet="/brand-assets/creator-editorial-432.webp 432w, /brand-assets/creator-editorial.webp 864w"
+          sizes="(min-width: 1024px) 420px, 92vw"
+          decoding="async"
               alt="Creator automating Instagram DMs with DM-GENIE"
               className="block h-[460px] w-full object-cover object-top sm:h-[520px]"
               loading="lazy"
@@ -44,9 +47,8 @@ export function CreatorSpotlight() {
             className="absolute -left-2 top-14 sm:-left-8"
           >
             <motion.div
-              animate={{ y: [0, -9, 0] }}
-              transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-              className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-[0_18px_40px_-10px_rgba(17,18,22,0.18)] backdrop-blur-md"
+              style={{ '--bob': '-9px', animationDuration: '3.8s', animationDelay: '0s' } as CSSProperties}
+              className="float-bob flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-[0_18px_40px_-10px_rgba(17,18,22,0.18)] backdrop-blur-md"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white">
                 <Send className="h-4 w-4" />
@@ -68,9 +70,8 @@ export function CreatorSpotlight() {
             className="absolute -right-2 top-1/2 sm:-right-8"
           >
             <motion.div
-              animate={{ y: [0, 9, 0] }}
-              transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-              className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-[0_18px_40px_-10px_rgba(17,18,22,0.18)] backdrop-blur-md"
+              style={{ '--bob': '9px', animationDuration: '4.4s', animationDelay: '0.4s' } as CSSProperties}
+              className="float-bob flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-[0_18px_40px_-10px_rgba(17,18,22,0.18)] backdrop-blur-md"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950 p-1.5">
                 <BrandMark size={24} />
@@ -91,9 +92,8 @@ export function CreatorSpotlight() {
             className="absolute bottom-6 left-3 sm:-left-4"
           >
             <motion.div
-              animate={{ y: [0, -7, 0] }}
-              transition={{ duration: 4.1, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-              className="flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 px-4 py-2.5 shadow-[0_18px_40px_-10px_rgba(17,18,22,0.18)] backdrop-blur-md"
+              style={{ '--bob': '-7px', animationDuration: '4.1s', animationDelay: '0.8s' } as CSSProperties}
+              className="float-bob flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 px-4 py-2.5 shadow-[0_18px_40px_-10px_rgba(17,18,22,0.18)] backdrop-blur-md"
             >
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               <span className="text-sm font-semibold tabular-nums text-emerald-700">+1,284</span>

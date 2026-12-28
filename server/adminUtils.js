@@ -4,10 +4,41 @@ export function formatNumber(value) {
     return Number(value || 0);
 }
 
-export async function listAuthUsers(supabase) {
+// Every admin tab needs the full auth user list. Fetching it is the slowest part of
+// each admin request (and far slower when GoTrue's listUsers errors and we fall back
+// to one lookup per user), so keep a short-lived in-memory copy and share in-flight loads.
+const AUTH_USERS_TTL_MS = 60_000;
+let authUsersCache = { users: null, expiresAt: 0, pending: null };
+
+export function invalidateAuthUsersCache() {
+    authUsersCache = { users: null, expiresAt: 0, pending: null };
+}
+
+export async function listAuthUsers(supabase, { fresh = false } = {}) {
+    if (!fresh && authUsersCache.users && authUsersCache.expiresAt > Date.now()) {
+        return authUsersCache.users;
+    }
+    if (!fresh && authUsersCache.pending) return authUsersCache.pending;
+
+    const pending = loadAuthUsers(supabase)
+        .then((users) => {
+            if (authUsersCache.pending === pending) {
+                authUsersCache = { users, expiresAt: Date.now() + AUTH_USERS_TTL_MS, pending: null };
+            }
+            return users;
+        })
+        .catch((err) => {
+            if (authUsersCache.pending === pending) authUsersCache.pending = null;
+            throw err;
+        });
+    authUsersCache.pending = pending;
+    return pending;
+}
+
+async function loadAuthUsers(supabase) {
     const allUsers = [];
     let page = 1;
-    const perPage = 50;
+    const perPage = 1000;
 
     try {
         while (true) {
@@ -21,9 +52,12 @@ export async function listAuthUsers(supabase) {
         }
         return allUsers;
     } catch (err) {
+        // "Database error finding users" here usually means a row in auth.users was
+        // inserted by hand with NULL token columns (confirmation_token, recovery_token, ...).
+        // Set those columns to '' in the SQL editor to get the fast path back.
         console.warn('[adminUtils] listUsers failed, falling back to per-user lookup:', err?.message || err);
         const [{ data: settingsRows }, { data: roleRows }] = await Promise.all([
-            supabase.from('user_settings').select('user_id,created_at'),
+            supabase.from('user_settings').select('user_id'),
             supabase.from('user_roles').select('user_id'),
         ]);
 
@@ -32,7 +66,7 @@ export async function listAuthUsers(supabase) {
             ...(roleRows || []).map((r) => r.user_id),
         ].filter(Boolean)));
 
-        const results = await Promise.all(
+        return Promise.all(
             ids.map(async (id) => {
                 try {
                     const { data, error } = await supabase.auth.admin.getUserById(id);
@@ -43,7 +77,6 @@ export async function listAuthUsers(supabase) {
                 return { id, email: 'unknown@user', user_metadata: {}, app_metadata: {}, created_at: null };
             })
         );
-        return results;
     }
 }
 

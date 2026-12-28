@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react'
 import { Session, User } from '@supabase/supabase-js'
-import { LoadingScreen } from '@/components/Loading'
 import { apiUrl } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
 
@@ -143,16 +142,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session])
 
-  if (loading) {
-    return (
-      <LoadingScreen
-        title="Loading DM-GENIE"
-        subtitle="Preparing your Instagram automation workspace..."
-        detail="Checking your secure session..."
-      />
-    )
-  }
-
+  // No global loading gate: public pages (landing, pricing, legal) paint immediately while
+  // the session is restored in the background. Routes that need auth (ProtectedRoute,
+  // AdminRoute, Signup, HomePage's redirect) read `loading` and wait on their own.
   return (
     <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signOut }}>
       {children}

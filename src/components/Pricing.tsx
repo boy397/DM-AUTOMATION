@@ -175,13 +175,9 @@ export function Pricing() {
   return (
     <section id="pricing" className="relative overflow-hidden bg-background py-16 sm:py-20 lg:py-24">
       <div className="container relative mx-auto px-6 sm:px-8 lg:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5 }}
-          className="mx-auto mb-10 max-w-3xl text-center"
-        >
+        {/* Above the fold on /pricing: rendered visible on first paint (no fade-in) so the
+            prices show immediately instead of waiting for an entrance animation. */}
+        <div className="mx-auto mb-10 max-w-3xl text-center">
           <div className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-brand">Pricing</div>
           <h2 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl">
             Simple pricing for <span className="font-serif italic font-normal text-brand">serious</span> growth
@@ -189,7 +185,7 @@ export function Pricing() {
           <p className="mx-auto mt-4 max-w-2xl text-lg font-medium leading-relaxed text-muted-foreground">
             Start free, upgrade when your Instagram automation volume grows, and stay protected with fair usage.
           </p>
-        </motion.div>
+        </div>
 
         <div className="mx-auto mb-16 flex w-fit items-center gap-4 rounded-card border border-border bg-card/80 px-5 py-3 shadow-rest backdrop-blur">
           <button
@@ -224,7 +220,7 @@ export function Pricing() {
         </div>
 
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-7 lg:grid-cols-3">
-          {plans.map((plan, index) => (
+          {plans.map((plan) => (
             (() => {
               const isPro = plan.name === 'Pro'
               const proActive = isPro && pricing.proIntroOffer.isPro
@@ -263,10 +259,6 @@ export function Pricing() {
               return (
             <motion.div
               key={plan.name}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, delay: index * 0.08 }}
               whileHover={{ y: -4 }}
               className={`relative flex min-h-[580px] flex-col overflow-hidden rounded-panel border p-8 transition-colors duration-200 sm:p-10 ${
                 plan.highlight
@@ -332,7 +324,7 @@ export function Pricing() {
                 </div>
               )}
               {showIntroOffer && (
-                <p className="relative mt-2 text-center text-xs font-semibold leading-5 text-white/62">
+                <p className="relative mt-2 text-center text-xs font-semibold leading-5 text-white/90">
                   {pricing.proIntroOffer.disclaimer}
                 </p>
               )}
@@ -349,7 +341,7 @@ export function Pricing() {
                   </div>
                 ))}
                 {plan.excluded.map((feature) => (
-                  <div key={feature} className="flex items-start gap-4 text-base font-bold text-slate-400">
+                  <div key={feature} className="flex items-start gap-4 text-base font-bold text-slate-500 line-through decoration-slate-300 dark:text-slate-400">
                     <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                       <X className="h-3.5 w-3.5" />
                     </span>

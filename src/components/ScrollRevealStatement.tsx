@@ -53,14 +53,15 @@ function RevealWord({
   progress: MotionValue<number>
   range: [number, number]
 }) {
+  // Opacity + translate only: these stay on the compositor. A per-word filter: blur() here
+  // repainted all 31 words on every scroll frame and made scrolling stutter.
   const opacity = useTransform(progress, range, [0.18, 1])
   const y = useTransform(progress, range, [10, 0])
-  const blur = useTransform(progress, range, ['blur(3px)', 'blur(0px)'])
 
   return (
     <span className="relative mr-[0.26em] inline-block">
       <motion.span
-        style={{ opacity, y, filter: blur }}
+        style={{ opacity, y }}
         className={`inline-block ${highlight ? 'font-serif italic font-normal text-[#B3AEFF]' : 'text-white'}`}
       >
         {word}

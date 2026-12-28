@@ -2032,9 +2032,8 @@ function HomePage({
 
                     <HomeStartHereChecklist connected={connected} activeTriggers={activeTriggers} leadsCollected={leadsCollected} dmSent={stats.totalDmsSent > 0 || activity.some((entry) => entry.status === "sent")} onNavigate={onNavigate} onConnect={onConnect} />
 
-                    {accountPlan.isPro ? (
-                        <ProFeaturesShowcase onNavigate={onNavigate} />
-                    ) : (
+                    {/* Pro users already have everything; only show the upgrade CTA to others. */}
+                    {!accountPlan.isPro && (
                         <button
                             onClick={onUpgrade}
                             className={cx("inline-flex h-11 items-center justify-center gap-2 rounded-control px-5 text-sm font-semibold", goldCtaCls)}
@@ -2189,53 +2188,34 @@ function RecentPostsSection({
     );
 }
 
-function ProFeaturesShowcase({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
-    const features = [
-        { title: "Advanced analytics", copy: "Charts, conversion funnels, content performance.", icon: <BarChart3 className="h-5 w-5" />, tab: "analytics" as Tab },
-        { title: "Export contacts", copy: "Download leads as CSV for your CRM.", icon: <Download className="h-5 w-5" />, tab: "contacts" as Tab },
-        { title: "Pro automations", copy: "Lead capture, ask-for-follow, re-trigger flows.", icon: <Crown className="h-5 w-5" />, tab: "automations" as Tab },
-    ];
-    return (
-        <div className="rounded-card border border-brand/25 bg-brand-soft/60 p-3.5">
-            <div className="mb-3 flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-brand/20">
-                    <Crown className={cx("h-4 w-4", goldCrownCls)} />
-                </span>
-                <div>
-                    <h3 className="text-sm font-semibold text-slate-900">Your Pro features</h3>
-                    <p className="text-[11px] font-bold text-brand">Jump to advanced tools unlocked with your plan.</p>
-                </div>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {features.map((feature) => (
-                    <button
-                        key={feature.title}
-                        onClick={() => onNavigate(feature.tab)}
-                        className="group flex items-start gap-3 rounded-control border border-white bg-white/85 p-3 text-left transition hover:border-brand/40 hover:bg-white"
-                    >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand ring-1 ring-brand/20">
-                            {feature.icon}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                            <p className="flex items-center gap-1 text-[13px] font-semibold text-slate-900">
-                                {feature.title}
-                                <ArrowRight className="h-3.5 w-3.5 text-brand transition group-hover:translate-x-0.5" />
-                            </p>
-                            <p className="mt-0.5 text-[11px] font-semibold leading-4 text-slate-500">{feature.copy}</p>
-                        </div>
-                    </button>
-                ))}
-            </div>
-        </div>
-    );
-}
-
 function HomeStartHereChecklist({ connected, activeTriggers, leadsCollected, dmSent, onNavigate, onConnect }: { connected: boolean; activeTriggers: number; leadsCollected: number; dmSent: boolean; onNavigate: (tab: Tab) => void; onConnect: () => void }) {
+    const { user } = useAuth();
+    // Steps are sticky: once achieved they stay done (pausing an automation or a monthly
+    // lead reset must not bring the checklist back), and once all four are done the strip
+    // is hidden for good. Stored per user in localStorage.
+    const storageKey = `dmgennie_start_here_${user?.id || "anon"}`;
+    const [doneBefore, setDoneBefore] = useState<Record<string, boolean>>(() => {
+        try { return JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch { return {}; }
+    });
+    const live: Record<string, boolean> = {
+        connect: connected,
+        automation: activeTriggers > 0,
+        dm: dmSent,
+        lead: leadsCollected > 0,
+    };
+    const merged: Record<string, boolean> = Object.fromEntries(Object.keys(live).map((key) => [key, Boolean(live[key] || doneBefore[key])]));
+    const mergedKey = JSON.stringify(merged);
+    useEffect(() => {
+        if (mergedKey === JSON.stringify(doneBefore)) return;
+        try { localStorage.setItem(storageKey, mergedKey); } catch { /* storage unavailable */ }
+        setDoneBefore(JSON.parse(mergedKey));
+    }, [mergedKey, storageKey, doneBefore]);
+
     const steps = [
-        { label: "Connect Instagram", done: connected, go: onConnect },
-        { label: "Create automation", done: activeTriggers > 0, go: () => onNavigate("automations") },
-        { label: "Send test DM", done: dmSent, go: () => onNavigate("automations") },
-        { label: "Collect first lead", done: leadsCollected > 0, go: () => onNavigate("contacts") },
+        { label: "Connect Instagram", done: merged.connect, go: onConnect },
+        { label: "Create automation", done: merged.automation, go: () => onNavigate("automations") },
+        { label: "Send test DM", done: merged.dm, go: () => onNavigate("automations") },
+        { label: "Collect first lead", done: merged.lead, go: () => onNavigate("contacts") },
     ];
     const complete = steps.filter((step) => step.done).length;
     const allDone = complete === steps.length;
@@ -6543,66 +6523,13 @@ function downloadCsv(fileName: string, csv: string) {
     URL.revokeObjectURL(url);
 }
 
-type ReferralDashboardTab = "Overview" | "Referred Users" | "Commissions" | "Payouts" | "FAQ";
-type ReferralUserStatus = "Joined" | "Trial Started" | "Trial Active" | "Trial Ended" | "Converted" | "Paying" | "Churned" | "Refunded";
-type CommissionStatus = "Pending" | "Verified" | "Withdrawable" | "Requested" | "Paid" | "Reversed" | "Waiting for payment";
+// ── Refer & Earn ────────────────────────────────────────────────────────────
+// Minimal by design: link + share, three numbers, payout details, one referrals list.
+// All money logic lives on the server (server/referrals.js); this page only displays it.
 type ReferralCurrency = "INR" | "USD";
-type PayoutStatus = "Requested" | "Processing" | "Paid" | "Failed" | "Rejected";
-
-type ReferralSummaryResponse = {
-    code: string;
-    totals: Record<ReferralCurrency, { pending: number; withdrawable: number; requested: number; paid: number; reversed: number }>;
-    referredUsers: Array<{ id: string; name: string; email: string; signupDate: string | null; firstPaymentDate: string | null; plan: "Free" | "Pro"; totalRevenue: number; commission: number; currency: ReferralCurrency; status: "Joined" | "Paying" | "Churned" | "Refunded" }>;
-    commissions: Array<{ id: string; date: string | null; referredUser: string; paymentAmount: number; currency: ReferralCurrency; commissionRate: number; commissionAmount: number; status: CommissionStatus; availableOn: string | null; paymentId: string }>;
-    payouts: Array<{ id: string; requestedDate: string | null; amount: number; currency: ReferralCurrency; payoutMethod: string; status: PayoutStatus; processedDate: string | null; referenceId: string }>;
-    payoutMethod: PayoutMethodRecord | null;
-};
-type PayoutMethodType = "UPI" | "Bank Transfer";
-
-type ReferredUserRecord = {
-    id: number;
-    name: string;
-    email: string;
-    signupDate: string;
-    trialStatus: "Not Started" | "Trial Started" | "Trial Active" | "Trial Ended";
-    subscriptionStatus: "Free" | "Converted" | "Paying" | "Churned" | "Refunded";
-    plan: "Free" | "Trial" | "Starter" | "Pro";
-    firstPaymentDate: string;
-    totalRevenue: number;
-    commission: number;
-    commissionStatus: CommissionStatus;
-    lastActivity: string;
-    status: ReferralUserStatus;
-    currency?: ReferralCurrency;
-};
-
-type CommissionRecord = {
-    id: string;
-    date: string;
-    referredUser: string;
-    subscriptionPlan: string;
-    paymentAmount: number;
-    commissionRate: number;
-    commissionAmount: number;
-    status: CommissionStatus;
-    availableOn: string;
-    paymentId: string;
-    currency?: ReferralCurrency;
-};
-
-type PayoutRecord = {
-    id: string;
-    requestedDate: string;
-    amount: number;
-    payoutMethod: string;
-    status: PayoutStatus;
-    processedDate: string;
-    referenceId: string;
-    currency?: ReferralCurrency;
-};
-
-type PayoutMethodRecord = {
-    type: PayoutMethodType;
+type ReferralTotals = { pending: number; withdrawable: number; requested: number; paid: number; reversed: number };
+type ReferralPayoutMethod = {
+    type: "UPI" | "Bank Transfer";
     holderName: string;
     upiId?: string;
     bankName?: string;
@@ -6610,34 +6537,64 @@ type PayoutMethodRecord = {
     ifsc?: string;
     status: "Pending verification" | "Verified";
 };
-
-type PayoutDraft = {
-    type: PayoutMethodType;
-    holderName: string;
-    upiId: string;
-    bankName: string;
-    accountNumber: string;
-    confirmAccountNumber: string;
-    ifsc: string;
+type ReferralSummaryResponse = {
+    code: string;
+    totals: Record<ReferralCurrency, ReferralTotals>;
+    referredUsers: Array<{ id: string; name: string; email: string; signupDate: string | null; firstPaymentDate: string | null; plan: "Free" | "Pro"; totalRevenue: number; commission: number; currency: ReferralCurrency; status: "Joined" | "Paying" | "Churned" | "Refunded" }>;
+    commissions: Array<{ id: string; status: string; commissionAmount: number; currency: ReferralCurrency }>;
+    payouts: Array<{ id: string; requestedDate: string | null; amount: number; currency: ReferralCurrency; payoutMethod: string; status: "Requested" | "Paid" | "Rejected"; processedDate: string | null; referenceId: string }>;
+    payoutMethod: ReferralPayoutMethod | null;
 };
 
-const referralTabs: ReferralDashboardTab[] = ["Overview", "Referred Users", "Commissions", "Payouts", "FAQ"];
-const referralFilters = ["All", "Joined", "Trial Active", "Converted", "Paying", "Churned", "Refunded"];
 const minimumPayoutByCurrency: Record<ReferralCurrency, number> = { INR: 500, USD: 10 };
+const emptyTotals: ReferralTotals = { pending: 0, withdrawable: 0, requested: 0, paid: 0, reversed: 0 };
+
+const previewReferralSummary: ReferralSummaryResponse = {
+    code: "PRINCE4686",
+    totals: { INR: { pending: 124.75, withdrawable: 624.5, requested: 0, paid: 300, reversed: 0 }, USD: { ...emptyTotals } },
+    referredUsers: [
+        { id: "1", name: "Aisha", email: "ai***@gmail.com", signupDate: "2026-12-02T10:00:00Z", firstPaymentDate: "2026-12-03T10:00:00Z", plan: "Pro", totalRevenue: 998, commission: 249.5, currency: "INR", status: "Paying" },
+        { id: "2", name: "Rohan", email: "ro***@outlook.com", signupDate: "2026-12-18T10:00:00Z", firstPaymentDate: null, plan: "Free", totalRevenue: 0, commission: 0, currency: "INR", status: "Joined" },
+    ],
+    commissions: [],
+    payouts: [{ id: "p1", requestedDate: "2026-11-20T10:00:00Z", amount: 300, currency: "INR", payoutMethod: "UPI • prince@okaxis", status: "Paid", processedDate: "2026-11-22T10:00:00Z", referenceId: "UTR48291" }],
+    payoutMethod: { type: "UPI", holderName: "Prince", upiId: "prince@okaxis", status: "Verified" },
+};
 
 function referralDate(value: string | null | undefined) {
     if (!value) return "—";
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+function formatCurrency(value: number, currency: ReferralCurrency = "INR") {
+    const amount = safeNumber(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    return currency === "USD" ? `$${amount}` : `₹${amount}`;
+}
+
+// "₹624.5" or "₹624.5 + $3" when the referrer also has USD (Dodo) earnings.
+function formatReferralAmount(totals: ReferralSummaryResponse["totals"] | undefined, pick: (t: ReferralTotals) => number) {
+    const inr = pick(totals?.INR || emptyTotals);
+    const usd = pick(totals?.USD || emptyTotals);
+    return usd > 0 ? `${formatCurrency(inr)} + ${formatCurrency(usd, "USD")}` : formatCurrency(inr);
+}
+
+function formatPayoutMethod(method: ReferralPayoutMethod | null) {
+    if (!method) return "Not added";
+    if (method.type === "UPI") return `UPI · ${method.upiId || ""}`;
+    return `${method.bankName || "Bank"} ···· ${method.accountLast4 || ""}`;
 }
 
 function ReferralPage({ preview = false }: { preview?: boolean }) {
     const { session } = useAuth();
-    const [summary, setSummary] = useState<ReferralSummaryResponse | null>(null);
-    const [summaryError, setSummaryError] = useState("");
-    const [savingMethod, setSavingMethod] = useState(false);
-    const [requestingPayout, setRequestingPayout] = useState(false);
     const accessToken = session?.access_token;
+    const [summary, setSummary] = useState<ReferralSummaryResponse | null>(preview ? previewReferralSummary : null);
+    const [loadError, setLoadError] = useState("");
+    const [methodOpen, setMethodOpen] = useState(false);
+    const [busy, setBusy] = useState<"" | "method" | "payout">("");
+    const [draft, setDraft] = useState({ type: "UPI" as ReferralPayoutMethod["type"], holderName: "", upiId: "", bankName: "", accountNumber: "", ifsc: "" });
+    const [draftError, setDraftError] = useState("");
+    const showToast = notify;
 
     const referralApi = useCallback(async (action: string, init: RequestInit = {}) => {
         const res = await fetch(apiUrl(`/api/me?action=${action}`), {
@@ -6653,9 +6610,9 @@ function ReferralPage({ preview = false }: { preview?: boolean }) {
         if (preview || !accessToken) return;
         try {
             setSummary(await referralApi("referral"));
-            setSummaryError("");
+            setLoadError("");
         } catch (error) {
-            setSummaryError(error instanceof Error ? error.message : "Unable to load referral data.");
+            setLoadError(error instanceof Error ? error.message : "Unable to load referral data.");
         }
     }, [preview, accessToken, referralApi]);
 
@@ -6663,916 +6620,221 @@ function ReferralPage({ preview = false }: { preview?: boolean }) {
         loadSummary();
     }, [loadSummary]);
 
-    const referralCode = preview ? "PRINCE4686" : summary?.code || "";
-    const referralLink = referralCode ? `https://dmgennie.in/?ref=${referralCode}` : "Loading your referral link...";
-    const [activeTab, setActiveTab] = useState<ReferralDashboardTab>("Overview");
-    const [publicPreviewOpen, setPublicPreviewOpen] = useState(false);
-    const [payoutMethodOpen, setPayoutMethodOpen] = useState(false);
-    const [payoutRequestOpen, setPayoutRequestOpen] = useState(false);
-    const [faqOpen, setFaqOpen] = useState(0);
-    const [userFilter, setUserFilter] = useState("All");
-    const [userSearch, setUserSearch] = useState("");
-    const [localPayoutMethod, setPayoutMethod] = useState<PayoutMethodRecord | null>(null);
-    const payoutMethod = preview ? localPayoutMethod : (localPayoutMethod || summary?.payoutMethod || null);
-    const [payoutDraft, setPayoutDraft] = useState<PayoutDraft>({
-        type: "UPI",
-        holderName: "",
-        upiId: "",
-        bankName: "",
-        accountNumber: "",
-        confirmAccountNumber: "",
-        ifsc: "",
-    });
-    const [payoutErrors, setPayoutErrors] = useState<Record<string, string>>({});
+    const code = summary?.code || "";
+    const link = code ? `https://dmgennie.in/?ref=${code}` : "";
+    const totals = summary?.totals;
+    const method = summary?.payoutMethod || null;
+    const referrals = summary?.referredUsers || [];
+    const payouts = summary?.payouts || [];
+    const openPayout = payouts.find((row) => row.status === "Requested");
+    // One currency per payout: INR first, USD only when INR is below its minimum.
+    const payoutCurrency: ReferralCurrency = (totals?.INR?.withdrawable || 0) < minimumPayoutByCurrency.INR && (totals?.USD?.withdrawable || 0) >= minimumPayoutByCurrency.USD ? "USD" : "INR";
+    const withdrawable = totals?.[payoutCurrency]?.withdrawable || 0;
+    const minimum = minimumPayoutByCurrency[payoutCurrency];
+    const canRequest = Boolean(method) && !openPayout && withdrawable >= minimum;
+    const payoutHint = openPayout
+        ? `Payout of ${formatCurrency(openPayout.amount, openPayout.currency)} is being processed (within 5 business days).`
+        : !method
+            ? "Add your UPI or bank details to get paid."
+            : withdrawable < minimum
+                ? `Minimum payout is ${formatCurrency(minimum, payoutCurrency)}. Earnings become withdrawable 7 days after each payment.`
+                : `${formatCurrency(withdrawable, payoutCurrency)} ready to withdraw.`;
 
-    const referredUsers: ReferredUserRecord[] = preview ? [
-        {
-            id: 1,
-            name: "Prince Saini",
-            email: "prince@example.com",
-            signupDate: "May 12, 2026",
-            trialStatus: "Trial Active",
-            subscriptionStatus: "Free",
-            plan: "Trial",
-            firstPaymentDate: "Waiting",
-            totalRevenue: 0,
-            commission: 0,
-            commissionStatus: "Waiting for payment",
-            lastActivity: "Trial started today",
-            status: "Trial Active",
-        },
-        {
-            id: 2,
-            name: "Creator Lab",
-            email: "hello@creatorlab.in",
-            signupDate: "May 4, 2026",
-            trialStatus: "Trial Ended",
-            subscriptionStatus: "Converted",
-            plan: "Pro",
-            firstPaymentDate: "May 18, 2026",
-            totalRevenue: 2000,
-            commission: 500,
-            commissionStatus: "Pending",
-            lastActivity: "First payment received",
-            status: "Converted",
-        },
-        {
-            id: 3,
-            name: "Dream AI Studio",
-            email: "growth@dreamai.co",
-            signupDate: "Apr 21, 2026",
-            trialStatus: "Trial Ended",
-            subscriptionStatus: "Paying",
-            plan: "Pro",
-            firstPaymentDate: "May 1, 2026",
-            totalRevenue: 3500,
-            commission: 875,
-            commissionStatus: "Withdrawable",
-            lastActivity: "Renewal paid 2 days ago",
-            status: "Paying",
-        },
-    ] : (summary?.referredUsers || []).map((user, index) => {
-        const subscriptionStatus: ReferredUserRecord["subscriptionStatus"] = user.status === "Joined" ? "Free" : user.status;
-        return {
-            id: index + 1,
-            name: user.name,
-            email: user.email,
-            signupDate: referralDate(user.signupDate),
-            trialStatus: "Not Started" as const,
-            subscriptionStatus,
-            plan: user.plan,
-            firstPaymentDate: user.firstPaymentDate ? referralDate(user.firstPaymentDate) : "Waiting",
-            totalRevenue: user.totalRevenue,
-            commission: user.commission,
-            commissionStatus: (user.commission > 0 ? "Verified" : "Waiting for payment") as CommissionStatus,
-            lastActivity: user.firstPaymentDate ? "Paid subscription" : "Signed up",
-            status: user.status as ReferralUserStatus,
-            currency: user.currency,
-        };
-    });
-
-    // Commissions are created server-side from verified gateway payments (one per payment id),
-    // reversed on refund, and become withdrawable after the holding period.
-    const commissions: CommissionRecord[] = preview ? [
-        { id: "com_001", date: "May 18, 2026", referredUser: "Creator Lab", subscriptionPlan: "Pro", paymentAmount: 2000, commissionRate: 25, commissionAmount: 500, status: "Pending", availableOn: "May 25, 2026", paymentId: "pay_9F42A" },
-        { id: "com_002", date: "May 1, 2026", referredUser: "Dream AI Studio", subscriptionPlan: "Pro", paymentAmount: 3500, commissionRate: 25, commissionAmount: 875, status: "Withdrawable", availableOn: "May 8, 2026", paymentId: "pay_7B19D" },
-        { id: "com_003", date: "Apr 12, 2026", referredUser: "Nano Coach", subscriptionPlan: "Starter", paymentAmount: 1200, commissionRate: 25, commissionAmount: 300, status: "Paid", availableOn: "Apr 19, 2026", paymentId: "pay_4A81C" },
-    ] : (summary?.commissions || []).map((row) => ({
-        id: row.id,
-        date: referralDate(row.date),
-        referredUser: row.referredUser,
-        subscriptionPlan: "Pro",
-        paymentAmount: row.paymentAmount,
-        commissionRate: row.commissionRate,
-        commissionAmount: row.commissionAmount,
-        status: row.status,
-        availableOn: referralDate(row.availableOn),
-        paymentId: row.paymentId,
-        currency: row.currency,
-    }));
-
-    const payouts: PayoutRecord[] = preview ? [
-        { id: "po_001", requestedDate: "Apr 22, 2026", amount: 300, payoutMethod: "UPI ••••@upi", status: "Paid", processedDate: "Apr 24, 2026", referenceId: "UTR-48291" },
-    ] : (summary?.payouts || []).map((row) => ({
-        id: row.id,
-        requestedDate: referralDate(row.requestedDate),
-        amount: row.amount,
-        payoutMethod: row.payoutMethod,
-        status: row.status,
-        processedDate: row.processedDate ? referralDate(row.processedDate) : "—",
-        referenceId: row.referenceId || "—",
-        currency: row.currency,
-    }));
-
-    const inrTotals = summary?.totals?.INR;
-    const usdTotals = summary?.totals?.USD;
-    const withUsd = (inr: number, usd = 0) => usd > 0 ? `${formatCurrency(inr)} + ${formatCurrency(usd, "USD")}` : formatCurrency(inr);
-    const pendingCommission = preview ? sumCommission(commissions, "Pending") : inrTotals?.pending || 0;
-    const verifiedCommission = preview ? sumCommission(commissions, "Verified") + sumCommission(commissions, "Withdrawable") : (inrTotals?.withdrawable || 0) + (inrTotals?.requested || 0);
-    const paidOutCommission = preview ? sumCommission(commissions, "Paid") + payouts.filter((row) => row.status === "Paid").reduce((sum, row) => sum + row.amount, 0) : inrTotals?.paid || 0;
-    // Payouts go out in one currency at a time: INR first, USD when only USD clears the minimum.
-    const payoutCurrency: ReferralCurrency = !preview && (inrTotals?.withdrawable || 0) < minimumPayoutByCurrency.INR && (usdTotals?.withdrawable || 0) >= minimumPayoutByCurrency.USD ? "USD" : "INR";
-    const withdrawableBalance = preview ? sumCommission(commissions, "Withdrawable") : (payoutCurrency === "USD" ? usdTotals?.withdrawable : inrTotals?.withdrawable) || 0;
-    const hasOpenPayout = payouts.some((row) => row.status === "Requested");
-    const payingReferrals = referredUsers.filter((user) => user.subscriptionStatus === "Paying" || user.subscriptionStatus === "Converted").length;
-
-    const filteredUsers = referredUsers.filter((user) => {
-        const matchesSearch = [user.name, user.email, user.plan, user.status].join(" ").toLowerCase().includes(userSearch.toLowerCase());
-        const matchesFilter = userFilter === "All" || user.status === userFilter || user.subscriptionStatus === userFilter || user.trialStatus === userFilter;
-        return matchesSearch && matchesFilter;
-    });
-
-    const showToast = notify;
-
-
-    const copyText = async (value: string, message: string) => {
+    const copyLink = async () => {
+        if (!link) return;
         try {
-            await navigator.clipboard.writeText(value);
-            showToast(message);
+            await navigator.clipboard.writeText(link);
+            showToast("Referral link copied");
         } catch {
-            showToast("Something went wrong. Please try again.");
+            showToast("Couldn't copy. Select the link and copy it manually.");
         }
     };
 
-    const exportReferredUsers = () => {
-        if (!filteredUsers.length) {
-            showToast("No referral data available to export.");
+    const shareLink = async () => {
+        if (!link) return;
+        const text = `I use DM-GENIE to automate Instagram DMs. Try it with my link: ${link}`;
+        if (navigator.share) {
+            try { await navigator.share({ title: "DM-GENIE", text, url: link }); } catch { /* dismissed */ }
             return;
         }
-        const headers = ["Name", "Email", "Signup Date", "Trial Status", "Subscription Status", "Plan", "First Payment Date", "Total Revenue", "Your Commission", "Commission Status", "Last Activity"];
-        const body = filteredUsers.map((user) => [
-            user.name,
-            user.email,
-            user.signupDate,
-            user.trialStatus,
-            user.subscriptionStatus,
-            user.plan,
-            user.firstPaymentDate,
-            formatCurrency(user.totalRevenue),
-            formatCurrency(user.commission),
-            user.commissionStatus,
-            user.lastActivity,
-        ].map(csvEscape).join(","));
-        downloadCsv("dmgennie-referred-users.csv", [headers.join(","), ...body].join("\n"));
-        showToast("Referral report exported.");
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     };
 
-    const exportCommissions = () => {
-        if (!commissions.length) {
-            showToast("No referral data available to export.");
-            return;
-        }
-        const headers = ["Date", "Referred User", "Subscription Plan", "Payment Amount", "Commission Rate", "Commission Amount", "Status", "Available On", "Payment ID"];
-        const body = commissions.map((row) => [
-            row.date,
-            row.referredUser,
-            row.subscriptionPlan,
-            formatCurrency(row.paymentAmount),
-            `${row.commissionRate}%`,
-            formatCurrency(row.commissionAmount),
-            row.status,
-            row.availableOn,
-            row.paymentId,
-        ].map(csvEscape).join(","));
-        downloadCsv("dmgennie-commission-history.csv", [headers.join(","), ...body].join("\n"));
-        showToast("Referral report exported.");
-    };
-
-    const exportPayouts = () => {
-        if (!payouts.length) {
-            showToast("No referral data available to export.");
-            return;
-        }
-        const headers = ["Requested Date", "Amount", "Payout Method", "Status", "Processed Date", "Reference ID"];
-        const body = payouts.map((row) => [
-            row.requestedDate,
-            formatCurrency(row.amount),
-            row.payoutMethod,
-            row.status,
-            row.processedDate,
-            row.referenceId,
-        ].map(csvEscape).join(","));
-        downloadCsv("dmgennie-payout-history.csv", [headers.join(","), ...body].join("\n"));
-        showToast("Referral report exported.");
-    };
-
-    const shareOn = (channel: "whatsapp" | "x" | "linkedin" | "email") => {
-        const text = `Try DM-GENIE for Instagram DM automation. Use my referral link: ${referralLink}`;
-        const encodedText = encodeURIComponent(text);
-        const encodedUrl = encodeURIComponent(referralLink);
-
-        if (channel === "whatsapp") window.open(`https://wa.me/?text=${encodedText}`, "_blank", "noopener,noreferrer");
-        if (channel === "x") window.open(`https://twitter.com/intent/tweet?text=${encodedText}`, "_blank", "noopener,noreferrer");
-        if (channel === "linkedin") window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`, "_blank", "noopener,noreferrer");
-        if (channel === "email") {
-            window.location.href = `mailto:?subject=${encodeURIComponent("Try DM-GENIE")}&body=${encodedText}`;
-            showToast("Invite email opened");
-        }
-    };
-
-    const downloadQr = async () => {
-        try {
-            // Loaded on demand so the QR encoder only ships to users who use it.
-            const QRCode = await import("qrcode");
-            const svg = await QRCode.toString(referralLink, { type: "svg", margin: 2, width: 512, color: { dark: "#0F172A", light: "#FFFFFF" } });
-            const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `dmgennie-referral-${referralCode}.svg`;
-            link.click();
-            URL.revokeObjectURL(url);
-            showToast("QR code downloaded");
-        } catch {
-            showToast("Unable to create QR code. Please try again.");
-        }
-    };
-
-    const validatePayout = () => {
-        const errors: Record<string, string> = {};
-        if (!payoutDraft.holderName.trim()) errors.holderName = "Account holder name is required.";
-        if (payoutDraft.type === "UPI") {
-            if (!/^[\w.-]+@[\w.-]+$/.test(payoutDraft.upiId.trim())) errors.upiId = "Enter a valid UPI ID.";
-        } else {
-            if (!payoutDraft.bankName.trim()) errors.bankName = "Bank name is required.";
-            if (!/^\d{6,18}$/.test(payoutDraft.accountNumber.trim())) errors.accountNumber = "Enter a valid account number.";
-            if (payoutDraft.accountNumber !== payoutDraft.confirmAccountNumber) errors.confirmAccountNumber = "Account numbers must match.";
-            if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(payoutDraft.ifsc.trim().toUpperCase())) errors.ifsc = "Enter a valid IFSC code.";
-        }
-        setPayoutErrors(errors);
-        return Object.keys(errors).length === 0;
-    };
-
-    const savePayoutMethod = async () => {
-        if (!validatePayout()) return;
+    const saveMethod = async () => {
+        setDraftError("");
         if (preview) {
-            setPayoutMethod({
-                type: payoutDraft.type,
-                holderName: payoutDraft.holderName.trim(),
-                upiId: payoutDraft.type === "UPI" ? payoutDraft.upiId.trim() : undefined,
-                bankName: payoutDraft.type === "Bank Transfer" ? payoutDraft.bankName.trim() : undefined,
-                accountLast4: payoutDraft.type === "Bank Transfer" ? payoutDraft.accountNumber.slice(-4) : undefined,
-                ifsc: payoutDraft.type === "Bank Transfer" ? payoutDraft.ifsc.trim().toUpperCase() : undefined,
-                status: "Pending verification",
-            });
-            setPayoutMethodOpen(false);
-            showToast("Payout method saved");
+            setMethodOpen(false);
+            showToast("Payout details saved");
             return;
         }
-        setSavingMethod(true);
+        setBusy("method");
         try {
-            // Full account numbers go only to the backend; the response is already masked.
-            const data = await referralApi("referral-payout-method", {
-                method: "PUT",
-                body: JSON.stringify({
-                    type: payoutDraft.type,
-                    holderName: payoutDraft.holderName,
-                    upiId: payoutDraft.upiId,
-                    bankName: payoutDraft.bankName,
-                    accountNumber: payoutDraft.accountNumber,
-                    ifsc: payoutDraft.ifsc,
-                }),
-            });
-            setPayoutMethod(data.method);
-            setPayoutDraft((draft) => ({ ...draft, accountNumber: "", confirmAccountNumber: "" }));
-            setPayoutMethodOpen(false);
-            showToast("Payout method saved");
+            // The full account number goes only to the server; the response is already masked.
+            const data = await referralApi("referral-payout-method", { method: "PUT", body: JSON.stringify(draft) });
+            setSummary((prev) => (prev ? { ...prev, payoutMethod: data.method } : prev));
+            setDraft((d) => ({ ...d, accountNumber: "" }));
+            setMethodOpen(false);
+            showToast("Payout details saved");
         } catch (error) {
-            showToast(error instanceof Error ? error.message : "Unable to save payout method.");
+            setDraftError(error instanceof Error ? error.message : "Unable to save payout details.");
         } finally {
-            setSavingMethod(false);
+            setBusy("");
         }
     };
 
     const requestPayout = async () => {
-        if (withdrawableBalance < minimumPayoutByCurrency[payoutCurrency]) {
-            showToast(`Minimum ${formatCurrency(minimumPayoutByCurrency[payoutCurrency], payoutCurrency)} required`);
-            return;
-        }
-        if (!payoutMethod) {
-            showToast("No payout method added");
+        if (!canRequest) {
+            showToast(payoutHint);
             return;
         }
         if (preview) {
-            setPayoutRequestOpen(false);
-            showToast("Payout request submitted");
+            showToast("Payout requested");
             return;
         }
-        setRequestingPayout(true);
+        setBusy("payout");
         try {
             await referralApi("referral-payout", { method: "POST", body: JSON.stringify({ currency: payoutCurrency }) });
-            setPayoutRequestOpen(false);
-            showToast("Payout request submitted");
+            showToast("Payout requested");
             await loadSummary();
         } catch (error) {
             showToast(error instanceof Error ? error.message : "Unable to request payout.");
         } finally {
-            setRequestingPayout(false);
+            setBusy("");
         }
     };
 
-    const canRequestPayout = withdrawableBalance >= minimumPayoutByCurrency[payoutCurrency] && Boolean(payoutMethod) && !hasOpenPayout;
+    const statusTone: Record<string, string> = {
+        Paying: "bg-emerald-50 text-emerald-700",
+        Joined: "bg-slate-100 text-slate-600",
+        Churned: "bg-amber-50 text-amber-700",
+        Refunded: "bg-rose-50 text-rose-700",
+    };
 
     return (
-        <PageShell
-            title="Refer & Earn"
-            subtitle="Earn 25% commission when your referrals upgrade to a paid DM-GENIE plan."
-            tourKey="referral"
-            action={
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex h-9 items-center rounded-full border border-emerald-100 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700">25% recurring commission</span>
-                    <SecondaryButton onClick={() => setPublicPreviewOpen(true)}><ExternalLink className="h-4 w-4" /> View public page</SecondaryButton>
-                </div>
-            }
-        >
+        <PageShell title="Refer & Earn" subtitle="Earn 25% of every payment from creators who join with your link." tourKey="referral">
             <div className="space-y-4">
-                {summaryError && (
+                {loadError && (
                     <div className="flex items-center justify-between gap-3 rounded-card border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
-                        <span>{summaryError}</span>
+                        <span>{loadError}</span>
                         <SecondaryButton onClick={loadSummary}>Retry</SecondaryButton>
                     </div>
                 )}
-                <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
-                    <ReferralHeroCard
-                        referralCode={referralCode}
-                        referralLink={referralLink}
-                        onCopyLink={() => referralCode ? copyText(referralLink, "Referral link copied") : showToast("Your referral link is still loading")}
-                        onCopyCode={() => referralCode ? copyText(referralCode, "Referral code copied") : showToast("Your referral code is still loading")}
-                        onShare={(channel) => referralCode ? shareOn(channel) : showToast("Your referral link is still loading")}
-                        onDownloadQr={() => referralCode ? downloadQr() : showToast("Your referral code is still loading")}
-                    />
-                    <HowReferralWorks />
-                </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-                    <ReferralMetricCard icon={<ClockIcon />} label="Pending" value={withUsd(pendingCommission, usdTotals?.pending)} helper="Commission under review" tone="gold" />
-                    <ReferralMetricCard icon={<CheckCircle2 className="h-4 w-4" />} label="Verified" value={withUsd(verifiedCommission, (usdTotals?.withdrawable || 0) + (usdTotals?.requested || 0))} helper="Approved commission" tone="green" />
-                    <ReferralMetricCard icon={<CreditCard className="h-4 w-4" />} label="Withdrawable" value={withUsd(inrTotals?.withdrawable ?? withdrawableBalance, usdTotals?.withdrawable)} helper="Available for payout" tone="green" />
-                    <ReferralMetricCard icon={<Download className="h-4 w-4" />} label="Paid Out" value={withUsd(paidOutCommission, usdTotals?.paid)} helper="Total paid to you" tone="gray" />
-                    <ReferralMetricCard icon={<Users className="h-4 w-4" />} label="Total Referrals" value={formatMetric(referredUsers.length)} helper="Joined via your link" tone="purple" />
-                    <ReferralMetricCard icon={<UserPlus className="h-4 w-4" />} label="Paying Referrals" value={formatMetric(payingReferrals)} helper="Converted accounts" tone="purple" />
-                </div>
+                <Panel title="Your referral link">
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                        <input
+                            readOnly
+                            value={link || (loadError ? "Unavailable" : "Loading…")}
+                            onFocus={(event) => event.currentTarget.select()}
+                            aria-label="Your referral link"
+                            className={cx(inputCls, "flex-1 font-semibold text-slate-700")}
+                        />
+                        <PrimaryButton onClick={copyLink} disabled={!link}><Copy className="h-4 w-4" /> Copy</PrimaryButton>
+                        <SecondaryButton onClick={shareLink}><Send className="h-4 w-4" /> Share</SecondaryButton>
+                    </div>
+                    <p className="mt-3 text-xs font-semibold text-slate-500">
+                        New accounts created within 7 days of opening your link are credited to you. You earn 25% of each of their payments, renewals included.
+                    </p>
+                </Panel>
 
-                <div className="flex gap-2 overflow-x-auto rounded-card border border-slate-200 bg-white p-2 shadow-raised">
-                    {referralTabs.map((tab) => (
-                        <button
-                            key={tab}
-                            type="button"
-                            onClick={() => setActiveTab(tab)}
-                            className={cx(
-                                "whitespace-nowrap rounded-control px-4 py-2 text-sm font-semibold transition",
-                                activeTab === tab ? "premium-button text-white" : "text-slate-500 hover:bg-slate-50 hover:text-slate-950"
-                            )}
-                        >
-                            {tab}
-                        </button>
+                <div className="grid gap-3 sm:grid-cols-3">
+                    {[
+                        { label: "Referrals", value: formatMetric(referrals.length), helper: `${referrals.filter((r) => r.status === "Paying").length} paying` },
+                        { label: "Total earned", value: formatReferralAmount(totals, (t) => t.pending + t.withdrawable + t.requested + t.paid), helper: `${formatReferralAmount(totals, (t) => t.pending)} on hold` },
+                        { label: "Withdrawable", value: formatReferralAmount(totals, (t) => t.withdrawable), helper: `${formatReferralAmount(totals, (t) => t.paid)} paid out` },
+                    ].map((stat) => (
+                        <div key={stat.label} className="rounded-card border border-white bg-white p-4 shadow-raised">
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">{stat.label}</p>
+                            <p className="mt-1 text-2xl font-semibold text-slate-950">{stat.value}</p>
+                            <p className="mt-1 text-xs font-semibold text-slate-500">{stat.helper}</p>
+                        </div>
                     ))}
                 </div>
 
-                {activeTab === "Overview" && (
-                    <div className="grid gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(340px,0.75fr)]">
-                        <PayoutMethodPanel method={payoutMethod} onAdd={() => setPayoutMethodOpen(true)} />
-                        <RequestPayoutPanel
-                            withdrawableBalance={withdrawableBalance}
-                            payoutMethod={payoutMethod}
-                            canRequest={canRequestPayout}
-                            currency={payoutCurrency}
-                            onRequest={() => canRequestPayout ? setPayoutRequestOpen(true) : showToast(hasOpenPayout ? "A payout request is already being processed" : withdrawableBalance < minimumPayoutByCurrency[payoutCurrency] ? `Minimum ${formatCurrency(minimumPayoutByCurrency[payoutCurrency], payoutCurrency)} required` : "No payout method added")}
-                        />
+                <Panel
+                    title="Payout"
+                    action={<SecondaryButton onClick={() => setMethodOpen((open) => !open)}>{method ? "Edit details" : "Add details"}</SecondaryButton>}
+                >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p className="text-sm font-semibold text-slate-950">{formatPayoutMethod(method)}{method?.status === "Pending verification" ? " · pending verification" : ""}</p>
+                            <p className="mt-1 text-xs font-semibold text-slate-500">{payoutHint}</p>
+                        </div>
+                        <PrimaryButton onClick={requestPayout} disabled={!canRequest || busy === "payout"}>
+                            {busy === "payout" ? "Requesting…" : "Request payout"}
+                        </PrimaryButton>
                     </div>
-                )}
 
-                {activeTab === "Referred Users" && (
-                    <Panel
-                        title="Referred users"
-                        action={<PrimaryButton compact onClick={exportReferredUsers}><Download className="h-4 w-4" /> Export CSV</PrimaryButton>}
-                    >
-                        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                            <SearchBox value={userSearch} onChange={setUserSearch} placeholder="Search referred users..." />
-                            <div className="flex flex-wrap gap-2">
-                                {referralFilters.map((filter) => (
+                    {methodOpen && (
+                        <div className="mt-4 grid gap-3 rounded-card border border-slate-100 bg-slate-50/70 p-4 sm:grid-cols-2">
+                            <div className="flex gap-2 sm:col-span-2">
+                                {(["UPI", "Bank Transfer"] as const).map((type) => (
                                     <button
-                                        key={filter}
+                                        key={type}
                                         type="button"
-                                        onClick={() => setUserFilter(filter)}
-                                        className={cx("rounded-full px-3 py-2 text-xs font-semibold transition", userFilter === filter ? "bg-brand text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200")}
+                                        onClick={() => setDraft((d) => ({ ...d, type }))}
+                                        className={cx("rounded-full px-3 py-1.5 text-xs font-semibold transition", draft.type === type ? "bg-brand text-white" : "bg-white text-slate-600 ring-1 ring-slate-200")}
                                     >
-                                        {filter}
+                                        {type}
                                     </button>
                                 ))}
                             </div>
-                        </div>
-                        <ReferredUsersTable users={filteredUsers} onCopyLink={() => copyText(referralLink, "Referral link copied")} />
-                    </Panel>
-                )}
-
-                {activeTab === "Commissions" && (
-                    <Panel
-                        title="Commission history"
-                        action={<PrimaryButton compact onClick={exportCommissions}><Download className="h-4 w-4" /> Export CSV</PrimaryButton>}
-                    >
-                        <CommissionHistoryTable commissions={commissions} />
-                    </Panel>
-                )}
-
-                {activeTab === "Payouts" && (
-                    <Panel
-                        title="Payout history"
-                        action={<PrimaryButton compact onClick={exportPayouts}><Download className="h-4 w-4" /> Export CSV</PrimaryButton>}
-                    >
-                        <PayoutHistoryTable payouts={payouts} />
-                    </Panel>
-                )}
-
-                {activeTab === "FAQ" && <ReferralFaq openIndex={faqOpen} onOpen={setFaqOpen} />}
-            </div>
-
-
-            {publicPreviewOpen && (
-                <ModalShell onClose={() => setPublicPreviewOpen(false)}>
-                    <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <h3 className="text-2xl font-semibold text-slate-950">Referral page preview</h3>
-                            <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">This is how your referral invite looks. Anyone who opens your link and signs up within 7 days is credited to you.</p>
-                        </div>
-                        <IconButton title="Close" onClick={() => setPublicPreviewOpen(false)}><X className="h-5 w-5" /></IconButton>
-                    </div>
-                    <div className="mt-5 rounded-card border border-slate-200 bg-brand-soft p-5">
-                        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">DM-GENIE referral</p>
-                        <h4 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Automate Instagram DMs from comments</h4>
-                        <p className="mt-3 max-w-xl text-sm font-semibold leading-6 text-slate-600">You were invited with referral code <span className="font-semibold text-slate-950">{referralCode}</span>. Start free, then upgrade when you are ready.</p>
-                        <div className="mt-4 rounded-card bg-white p-3 text-sm font-semibold text-slate-700">{referralLink}</div>
-                    </div>
-                </ModalShell>
-            )}
-
-            {payoutMethodOpen && (
-                <ModalShell onClose={() => setPayoutMethodOpen(false)}>
-                    <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <h3 className="text-2xl font-semibold text-slate-950">Add payout method</h3>
-                            <p className="mt-2 text-sm font-semibold text-slate-500">Add UPI or bank details to withdraw verified earnings.</p>
-                        </div>
-                        <IconButton title="Close" onClick={() => setPayoutMethodOpen(false)}><X className="h-5 w-5" /></IconButton>
-                    </div>
-                    <div className="mt-5 grid gap-2 rounded-card bg-slate-50 p-1 sm:grid-cols-2">
-                        {(["UPI", "Bank Transfer"] as PayoutMethodType[]).map((type) => (
-                            <button
-                                key={type}
-                                type="button"
-                                onClick={() => setPayoutDraft((draft) => ({ ...draft, type }))}
-                                className={cx("rounded-control px-4 py-2.5 text-sm font-semibold transition", payoutDraft.type === type ? "bg-white text-slate-950 shadow-rest" : "text-slate-500 hover:text-slate-950")}
-                            >
-                                {type}
-                            </button>
-                        ))}
-                    </div>
-                    <div className="mt-5 grid gap-4">
-                        <ReferralInput label="Account holder name" value={payoutDraft.holderName} error={payoutErrors.holderName} onChange={(value) => setPayoutDraft((draft) => ({ ...draft, holderName: value }))} />
-                        {payoutDraft.type === "UPI" ? (
-                            <ReferralInput label="UPI ID" value={payoutDraft.upiId} error={payoutErrors.upiId} onChange={(value) => setPayoutDraft((draft) => ({ ...draft, upiId: value }))} placeholder="name@upi" />
-                        ) : (
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <ReferralInput label="Bank name" value={payoutDraft.bankName} error={payoutErrors.bankName} onChange={(value) => setPayoutDraft((draft) => ({ ...draft, bankName: value }))} />
-                                <ReferralInput label="IFSC code" value={payoutDraft.ifsc} error={payoutErrors.ifsc} onChange={(value) => setPayoutDraft((draft) => ({ ...draft, ifsc: value.toUpperCase() }))} />
-                                <ReferralInput label="Account number" value={payoutDraft.accountNumber} error={payoutErrors.accountNumber} onChange={(value) => setPayoutDraft((draft) => ({ ...draft, accountNumber: value }))} />
-                                <ReferralInput label="Confirm account number" value={payoutDraft.confirmAccountNumber} error={payoutErrors.confirmAccountNumber} onChange={(value) => setPayoutDraft((draft) => ({ ...draft, confirmAccountNumber: value }))} />
+                            <input className={inputCls} placeholder="Account holder name" value={draft.holderName} onChange={(e) => setDraft((d) => ({ ...d, holderName: e.target.value }))} aria-label="Account holder name" />
+                            {draft.type === "UPI" ? (
+                                <input className={inputCls} placeholder="UPI ID (name@bank)" value={draft.upiId} onChange={(e) => setDraft((d) => ({ ...d, upiId: e.target.value }))} aria-label="UPI ID" />
+                            ) : (
+                                <>
+                                    <input className={inputCls} placeholder="Bank name" value={draft.bankName} onChange={(e) => setDraft((d) => ({ ...d, bankName: e.target.value }))} aria-label="Bank name" />
+                                    <input className={inputCls} placeholder="Account number" inputMode="numeric" autoComplete="off" value={draft.accountNumber} onChange={(e) => setDraft((d) => ({ ...d, accountNumber: e.target.value.replace(/\D/g, "") }))} aria-label="Account number" />
+                                    <input className={inputCls} placeholder="IFSC code" value={draft.ifsc} onChange={(e) => setDraft((d) => ({ ...d, ifsc: e.target.value.toUpperCase() }))} aria-label="IFSC code" />
+                                </>
+                            )}
+                            {draftError && <p className="text-xs font-bold text-rose-600 sm:col-span-2">{draftError}</p>}
+                            <div className="flex justify-end gap-2 sm:col-span-2">
+                                <SecondaryButton onClick={() => setMethodOpen(false)}>Cancel</SecondaryButton>
+                                <PrimaryButton onClick={saveMethod} disabled={busy === "method"}>{busy === "method" ? "Saving…" : "Save"}</PrimaryButton>
                             </div>
-                        )}
-                    </div>
-                    <div className="mt-5 rounded-card border border-amber-100 bg-amber-50 p-4 text-sm font-semibold leading-6 text-amber-800">
-                        Payout details are stored securely and verified by our team before the first payout. Bank account numbers are masked after saving.
-                    </div>
-                    <div className="mt-5 flex justify-end gap-2">
-                        <SecondaryButton onClick={() => setPayoutMethodOpen(false)}>Cancel</SecondaryButton>
-                        <PrimaryButton onClick={savePayoutMethod} disabled={savingMethod}>{savingMethod ? "Saving..." : "Save payout method"}</PrimaryButton>
-                    </div>
-                </ModalShell>
-            )}
-
-            {payoutRequestOpen && (
-                <ModalShell onClose={() => setPayoutRequestOpen(false)}>
-                    <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <h3 className="text-2xl font-semibold text-slate-950">Request payout</h3>
-                            <p className="mt-2 text-sm font-semibold text-slate-500">Confirm your withdrawal request. Manual UPI / bank transfer is processed within 5 business days.</p>
                         </div>
-                        <IconButton title="Close" onClick={() => setPayoutRequestOpen(false)}><X className="h-5 w-5" /></IconButton>
-                    </div>
-                    <div className="mt-5 grid gap-3">
-                        <ReferralReviewRow label="Available amount" value={formatCurrency(withdrawableBalance, payoutCurrency)} />
-                        <ReferralReviewRow label="Requested amount" value={formatCurrency(withdrawableBalance, payoutCurrency)} />
-                        <ReferralReviewRow label="Payout method" value={formatPayoutMethod(payoutMethod)} />
-                        <ReferralReviewRow label="Processing time" value="Within 5 business days" />
-                    </div>
-                    <div className="mt-5 flex justify-end gap-2">
-                        <SecondaryButton onClick={() => setPayoutRequestOpen(false)}>Cancel</SecondaryButton>
-                        <PrimaryButton onClick={requestPayout} disabled={requestingPayout}>{requestingPayout ? "Submitting..." : "Request payout"}</PrimaryButton>
-                    </div>
-                </ModalShell>
-            )}
+                    )}
+
+                    {payouts.length > 0 && (
+                        <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+                            {payouts.slice(0, 5).map((row) => (
+                                <li key={row.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                                    <span className="font-semibold text-slate-700">{referralDate(row.requestedDate)} · {formatCurrency(row.amount, row.currency)}</span>
+                                    <span className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", row.status === "Paid" ? "bg-emerald-50 text-emerald-700" : row.status === "Rejected" ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700")}>
+                                        {row.status}{row.status === "Paid" && row.referenceId ? ` · ${row.referenceId}` : ""}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Panel>
+
+                <Panel title="Your referrals">
+                    {referrals.length === 0 ? (
+                        <p className="py-6 text-center text-sm font-semibold text-slate-500">No referrals yet. Share your link to get started.</p>
+                    ) : (
+                        <ul className="divide-y divide-slate-100">
+                            {referrals.map((row) => (
+                                <li key={row.id} className="flex items-center justify-between gap-3 py-3">
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-semibold text-slate-950">{row.name} <span className="font-medium text-slate-500">· {row.email}</span></p>
+                                        <p className="text-xs font-semibold text-slate-500">Joined {referralDate(row.signupDate)}</p>
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-3">
+                                        <span className="text-sm font-semibold text-slate-950">{formatCurrency(row.commission, row.currency)}</span>
+                                        <span className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", statusTone[row.status] || statusTone.Joined)}>{row.status}</span>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Panel>
+            </div>
         </PageShell>
     );
 }
-
-function ReferralHeroCard({
-    referralCode,
-    referralLink,
-    onCopyLink,
-    onCopyCode,
-    onShare,
-    onDownloadQr,
-}: {
-    referralCode: string;
-    referralLink: string;
-    onCopyLink: () => void;
-    onCopyCode: () => void;
-    onShare: (channel: "whatsapp" | "x" | "linkedin" | "email") => void;
-    onDownloadQr: () => void;
-}) {
-    const { session } = useAuth();
-    return (
-        <section className="overflow-hidden rounded-card border border-white bg-white shadow-raised">
-            <div className="bg-brand p-5 text-white sm:p-6">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/75">Partner program</span>
-                        <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Share DM-GENIE. Earn 25%.</h2>
-                        <p className="mt-3 max-w-2xl text-sm font-semibold leading-6 text-white/70">Invite creators to DM-GENIE and earn 25% commission when they upgrade after their trial.</p>
-                    </div>
-                    <div className="rounded-card border border-white/15 bg-white/10 p-4 backdrop-blur">
-                        <div className="flex items-center gap-3">
-                            <FallbackAvatar value="@dmgennie.in" />
-                            <div>
-                                <p className="text-sm font-semibold">{session?.user?.user_metadata?.full_name || session?.user?.email?.split('@')[0] || 'Creator'}</p>
-                                <p className="text-xs font-semibold text-white/60">Code: {referralCode}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div className="p-5 sm:p-6">
-                <Label>Referral link</Label>
-                <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
-                    <div className="min-w-0 rounded-card border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">{referralLink}</div>
-                    <PrimaryButton onClick={onCopyLink}><Copy className="h-4 w-4" /> Copy Link</PrimaryButton>
-                    <SecondaryButton onClick={onCopyCode}><Hash className="h-4 w-4" /> Copy Code</SecondaryButton>
-                </div>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                    <ReferralShareButton onClick={() => onShare("whatsapp")} icon={<MessageCircle className="h-4 w-4" />} label="WhatsApp" />
-                    <ReferralShareButton onClick={() => onShare("x")} icon={<ExternalLink className="h-4 w-4" />} label="X / Twitter" />
-                    <ReferralShareButton onClick={() => onShare("linkedin")} icon={<ExternalLink className="h-4 w-4" />} label="LinkedIn" />
-                    <ReferralShareButton onClick={() => onShare("email")} icon={<Mail className="h-4 w-4" />} label="Email" />
-                    <ReferralShareButton onClick={onDownloadQr} icon={<Download className="h-4 w-4" />} label="QR Code" />
-                </div>
-            </div>
-        </section>
-    );
-}
-
-function HowReferralWorks() {
-    const steps = [
-        ["Share your referral link", "Copy and share your DM-GENIE referral link with creators."],
-        ["Creator joins DM-GENIE", "Anyone who signs up using your link becomes your referral."],
-        ["They finish trial and upgrade", "When they buy a paid subscription after trial, you earn 25% commission."],
-        ["You get paid", "Verified earnings become withdrawable after the holding period."],
-    ];
-    return (
-        <Panel title="How it works">
-            <div className="space-y-3">
-                {steps.map(([title, copy], index) => (
-                    <div key={title} className="flex gap-3 rounded-card border border-slate-100 bg-slate-50/70 p-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-brand shadow-rest">{index + 1}</span>
-                        <div>
-                            <h3 className="text-sm font-semibold text-slate-950">{title}</h3>
-                            <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">{copy}</p>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </Panel>
-    );
-}
-
-function ReferralMetricCard({ icon, label, value, helper, tone }: { icon: ReactNode; label: string; value: string; helper: string; tone: "purple" | "gold" | "green" | "gray" }) {
-    const tones = {
-        purple: "bg-brand-soft text-brand",
-        gold: "bg-brand-soft text-brand",
-        green: "bg-emerald-50 text-emerald-700",
-        gray: "bg-slate-100 text-slate-600",
-    };
-    return (
-        <div className="rounded-card border border-white bg-white p-4 shadow-raised">
-            <span className={cx("flex h-9 w-9 items-center justify-center rounded-control", tones[tone])}>{icon}</span>
-            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">{label}</p>
-            <p className="mt-1 text-2xl font-semibold text-slate-950">{value}</p>
-            <p className="mt-1 text-xs font-semibold text-slate-500">{helper}</p>
-        </div>
-    );
-}
-
-function PayoutMethodPanel({ method, onAdd }: { method: PayoutMethodRecord | null; onAdd: () => void }) {
-    return (
-        <Panel title="Payout Method" action={<SecondaryButton onClick={onAdd}>{method ? "Update method" : "Add Payout Method"}</SecondaryButton>}>
-            {method ? (
-                <div className="rounded-card border border-emerald-100 bg-emerald-50/50 p-4">
-                    <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <p className="text-sm font-semibold text-slate-950">{formatPayoutMethod(method)}</p>
-                            <p className="mt-1 text-xs font-semibold text-slate-500">Holder: {method.holderName}</p>
-                            {method.ifsc && <p className="mt-1 text-xs font-semibold text-slate-500">IFSC: {method.ifsc}</p>}
-                        </div>
-                        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-700">{method.status}</span>
-                    </div>
-                </div>
-            ) : (
-                <EmptyState
-                    icon={<CreditCard className="h-6 w-6" />}
-                    title="No payout method added yet."
-                    copy="Add UPI or bank details to withdraw verified earnings."
-                    action="Add Payout Method"
-                    onAction={onAdd}
-                />
-            )}
-        </Panel>
-    );
-}
-
-function RequestPayoutPanel({
-    withdrawableBalance,
-    payoutMethod,
-    canRequest,
-    onRequest,
-    currency = "INR",
-}: {
-    withdrawableBalance: number;
-    payoutMethod: PayoutMethodRecord | null;
-    canRequest: boolean;
-    onRequest: () => void;
-    currency?: ReferralCurrency;
-}) {
-    const minimum = formatCurrency(minimumPayoutByCurrency[currency], currency);
-    const helper = withdrawableBalance < minimumPayoutByCurrency[currency] ? `Minimum ${minimum} required to request payout.` : !payoutMethod ? "Add payout method to request payout." : "Manual UPI / bank transfer within 5 business days.";
-    return (
-        <Panel title="Request Payout">
-            <div className="rounded-card border border-slate-100 bg-slate-50/70 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">Withdrawable balance</p>
-                <p className="mt-2 text-4xl font-semibold text-slate-950">{formatCurrency(withdrawableBalance, currency)}</p>
-                <div className="mt-4 grid gap-2">
-                    <ReferralReviewRow label="Minimum payout" value={minimum} />
-                    <ReferralReviewRow label="Payout method" value={payoutMethod ? formatPayoutMethod(payoutMethod) : "Not added"} />
-                    <ReferralReviewRow label="Estimated time" value="Within 5 business days" />
-                </div>
-                <button
-                    type="button"
-                    onClick={onRequest}
-                    className={cx("mt-5 inline-flex w-full items-center justify-center gap-2 rounded-card px-4 py-3 text-sm font-semibold transition", canRequest ? "bg-brand text-white shadow-raised hover:bg-brand-hover" : "bg-slate-200 text-slate-500 hover:bg-slate-300")}
-                >
-                    <CreditCard className="h-4 w-4" />
-                    Request Payout
-                </button>
-                <p className="mt-3 text-center text-xs font-semibold text-slate-500">{helper}</p>
-            </div>
-        </Panel>
-    );
-}
-
-function ReferredUsersTable({ users, onCopyLink }: { users: ReferredUserRecord[]; onCopyLink: () => void }) {
-    if (!users.length) {
-        return <EmptyState icon={<Gift className="h-6 w-6" />} title="No referrals yet" copy="Share your referral link to start earning." action="Copy Referral Link" onAction={onCopyLink} />;
-    }
-    return (
-        <>
-            <div className="hidden overflow-x-auto rounded-card border border-slate-100 md:block">
-                <table className="min-w-[1040px] w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-                        <tr>
-                            {["User", "Signup Date", "Trial Status", "Subscription", "Plan", "First Payment", "Revenue", "Commission", "Status", "Last Activity"].map((heading) => <th key={heading} className="px-4 py-3">{heading}</th>)}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                        {users.map((user) => (
-                            <tr key={user.id} className="transition hover:bg-slate-50/70">
-                                <td className="px-4 py-3">
-                                    <div className="flex items-center gap-3">
-                                        <FallbackAvatar value={user.name} />
-                                        <div>
-                                            <p className="font-semibold text-slate-950">{user.name}</p>
-                                            <p className="text-xs font-semibold text-slate-500">{user.email}</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td className="px-4 py-3 font-semibold text-slate-600">{user.signupDate}</td>
-                                <td className="px-4 py-3"><ReferralStatusPill status={user.trialStatus} /></td>
-                                <td className="px-4 py-3"><ReferralStatusPill status={user.subscriptionStatus} /></td>
-                                <td className="px-4 py-3 font-semibold text-slate-700">{user.plan}</td>
-                                <td className="px-4 py-3 font-semibold text-slate-600">{user.firstPaymentDate}</td>
-                                <td className="px-4 py-3 font-semibold text-slate-950">{formatCurrency(user.totalRevenue, user.currency)}</td>
-                                <td className="px-4 py-3 font-semibold text-slate-950">{formatCurrency(user.commission, user.currency)}</td>
-                                <td className="px-4 py-3"><ReferralStatusPill status={user.commissionStatus} /></td>
-                                <td className="px-4 py-3 font-semibold text-slate-500">{user.lastActivity}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-            <div className="grid gap-3 md:hidden">
-                {users.map((user) => (
-                    <div key={user.id} className="rounded-card border border-slate-100 bg-slate-50/70 p-4">
-                        <div className="flex items-center gap-3">
-                            <FallbackAvatar value={user.name} />
-                            <div>
-                                <p className="font-semibold text-slate-950">{user.name}</p>
-                                <p className="text-xs font-semibold text-slate-500">{user.email}</p>
-                            </div>
-                        </div>
-                        <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-semibold text-slate-500">
-                            <span>Plan: <b className="text-slate-800">{user.plan}</b></span>
-                            <span>Commission: <b className="text-slate-800">{formatCurrency(user.commission, user.currency)}</b></span>
-                            <span>Trial: <b className="text-slate-800">{user.trialStatus}</b></span>
-                            <span>Status: <b className="text-slate-800">{user.subscriptionStatus}</b></span>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </>
-    );
-}
-
-function CommissionHistoryTable({ commissions }: { commissions: CommissionRecord[] }) {
-    if (!commissions.length) {
-        return <EmptyState icon={<CreditCard className="h-6 w-6" />} title="No commission yet" copy="You will see commission here when your referrals upgrade after their trial." />;
-    }
-    return (
-        <div className="overflow-x-auto rounded-card border border-slate-100">
-            <table className="min-w-[900px] w-full text-left text-sm">
-                <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-                    <tr>
-                        {["Date", "Referred User", "Plan", "Payment Amount", "Rate", "Commission", "Status", "Available On", "Reference"].map((heading) => <th key={heading} className="px-4 py-3">{heading}</th>)}
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                    {commissions.map((row) => (
-                        <tr key={row.id} className="transition hover:bg-slate-50/70">
-                            <td className="px-4 py-3 font-semibold text-slate-600">{row.date}</td>
-                            <td className="px-4 py-3 font-semibold text-slate-950">{row.referredUser}</td>
-                            <td className="px-4 py-3 font-semibold text-slate-600">{row.subscriptionPlan}</td>
-                            <td className="px-4 py-3 font-semibold text-slate-950">{formatCurrency(row.paymentAmount, row.currency)}</td>
-                            <td className="px-4 py-3 font-semibold text-slate-600">{row.commissionRate}%</td>
-                            <td className="px-4 py-3 font-semibold text-slate-950">{formatCurrency(row.commissionAmount, row.currency)}</td>
-                            <td className="px-4 py-3"><ReferralStatusPill status={row.status} /></td>
-                            <td className="px-4 py-3 font-semibold text-slate-600">{row.availableOn}</td>
-                            <td className="px-4 py-3 font-mono text-xs font-bold text-slate-500">{row.paymentId}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    );
-}
-
-function PayoutHistoryTable({ payouts }: { payouts: PayoutRecord[] }) {
-    if (!payouts.length) {
-        return <EmptyState icon={<Download className="h-6 w-6" />} title="No payouts yet" copy="Your payout history will appear here after your first withdrawal." />;
-    }
-    return (
-        <div className="overflow-x-auto rounded-card border border-slate-100">
-            <table className="min-w-[760px] w-full text-left text-sm">
-                <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-                    <tr>
-                        {["Requested Date", "Amount", "Payout Method", "Status", "Processed Date", "Reference ID"].map((heading) => <th key={heading} className="px-4 py-3">{heading}</th>)}
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                    {payouts.map((row) => (
-                        <tr key={row.id} className="transition hover:bg-slate-50/70">
-                            <td className="px-4 py-3 font-semibold text-slate-600">{row.requestedDate}</td>
-                            <td className="px-4 py-3 font-semibold text-slate-950">{formatCurrency(row.amount, row.currency)}</td>
-                            <td className="px-4 py-3 font-semibold text-slate-600">{row.payoutMethod}</td>
-                            <td className="px-4 py-3"><ReferralStatusPill status={row.status} /></td>
-                            <td className="px-4 py-3 font-semibold text-slate-600">{row.processedDate}</td>
-                            <td className="px-4 py-3 font-mono text-xs font-bold text-slate-500">{row.referenceId}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    );
-}
-
-function ReferralFaq({ openIndex, onOpen }: { openIndex: number; onOpen: (index: number) => void }) {
-    const faqs = [
-        ["How much can I earn?", "You earn 25% commission when your referred users upgrade to a paid DM-GENIE plan."],
-        ["Do I earn during free trial?", "No. Commission is created only after your referral successfully pays for a subscription."],
-        ["When does commission become available?", "Commission is marked pending for 7 days after each payment, then becomes withdrawable."],
-        ["What is the minimum payout?", "The minimum payout amount is ₹500 (or $10 for USD earnings)."],
-        ["Who counts as my referral?", "Anyone who opens your link and creates a new DM-GENIE account within 7 days. Existing accounts and your own account can't be referred."],
-        ["How do I get paid?", "You can add a UPI or bank transfer payout method."],
-        ["What happens if my referral cancels?", "If the subscription is refunded or canceled during the holding period, the commission may be reversed."],
-        ["Is there a referral limit?", "No. You can refer unlimited users."],
-        ["How do I track referrals?", "Your referred users, commissions, and payouts are visible on this dashboard."],
-        ["Do I earn on renewals?", "Yes. You earn 25% on every successful subscription payment from your referred user."],
-    ];
-    return (
-        <Panel title="Referral FAQ">
-            <div className="space-y-2">
-                {faqs.map(([question, answer], index) => (
-                    <button
-                        key={question}
-                        type="button"
-                        onClick={() => onOpen(openIndex === index ? -1 : index)}
-                        className="w-full rounded-card border border-slate-100 bg-slate-50/60 p-4 text-left transition hover:bg-slate-50"
-                    >
-                        <div className="flex items-center justify-between gap-4">
-                            <h3 className="text-sm font-semibold text-slate-950">{question}</h3>
-                            <ChevronDown className={cx("h-4 w-4 text-slate-400 transition", openIndex === index && "rotate-180")} />
-                        </div>
-                        {openIndex === index && <p className="mt-3 text-sm font-semibold leading-6 text-slate-500">{answer}</p>}
-                    </button>
-                ))}
-            </div>
-        </Panel>
-    );
-}
-
-function ReferralShareButton({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
-    return (
-        <button type="button" onClick={onClick} className="inline-flex items-center justify-center gap-2 rounded-control border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-brand/40 hover:bg-brand-soft hover:text-brand">
-            {icon}
-            {label}
-        </button>
-    );
-}
-
-function ReferralInput({ label, value, onChange, error, placeholder }: { label: string; value: string; onChange: (value: string) => void; error?: string; placeholder?: string }) {
-    return (
-        <div>
-            <Label>{label}</Label>
-            <input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className={cx(inputCls, error && "border-rose-300 focus:border-rose-300 focus:ring-rose-500/10")} />
-            {error && <p className="mt-1.5 text-xs font-bold text-rose-600">{error}</p>}
-        </div>
-    );
-}
-
-function ReferralReviewRow({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="flex items-center justify-between gap-4 rounded-control bg-white px-3 py-2.5 text-sm">
-            <span className="font-bold text-slate-500">{label}</span>
-            <span className="text-right font-semibold text-slate-950">{value}</span>
-        </div>
-    );
-}
-
-function ReferralStatusPill({ status }: { status: string }) {
-    const normalized = status.toLowerCase();
-    const tone = normalized.includes("paid") || normalized.includes("converted") || normalized.includes("verified") || normalized.includes("withdrawable") || normalized.includes("paying")
-        ? "bg-emerald-50 text-emerald-700 ring-emerald-100"
-        : normalized.includes("pending") || normalized.includes("trial") || normalized.includes("requested") || normalized.includes("processing") || normalized.includes("waiting")
-            ? "bg-amber-50 text-amber-700 ring-amber-100"
-            : normalized.includes("refunded") || normalized.includes("reversed") || normalized.includes("failed") || normalized.includes("rejected") || normalized.includes("churned")
-                ? "bg-rose-50 text-rose-700 ring-rose-100"
-                : "bg-slate-100 text-slate-600 ring-slate-200";
-    return <span className={cx("inline-flex h-7 items-center rounded-full px-2.5 text-xs font-semibold ring-1", tone)}>{status}</span>;
-}
-
-function ClockIcon() {
-    return <Activity className="h-4 w-4" />;
-}
-
-function sumCommission(rows: CommissionRecord[], status: CommissionStatus) {
-    return rows.filter((row) => row.status === status).reduce((sum, row) => sum + safeNumber(row.commissionAmount), 0);
-}
-
-function formatCurrency(value: number, currency: ReferralCurrency = "INR") {
-    const amount = safeNumber(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
-    return currency === "USD" ? `$${amount}` : `₹${amount}`;
-}
-
-function formatPayoutMethod(method: PayoutMethodRecord | null) {
-    if (!method) return "Not added";
-    if (method.type === "UPI") return `UPI • ${method.upiId || "Pending"}`;
-    return `${method.bankName || "Bank"} •••• ${method.accountLast4 || "----"}`;
-}
-
 
 function SettingsPage(props: {
     settings: SettingsData;

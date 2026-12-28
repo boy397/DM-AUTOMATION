@@ -11,7 +11,7 @@ const navItems = [
 export function PageHeader() {
   return (
     <header className="fixed left-0 right-0 top-0 z-50 w-full px-4 py-4 sm:px-6 lg:px-8">
-      <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/75 bg-white/70 px-5 py-2.5 shadow-[0_8px_32px_rgba(17,18,22,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-black/[0.04] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:border-brand/25 hover:shadow-[0_12px_36px_rgba(49,43,229,0.12)] dark:border-white/15 dark:bg-zinc-900/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] dark:ring-white/[0.06]">
+      <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/75 bg-white/70 px-5 py-2.5 shadow-[0_8px_32px_rgba(17,18,22,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-black/[0.04] backdrop-blur-md backdrop-saturate-150 transition-all duration-300 hover:border-brand/25 hover:shadow-[0_12px_36px_rgba(49,43,229,0.12)] dark:border-white/15 dark:bg-zinc-900/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] dark:ring-white/[0.06]">
         <Link to="/" className="flex items-center gap-2.5 transition-transform duration-200 hover:scale-[1.03]">
           <BrandMark size={32} />
           <span className="text-xl font-extrabold tracking-tight text-foreground">DM-GENIE</span>

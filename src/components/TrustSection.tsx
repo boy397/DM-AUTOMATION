@@ -15,13 +15,16 @@ export function TrustSection() {
       <div className="container relative mx-auto px-4 sm:px-8 lg:px-12">
         <motion.div
           style={{ scale, y, opacity }}
-          className="relative mx-auto w-full max-w-[1180px]"
+          className="relative mx-auto w-full max-w-[1180px] will-change-transform"
         >
           <img
             src="/brand-assets/meta-tech-provider-section.webp"
             alt="Safe and compliant Meta Tech Provider section for official Instagram API automation"
-            className="block w-full rounded-panel object-contain shadow-overlay sm:rounded-[2.5rem] lg:rounded-[3rem]"
+            width={1400}
+            height={874}
+            className="block h-auto w-full rounded-panel object-contain shadow-overlay sm:rounded-[2.5rem] lg:rounded-[3rem]"
             loading="lazy"
+            decoding="async"
           />
         </motion.div>
       </div>

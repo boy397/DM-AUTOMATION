@@ -3,7 +3,7 @@
 import { motion, useScroll, useTransform, type Variants } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Link2, Menu, Send, X, Zap } from 'lucide-react'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import { EASE_OUT, MaskedHeadline } from '@/components/motion'
 import { TrustChips } from './TrustChips'
 import { ThemeToggle } from './ThemeToggle'
@@ -16,9 +16,10 @@ const navItems = [
 ]
 
 // Hero copy enters in a fixed sequence after the headline words have risen.
+// No filter: blur() here: animating blur repaints the element every frame.
 const heroItem = (delay: number): Variants => ({
-  hidden: { opacity: 0, y: 22, filter: 'blur(6px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, delay, ease: EASE_OUT } },
+  hidden: { opacity: 0, y: 22 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, delay, ease: EASE_OUT } },
 })
 
 // Chat bubbles inside the phone pop in one after another, like a live conversation.
@@ -42,7 +43,7 @@ export function Hero() {
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
@@ -59,23 +60,17 @@ export function Hero() {
       {/* Atmosphere: line grid + two slow-drifting cobalt glows */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
         <div className="line-grid absolute inset-0" />
-        <motion.div
-          className="aura h-[520px] w-[520px] -right-24 top-10"
-          animate={{ x: [0, -40, 0], y: [0, 30, 0], scale: [1, 1.08, 1] }}
-          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="aura aura-soft h-[460px] w-[460px] -left-32 bottom-0"
-          animate={{ x: [0, 50, 0], y: [0, -30, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        />
+        {/* CSS-driven drift on the compositor: the blurred layer is rasterised once
+            instead of being repainted by JS on every frame. */}
+        <div className="aura aura-drift-a h-[520px] w-[520px] -right-24 top-10" />
+        <div className="aura aura-soft aura-drift-b h-[460px] w-[460px] -left-32 bottom-0" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
       </div>
 
       {/* Navbar */}
       <motion.nav initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3 }} className="fixed left-0 right-0 top-0 z-[110] w-full">
         <div className="w-full px-4 py-4 transition-all duration-300 ease-out sm:px-6 lg:px-8">
-          <div className={`mx-auto flex max-w-6xl items-center justify-between rounded-full border px-5 py-2.5 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:border-brand/25 hover:shadow-[0_12px_36px_rgba(49,43,229,0.12)] ${
+          <div className={`mx-auto flex max-w-6xl items-center justify-between rounded-full border px-5 py-2.5 backdrop-blur-md backdrop-saturate-150 transition-all duration-300 hover:border-brand/25 hover:shadow-[0_12px_36px_rgba(49,43,229,0.12)] ${
             isScrolled
               ? 'border-white/75 bg-white/75 shadow-[0_8px_32px_rgba(17,18,22,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-black/[0.04] dark:border-white/15 dark:bg-zinc-900/75 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] dark:ring-white/[0.06]'
               : 'border-white/60 bg-white/55 shadow-[0_4px_24px_rgba(17,18,22,0.06),inset_0_1px_0_rgba(255,255,255,0.75)] ring-1 ring-black/[0.03] dark:border-white/12 dark:bg-zinc-900/50 dark:shadow-[0_4px_24px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:ring-white/[0.05]'
@@ -109,12 +104,12 @@ export function Hero() {
 
             <div className="flex items-center space-x-3">
               <ThemeToggle />
-              <Link to="/signup">
+              <Link to="/signup" className="hidden sm:block">
                 <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="fx-btn hidden rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-brand-hover hover:shadow-[0_10px_24px_-6px_rgb(var(--brand)/0.45)] sm:block">
                   Get Started Free
                 </motion.button>
               </Link>
-              <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="relative z-[120] cursor-pointer rounded-full p-3 text-foreground hover:bg-white dark:hover:bg-white/10 md:hidden">
+              <button type="button" aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={isMobileMenuOpen} onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="relative z-[120] cursor-pointer rounded-full p-3 text-foreground hover:bg-white dark:hover:bg-white/10 md:hidden">
                 {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
@@ -166,11 +161,12 @@ export function Hero() {
             <span className="type-accent pr-1">Comments</span>
           </MaskedHeadline>
 
-          <motion.p variants={heroItem(0.75)} className="mx-auto mb-8 max-w-[620px] text-lg font-medium leading-relaxed text-slate-600 dark:text-slate-300 sm:text-xl lg:mx-0">
+          {/* Largest Contentful Paint element: painted immediately, never animated in. */}
+          <p className="mx-auto mb-8 max-w-[620px] text-lg font-medium leading-relaxed text-slate-600 dark:text-slate-300 sm:text-xl lg:mx-0">
             Automatically send Instagram direct messages when users comment keywords on your posts and reels — using official Meta APIs, fully compliant.
-          </motion.p>
+          </p>
 
-          <motion.div variants={heroItem(0.9)} className="flex flex-wrap justify-center gap-4 lg:justify-start">
+          <motion.div variants={heroItem(0.4)} className="flex flex-wrap justify-center gap-4 lg:justify-start">
             <Link to="/signup">
               <motion.button whileTap={{ scale: 0.98 }} className="fx-btn premium-button cursor-pointer rounded-full px-8 py-4 text-base font-semibold text-white">
                 Get Started
@@ -183,7 +179,7 @@ export function Hero() {
             </a>
           </motion.div>
 
-          <motion.div variants={heroItem(1.05)}>
+          <motion.div variants={heroItem(0.5)}>
             <TrustChips className="mt-6 justify-center lg:justify-start" />
           </motion.div>
 
@@ -217,7 +213,7 @@ export function Hero() {
                     </div>
                     <div className="min-w-0">
                       <div className="truncate text-base font-semibold text-gray-950">dmgennie.in</div>
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                         Automation active
                       </div>
@@ -239,7 +235,7 @@ export function Hero() {
 
                   <motion.div
                     variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { delay: 1.5, duration: 0.5 } } }}
-                    className="my-6 flex items-center justify-end gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400"
+                    className="my-6 flex items-center justify-end gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500"
                   >
                     DM-GENIE automated reply
                   </motion.div>
@@ -280,7 +276,7 @@ export function Hero() {
                   <div className="absolute bottom-5 left-5 right-5">
                     <div className="flex items-center gap-3 rounded-full border border-slate-200 bg-white px-4 py-3 shadow-rest">
                       <div className="h-7 w-7 rounded-full border-2 border-slate-300" />
-                      <div className="flex-1 text-sm font-medium text-slate-400">Message...</div>
+                      <div className="flex-1 text-sm font-medium text-slate-500">Message...</div>
                       <Send className="h-5 w-5 text-accent-blue" />
                     </div>
                   </div>
@@ -290,9 +286,10 @@ export function Hero() {
 
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1, y: [0, -7, 0] }}
-              transition={{ opacity: { delay: 1.9, duration: 0.4 }, scale: { delay: 1.9, type: 'spring', stiffness: 300, damping: 18 }, y: { duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 2.3 } }}
-              className="glass-card absolute -right-12 top-20 hidden rounded-card px-4 py-3 sm:block"
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ opacity: { delay: 1.9, duration: 0.4 }, scale: { delay: 1.9, type: 'spring', stiffness: 300, damping: 18 } }}
+              style={{ '--bob': '-7px', animationDuration: '4.8s', animationDelay: '2.3s' } as CSSProperties}
+              className="float-bob glass-card absolute -right-12 top-20 hidden rounded-card px-4 py-3 sm:block"
             >
               <div className="flex items-center gap-2">
                 <Zap className="h-4 w-4 text-brand" />
@@ -305,9 +302,10 @@ export function Hero() {
 
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1, y: [0, 7, 0] }}
-              transition={{ opacity: { delay: 2.7, duration: 0.4 }, scale: { delay: 2.7, type: 'spring', stiffness: 300, damping: 18 }, y: { duration: 5.4, repeat: Infinity, ease: 'easeInOut', delay: 3.1 } }}
-              className="glass-card absolute -left-2 bottom-28 hidden rounded-card px-4 py-3 sm:block"
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ opacity: { delay: 2.7, duration: 0.4 }, scale: { delay: 2.7, type: 'spring', stiffness: 300, damping: 18 } }}
+              style={{ '--bob': '7px', animationDuration: '5.4s', animationDelay: '3.1s' } as CSSProperties}
+              className="float-bob glass-card absolute -left-2 bottom-28 hidden rounded-card px-4 py-3 sm:block"
             >
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-500" />

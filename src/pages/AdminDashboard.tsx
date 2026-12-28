@@ -46,6 +46,10 @@ const navItems: Array<{ key: AdminSection; label: string; path: string; icon: Re
   { key: 'settings', label: 'Settings', path: '/admin/settings', icon: <Settings className="h-4 w-4" /> },
 ]
 
+function endpointWithoutPage(endpoint: string) {
+  return endpoint.replace(/[?&]page=\d+/, '')
+}
+
 function sectionFromPath(pathname: string): AdminSection {
   if (pathname.includes('/users')) return 'users'
   if (pathname.includes('/automations')) return 'automations'
@@ -61,12 +65,17 @@ export default function AdminDashboard() {
   const location = useLocation()
   const navigate = useNavigate()
   const section = sectionFromPath(location.pathname)
-  const [data, setData] = useState<any>(null)
+  // Data is tagged with the endpoint it came from, so a tab never renders another tab's payload.
+  const [result, setResult] = useState<{ endpoint: string; data: any } | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
+  // Page is scoped to a section, so switching tabs starts at page 1 without a second fetch.
+  const [pageState, setPageState] = useState<{ section: AdminSection; page: number }>({ section, page: 1 })
+  const page = pageState.section === section ? pageState.page : 1
+  const setPage = useCallback((next: number) => setPageState({ section, page: next }), [section])
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const requestIdRef = useRef(0)
 
   const tokenRef = useRef(session?.access_token)
   tokenRef.current = session?.access_token
@@ -83,7 +92,6 @@ export default function AdminDashboard() {
   }, [])
 
   useEffect(() => {
-    setPage(1)
     setSearch('')
     setMobileNavOpen(false)
   }, [section])
@@ -97,22 +105,32 @@ export default function AdminDashboard() {
   }, [section, page])
 
   const loadData = useCallback(async () => {
+    const requestId = ++requestIdRef.current
     setLoading(true)
     setError('')
     try {
       const response = await authFetch(endpoint)
-      if (!response.ok) throw new Error('Unable to load admin data')
-      setData(await response.json())
-    } catch {
-      setError('Unable to load admin data.')
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(payload?.error || 'Unable to load admin data.')
+      if (requestId === requestIdRef.current) setResult({ endpoint, data: payload })
+    } catch (err) {
+      if (requestId === requestIdRef.current) {
+        setError(err instanceof Error ? err.message : 'Unable to load admin data.')
+      }
     } finally {
-      setLoading(false)
+      if (requestId === requestIdRef.current) setLoading(false)
     }
   }, [authFetch, endpoint])
 
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  // Overview and Billing share one endpoint, so switching between them is instant.
+  // On refresh or paging the current table stays visible instead of flashing a skeleton.
+  const sameSection = result && endpointWithoutPage(result.endpoint) === endpointWithoutPage(endpoint)
+  const data = result && (result.endpoint === endpoint || sameSection) ? result.data : null
+  const showSkeleton = !data && (loading || !error)
 
   const handleLogout = async () => {
     await signOut()
@@ -229,9 +247,10 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={loadData}
-                className="inline-flex h-10 items-center gap-2 rounded-card border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                disabled={loading}
+                className="inline-flex h-10 items-center gap-2 rounded-card border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-70"
               >
-                <RefreshCw className="h-4 w-4" />
+                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
                 Refresh
               </button>
               <Link
@@ -244,10 +263,10 @@ export default function AdminDashboard() {
           </header>
 
           <div className="mt-5">
-            {loading ? (
-              <AdminLoading />
-            ) : error ? (
+            {error && !loading ? (
               <ErrorState title="Something went wrong" text={error} onRetry={loadData} className="min-h-[520px]" />
+            ) : showSkeleton ? (
+              <AdminLoading />
             ) : (
               <AdminContent
                 section={section}

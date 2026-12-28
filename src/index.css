@@ -674,6 +674,18 @@ body::after {
 }
 .aura-soft { background: radial-gradient(circle, rgb(var(--brand) / 0.16), transparent 70%); }
 
+/* Ambient motion on the compositor (transform/translate only): no per-frame JS or repaint.
+   `translate` is independent of `transform`, so it composes with framer-motion's transforms. */
+.aura-drift-a { will-change: transform; animation: aura-drift-a 16s ease-in-out infinite; }
+.aura-drift-b { will-change: transform; animation: aura-drift-b 18s ease-in-out infinite; }
+@keyframes aura-drift-a { 50% { transform: translate3d(-40px, 30px, 0) scale(1.08); } }
+@keyframes aura-drift-b { 50% { transform: translate3d(50px, -30px, 0); } }
+.float-bob { animation-name: float-bob; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-duration: 4s; }
+@keyframes float-bob { 50% { translate: 0 var(--bob, -8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .aura-drift-a, .aura-drift-b, .float-bob { animation: none; }
+}
+
 /* Dot grid that fades out toward the edges. */
 .dot-grid {
   background-image: radial-gradient(rgb(var(--brand) / 0.18) 1px, transparent 1px);

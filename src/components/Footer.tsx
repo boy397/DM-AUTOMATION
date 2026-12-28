@@ -50,14 +50,13 @@ export function Footer() {
   const { scrollYProgress } = useScroll({ target: footerRef, offset: ['start end', 'end end'] })
   const markY = useTransform(scrollYProgress, [0, 1], ['60%', '0%'])
   const markOpacity = useTransform(scrollYProgress, [0, 1], [0, 1])
-  const markSpacing = useTransform(scrollYProgress, [0, 1], ['0.12em', '-0.02em'])
 
   return (
     <footer ref={footerRef} className="relative overflow-hidden border-t border-slate-200 bg-slate-100 text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200">
       <div className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgba(193,53,132,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(193,53,132,0.08)_1px,transparent_1px)] [background-size:42px_42px]" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/25 to-transparent" />
       <motion.div
-        style={{ y: markY, opacity: markOpacity, letterSpacing: markSpacing }}
+        style={{ y: markY, opacity: markOpacity, letterSpacing: '-0.02em' }}
         className="pointer-events-none absolute inset-x-0 bottom-2 select-none text-center text-[12vw] font-semibold leading-none text-brand/[0.06] dark:text-white/[0.05] sm:-bottom-1 sm:text-[11vw] lg:-bottom-3 lg:text-[9vw]"
         aria-hidden="true"
       >
@@ -103,11 +102,12 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 inline-flex items-center gap-3 rounded-card border border-white/80 bg-white/58 px-4 py-3 text-sm font-bold text-slate-900 backdrop-blur transition-all hover:bg-white"
-              aria-label="ParameterX security partner"
             >
               <span className="inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-control bg-black p-1.5">
                 <img
-                  src="/brand-assets/parameter-x-logo.jpg"
+                  src="/brand-assets/parameter-x-logo-96.webp"
+                  width={48}
+                  height={48}
                   alt=""
                   className="h-full w-full object-contain"
                   loading="lazy"

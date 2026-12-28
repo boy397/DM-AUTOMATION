@@ -10,6 +10,7 @@ import {
     deduplicateAdminContacts,
     formatNumber,
     inferUserGateway,
+    invalidateAuthUsersCache,
     listAuthUsers,
     paginateItems,
     userDisplayName,
@@ -40,18 +41,27 @@ function mapUser(user, settingsByUser, roles) {
     };
 }
 
+// Columns the overview/billing summary reads. Avoids pulling access tokens and other
+// wide columns for every user on each load.
+const OVERVIEW_SETTINGS_COLUMNS = [
+    'user_id', 'page_access_token', 'instagram_account_id',
+    'total_dms_sent', 'total_links_sent', 'failed_dms',
+    'subscription_plan', 'subscription_status', 'current_period_end',
+    'payment_gateway', 'dodo_subscription_id', 'razorpay_subscription_id',
+].join(',');
+
 async function overviewHandler(_req, res) {
     const [users, settingsResult, triggersResult, flowsResult, activityResult] = await Promise.all([
         listAuthUsers(supabase),
-        supabase.from('user_settings').select('*'),
-        supabase.from('triggers').select('id'),
-        supabase.from('flows').select('id'),
-        supabase.from('activity_log').select('*').order('created_at', { ascending: false }).limit(25),
+        supabase.from('user_settings').select(OVERVIEW_SETTINGS_COLUMNS),
+        supabase.from('triggers').select('id', { count: 'exact', head: true }),
+        supabase.from('flows').select('id', { count: 'exact', head: true }),
+        supabase.from('activity_log').select('id,user_id,username,keyword,trigger_keyword,status,created_at').order('created_at', { ascending: false }).limit(25),
     ]);
 
     const settings = settingsResult.data || [];
-    const triggers = triggersResult.data || [];
-    const flows = flowsResult.data || [];
+    const triggerCount = triggersResult.count || 0;
+    const flowCount = flowsResult.count || 0;
     const activity = activityResult.data || [];
     const activeUsers = settings.filter((row) => row.page_access_token && row.instagram_account_id).length;
     const totals = settings.reduce((acc, row) => ({
@@ -66,9 +76,9 @@ async function overviewHandler(_req, res) {
         metrics: {
             totalUsers: users.length,
             activeUsers,
-            totalAutomations: triggers.length + flows.length,
-            totalTriggers: triggers.length,
-            totalFlows: flows.length,
+            totalAutomations: triggerCount + flowCount,
+            totalTriggers: triggerCount,
+            totalFlows: flowCount,
             totalDmsSent: totals.dms,
             totalContacts: totals.contacts,
             failedMessages: totals.failed,
@@ -236,12 +246,19 @@ async function automationsHandler(req, res) {
             supabase.from('activity_log').select('user_id,trigger_keyword,status').limit(5000),
         ]);
         const userById = new Map(users.map((user) => [user.id, user]));
-        const activity = activityResult.data || [];
+        const statsByTrigger = new Map();
+        for (const item of activityResult.data || []) {
+            const key = `${item.user_id}:${item.trigger_keyword}`;
+            const stats = statsByTrigger.get(key) || { sent: 0, failed: 0 };
+            if (item.status === 'sent') stats.sent += 1;
+            else stats.failed += 1;
+            statsByTrigger.set(key, stats);
+        }
         const query = String(req.query.search || '').trim().toLowerCase();
 
         const triggerItems = (triggersResult.data || []).map((trigger) => {
             const owner = userById.get(trigger.user_id);
-            const triggerActivity = activity.filter((item) => item.user_id === trigger.user_id && item.trigger_keyword === trigger.keyword);
+            const stats = statsByTrigger.get(`${trigger.user_id}:${trigger.keyword}`) || { sent: 0, failed: 0 };
             return {
                 id: trigger.id,
                 kind: 'Trigger',
@@ -251,8 +268,8 @@ async function automationsHandler(req, res) {
                 keyword: trigger.keyword || 'Unknown',
                 replyMessage: trigger.reply_message || '',
                 status: trigger.enabled ? 'Live' : 'Paused',
-                dmsSent: triggerActivity.filter((item) => item.status === 'sent').length,
-                failed: triggerActivity.filter((item) => item.status !== 'sent').length,
+                dmsSent: stats.sent,
+                failed: stats.failed,
                 createdAt: trigger.created_at,
                 updatedAt: trigger.updated_at || trigger.created_at,
             };
@@ -580,7 +597,12 @@ export default async function handler(req, res) {
     const action = String(req.query.action || 'overview');
     try {
         if (action === 'overview') return await overviewHandler(req, res);
-        if (action === 'users') return await usersHandler(req, res, admin);
+        if (action === 'users') {
+            // Suspend/role/plan changes edit auth users; drop the cached list so the
+            // table reflects them on the follow-up refresh.
+            if (req.method === 'PUT') invalidateAuthUsersCache();
+            return await usersHandler(req, res, admin);
+        }
         if (action === 'automations') return await automationsHandler(req, res);
         if (action === 'contacts') return await contactsHandler(req, res);
         if (action === 'pricing') return await pricingHandler(req, res, admin);

@@ -11,8 +11,9 @@ import { animate, motion, useInView, useMotionValue, useScroll, useTransform, ty
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const
 
 const revealVariants: Variants = {
-  hidden: { opacity: 0, y: 28, filter: 'blur(6px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: EASE_OUT } },
+  // Opacity + transform only (compositor-friendly); animating filter: blur repaints every frame.
+  hidden: { opacity: 0, y: 28 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
 }
 
 type RevealProps = {

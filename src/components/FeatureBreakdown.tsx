@@ -171,8 +171,8 @@ export function FeatureBreakdown() {
           return (
             <div key={feature.title} className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
               <motion.div
-                initial={{ opacity: 0, x: isReversed ? -48 : 48, filter: 'blur(6px)' }}
-                whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                initial={{ opacity: 0, x: isReversed ? -48 : 48 }}
+                whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.9, ease: EASE_OUT }}
                 className={isReversed ? 'lg:order-1' : 'lg:order-2'}

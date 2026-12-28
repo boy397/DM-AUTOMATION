@@ -24,8 +24,10 @@ export function SmoothScroll() {
     if (reduce || coarse) return
 
     const instance = new Lenis({
-      duration: 1.1,
-      easing: (t) => 1 - Math.pow(1 - t, 4),
+      // lerp (not a fixed duration): each wheel tick eases toward the target instead of
+      // restarting a 1.1s tween, which felt sticky when scrolling quickly.
+      lerp: 0.12,
+      wheelMultiplier: 1,
       anchors: { offset: -80 },
       allowNestedScroll: true,
       prevent: (node) => Boolean(node.closest?.('.react-flow, [data-lenis-prevent], [role="dialog"], [role="listbox"]')),
