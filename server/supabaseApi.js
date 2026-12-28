@@ -15,13 +15,56 @@ export async function getUserId(req) {
     return user?.id || null;
 }
 
+// A dashboard load fires several API calls at once, and each one used to verify the same
+// bearer token against Supabase Auth (a network round trip). Remember verified tokens
+// briefly, and share in-flight lookups, so a page load costs one auth round trip.
+const USER_CACHE_TTL_MS = 30_000;
+const USER_CACHE_MAX = 500;
+const userCache = new Map();
+
+function tokenExpiryMs(token) {
+    try {
+        const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+        return Number(payload.exp) * 1000 || 0;
+    } catch {
+        return 0;
+    }
+}
+
+async function verifyToken(token) {
+    try {
+        const { data, error } = await supabase.auth.getUser(token);
+        if (error || !data?.user) return null;
+        return data.user;
+    } catch {
+        return null;
+    }
+}
+
 export async function getUser(req) {
     const auth = req.headers.authorization || req.headers.Authorization;
     if (!auth || !auth.startsWith('Bearer ')) return null;
     const token = auth.split(' ')[1];
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) return null;
-    return user;
+    if (!token) return null;
+
+    const now = Date.now();
+    const cached = userCache.get(token);
+    if (cached && cached.expiresAt > now) return cached.promise;
+
+    const promise = verifyToken(token);
+    // Never cache past the JWT's own expiry.
+    const exp = tokenExpiryMs(token);
+    const expiresAt = Math.min(now + USER_CACHE_TTL_MS, exp || now + USER_CACHE_TTL_MS);
+    if (userCache.size >= USER_CACHE_MAX) {
+        for (const [key, entry] of userCache) {
+            if (entry.expiresAt <= now || userCache.size >= USER_CACHE_MAX) userCache.delete(key);
+            if (userCache.size < USER_CACHE_MAX / 2) break;
+        }
+    }
+    userCache.set(token, { promise, expiresAt });
+    // Failed verifications are not remembered: a retry right after should hit Auth again.
+    promise.then((user) => { if (!user) userCache.delete(token); });
+    return promise;
 }
 
 export async function getUserRole(userId, user) {

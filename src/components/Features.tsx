@@ -147,7 +147,7 @@ function FeatureCard({ feature }: { feature: FeatureItem }) {
       ref={ref}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+      style={{ rotateX, rotateY }}
       whileHover={{ y: -8 }}
       transition={{ type: 'spring', stiffness: 260, damping: 20 }}
       className="group relative h-full overflow-hidden rounded-panel border border-border bg-card p-2 shadow-rest transition-[border-color,box-shadow] duration-300 hover:border-brand/40 hover:shadow-[0_24px_60px_-20px_rgb(var(--brand)/0.35)]"
@@ -162,8 +162,11 @@ function FeatureCard({ feature }: { feature: FeatureItem }) {
           <img
             src={feature.image}
             alt={`${feature.title} preview`}
+            width={720}
+            height={512}
             className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]"
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-white text-slate-900">
@@ -187,7 +190,7 @@ function FeatureCard({ feature }: { feature: FeatureItem }) {
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/18 via-transparent to-white/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       </div>
-      <div className="min-h-[164px] px-4 pb-5 pt-5 [transform:translateZ(30px)] sm:px-5 sm:pb-6">
+      <div className="min-h-[164px] px-4 pb-5 pt-5 sm:px-5 sm:pb-6">
         <div className="mb-2.5 flex items-start justify-between gap-3">
           <h3 className="text-lg font-semibold tracking-tight text-foreground transition-colors duration-300 group-hover:text-brand">{feature.title}</h3>
           {feature.comingSoon && (

@@ -52,7 +52,7 @@ function ReferralLogo() {
   return (
     <Link to="/" className="inline-flex items-center gap-2.5">
       <BrandMark size={32} />
-      <span className="text-xl font-extrabold tracking-tight text-slate-900">DM-GENIE</span>
+      <span className="text-xl font-extrabold tracking-tight text-foreground">DM-GENIE</span>
     </Link>
   )
 }
@@ -63,11 +63,11 @@ export default function Referral() {
   const yearlyEstimate = monthlyEstimate * 12
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <header className="sticky top-0 z-50 border-b border-white/70 bg-white/72 backdrop-blur-xl">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-card/72 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 sm:px-8 lg:px-12">
           <ReferralLogo />
-          <nav className="hidden items-center gap-8 text-sm font-bold text-slate-500 md:flex">
+          <nav className="hidden items-center gap-8 text-sm font-bold text-ink-muted md:flex">
             <Link to="/pricing" className="transition-colors hover:text-brand">Pricing</Link>
             <a href="#how-referrals-work" className="transition-colors hover:text-brand">How it Works</a>
             <Link to="/referral" className="text-brand">Affiliate</Link>
@@ -85,14 +85,14 @@ export default function Referral() {
         <section className="relative overflow-hidden px-6 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.78fr_1.1fr]">
             <div>
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/70 px-4 py-2 text-sm font-semibold uppercase tracking-[0.16em] text-brand shadow-rest backdrop-blur">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-4 py-2 text-sm font-semibold uppercase tracking-[0.16em] text-brand shadow-rest backdrop-blur">
                 <Handshake className="h-4 w-4" />
                 Partner Program
               </div>
-              <h1 className="max-w-3xl text-5xl font-semibold leading-[1.08] tracking-[-0.03em] text-slate-900 sm:text-6xl lg:text-7xl">
+              <h1 className="max-w-3xl text-5xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-6xl lg:text-7xl">
                 Earn commission by sharing <span className="type-accent pr-1">DM-GENIE</span>
               </h1>
-              <p className="mt-7 max-w-2xl text-xl font-medium leading-relaxed text-slate-600">
+              <p className="mt-7 max-w-2xl text-xl font-medium leading-relaxed text-ink-muted">
                 Refer creators and businesses to DM-GENIE and earn recurring commission when they grow with Instagram DM automation.
               </p>
               <div className="mt-9 flex flex-wrap gap-4">
@@ -100,26 +100,26 @@ export default function Referral() {
                   Become a Partner
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <a href="#how-referrals-work" className="inline-flex items-center gap-2 rounded-control border border-white/80 bg-white/70 px-7 py-4 text-base font-semibold text-slate-900 shadow-rest backdrop-blur transition-all hover:bg-white">
+                <a href="#how-referrals-work" className="inline-flex items-center gap-2 rounded-control border border-border/70 bg-card/70 px-7 py-4 text-base font-semibold text-foreground shadow-rest backdrop-blur transition-all hover:bg-card">
                   See How It Works
                 </a>
               </div>
             </div>
 
             <div className="relative">
-              <div className="relative overflow-hidden rounded-panel border border-white/80 bg-white/78 backdrop-blur-xl">
+              <div className="relative overflow-hidden rounded-panel border border-border/70 bg-card/78 backdrop-blur-xl">
                 <img
                   src="/brand-assets/referral-partner-program.webp"
                   alt="DM-GENIE partner program"
                   className="h-full min-h-[420px] w-full object-cover"
                 />
-                <div className="absolute left-5 top-5 inline-flex items-center gap-3 rounded-card border border-white/55 bg-white/78 px-4 py-3 backdrop-blur">
+                <div className="absolute left-5 top-5 inline-flex items-center gap-3 rounded-card border border-border/70 bg-card/78 px-4 py-3 backdrop-blur">
                   <div className="flex h-11 w-11 items-center justify-center rounded-control bg-brand">
                     <Handshake className="h-5 w-5 text-[#f0c7a6]" />
                   </div>
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Golden partner</div>
-                    <div className="text-sm font-semibold text-slate-900">25% recurring</div>
+                    <div className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Golden partner</div>
+                    <div className="text-sm font-semibold text-foreground">25% recurring</div>
                   </div>
                 </div>
               </div>
@@ -127,7 +127,7 @@ export default function Referral() {
           </div>
 
           <div className="relative mx-auto mt-10 max-w-7xl">
-            <div className="grid gap-6 rounded-panel border border-white/80 bg-white/72 p-5 backdrop-blur-xl lg:grid-cols-[0.9fr_1.1fr] lg:p-7">
+            <div className="grid gap-6 rounded-panel border border-border/70 bg-card/72 p-5 backdrop-blur-xl lg:grid-cols-[0.9fr_1.1fr] lg:p-7">
               <div className="rounded-panel bg-brand p-7 text-white">
                 <div className="mb-8 flex items-center justify-between">
                   <div>
@@ -145,29 +145,29 @@ export default function Referral() {
                     <span>Your referral link</span>
                     <Copy className="h-4 w-4 text-[#f0c7a6]" />
                   </div>
-                  <div className="truncate rounded-control bg-white px-4 py-3 text-sm font-semibold text-brand">
+                  <div className="truncate rounded-control bg-card px-4 py-3 text-sm font-semibold text-brand">
                     dmgennie.in/ref/partner
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-panel border border-slate-200 bg-white p-6">
+              <div className="rounded-panel border border-border bg-card p-6">
                 <div className="mb-5 flex items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-brand">
                       <Calculator className="h-4 w-4" />
                       Earnings Calculator
                     </div>
-                    <div className="mt-2 text-2xl font-semibold text-slate-900">
+                    <div className="mt-2 text-2xl font-semibold text-foreground">
                       {formatRupees(monthlyEstimate)} / month
                     </div>
-                    <div className="text-sm font-bold text-slate-500">
+                    <div className="text-sm font-bold text-ink-muted">
                       {formatRupees(yearlyEstimate)} estimated yearly
                     </div>
                   </div>
-                  <div className="rounded-card bg-white px-4 py-3 text-center shadow-rest">
-                    <div className="text-3xl font-semibold text-slate-900">{referralCount}</div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">referrals</div>
+                  <div className="rounded-card bg-card px-4 py-3 text-center shadow-rest">
+                    <div className="text-3xl font-semibold text-foreground">{referralCount}</div>
+                    <div className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">referrals</div>
                   </div>
                 </div>
 
@@ -190,19 +190,19 @@ export default function Referral() {
                       onClick={() => setReferralCount(Number(item.creators))}
                       className={`flex items-center justify-between rounded-card border px-4 py-4 text-left shadow-rest transition-all ${
                         referralCount === Number(item.creators)
-                          ? 'border-brand/25 bg-white'
-                          : 'border-white/80 bg-white/70 hover:border-brand/20 hover:bg-white'
+                          ? 'border-brand/25 bg-card'
+                          : 'border-border/70 bg-card/70 hover:border-brand/20 hover:bg-card'
                       }`}
                     >
                       <div>
-                        <div className="text-sm font-bold text-slate-500">{item.creators} paid referrals</div>
-                        <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">{item.label}</div>
+                        <div className="text-sm font-bold text-ink-muted">{item.creators} paid referrals</div>
+                        <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{item.label}</div>
                       </div>
-                      <div className="text-2xl font-semibold text-slate-900">{item.value}</div>
+                      <div className="text-2xl font-semibold text-foreground">{item.value}</div>
                     </button>
                   ))}
                 </div>
-                <p className="mt-5 text-xs font-semibold leading-relaxed text-slate-500">
+                <p className="mt-5 text-xs font-semibold leading-relaxed text-ink-muted">
                   Example based on 25% commission on the annual Pro price. Actual earnings depend on active paid accounts.
                 </p>
               </div>
@@ -210,25 +210,25 @@ export default function Referral() {
           </div>
         </section>
 
-        <section id="how-referrals-work" className="bg-white px-6 py-20 sm:px-8 lg:px-12">
+        <section id="how-referrals-work" className="bg-background px-6 py-20 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto mb-12 max-w-3xl text-center">
               <div className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-brand">How It Works</div>
-              <h2 className="text-4xl font-semibold tracking-[-0.03em] text-slate-900 sm:text-5xl">Three simple steps</h2>
+              <h2 className="text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">Three simple steps</h2>
             </div>
             <div className="grid gap-6 md:grid-cols-3">
               {steps.map((step, index) => {
                 const Icon = step.icon
                 return (
-                  <div key={step.title} className="rounded-card border border-slate-200 bg-white p-7">
+                  <div key={step.title} className="rounded-card border border-border bg-card p-7">
                     <div className="mb-6 flex items-center justify-between">
                       <div className="flex h-12 w-12 items-center justify-center rounded-card bg-brand text-white">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-400">Step {index + 1}</span>
+                      <span className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">Step {index + 1}</span>
                     </div>
-                    <h3 className="text-2xl font-semibold text-slate-900">{step.title}</h3>
-                    <p className="mt-3 text-base font-medium leading-relaxed text-slate-600">{step.text}</p>
+                    <h3 className="text-2xl font-semibold text-foreground">{step.title}</h3>
+                    <p className="mt-3 text-base font-medium leading-relaxed text-ink-muted">{step.text}</p>
                   </div>
                 )
               })}
@@ -240,20 +240,20 @@ export default function Referral() {
           <div className="relative mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1fr]">
             <div>
               <div className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-brand">Why Partners Like It</div>
-              <h2 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-slate-900 sm:text-5xl">
+              <h2 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl">
                 A clean commission program for <span className="type-accent pr-1">creator tools</span>
               </h2>
-              <p className="mt-5 text-lg font-medium leading-relaxed text-slate-600">
+              <p className="mt-5 text-lg font-medium leading-relaxed text-ink-muted">
                 DM-GENIE is easy to explain: creators comment-trigger DMs, capture leads, send links, and save hours every week.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {perks.map((perk) => (
-                <div key={perk} className="flex items-center gap-3 rounded-card border border-white/80 bg-white/72 p-4 shadow-rest backdrop-blur">
+                <div key={perk} className="flex items-center gap-3 rounded-card border border-border/70 bg-card/72 p-4 shadow-rest backdrop-blur">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-white">
                     <Check className="h-4 w-4" />
                   </span>
-                  <span className="font-bold text-slate-800">{perk}</span>
+                  <span className="font-bold text-foreground">{perk}</span>
                 </div>
               ))}
             </div>
@@ -261,7 +261,7 @@ export default function Referral() {
         </section>
 
         <section className="relative overflow-hidden px-6 py-20 sm:px-8 lg:px-12">
-          <div className="relative mx-auto max-w-6xl rounded-panel border border-white/80 bg-white/72 p-7 backdrop-blur-xl sm:p-10 lg:p-12">
+          <div className="relative mx-auto max-w-6xl rounded-panel border border-border/70 bg-card/72 p-7 backdrop-blur-xl sm:p-10 lg:p-12">
             <div className="grid items-center gap-8 lg:grid-cols-[0.82fr_1fr]">
               <div className="relative overflow-hidden rounded-panel bg-brand p-8 text-white">
                 <div className="relative">
@@ -275,15 +275,15 @@ export default function Referral() {
               </div>
 
               <div>
-                <h2 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-slate-900 sm:text-5xl">
+                <h2 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl">
                   Ready to become a DM-GENIE <span className="type-accent pr-1">partner?</span>
                 </h2>
-                <p className="mt-5 max-w-2xl text-lg font-medium leading-relaxed text-slate-600">
+                <p className="mt-5 max-w-2xl text-lg font-medium leading-relaxed text-ink-muted">
                   Join the referral program and start earning from creators who need simple, premium Instagram DM automation.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   {['Fast approval', 'Monthly payouts', 'Creator-friendly offer'].map((item) => (
-                    <span key={item} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-brand">
+                    <span key={item} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-brand">
                       {item}
                     </span>
                   ))}
@@ -292,7 +292,7 @@ export default function Referral() {
                   <Link to="/signup" className="fx-btn rounded-control bg-brand px-7 py-4 text-base font-semibold text-white transition-all hover:bg-brand-hover">
                     Apply Now
                   </Link>
-                  <a href="mailto:support@dmgennie.in" className="inline-flex items-center gap-2 rounded-control border border-slate-200 bg-white px-7 py-4 text-base font-semibold text-slate-900 shadow-rest transition-all hover:border-brand/30">
+                  <a href="mailto:support@dmgennie.in" className="inline-flex items-center gap-2 rounded-control border border-border bg-card px-7 py-4 text-base font-semibold text-foreground shadow-rest transition-all hover:border-brand/30">
                     <Mail className="h-4 w-4 text-brand" />
                     Contact Us
                   </a>

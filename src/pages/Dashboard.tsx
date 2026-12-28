@@ -772,6 +772,10 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
             return;
         }
 
+        // Contacts only feed the Contacts tab and a few counters; load them alongside the
+        // main data instead of after it, so they never hold up the first dashboard paint.
+        const contactsPromise = loadContacts();
+
         try {
             const [dashRes, settingsRes, pricingRes] = await Promise.all([
                 authFetch("/api/dashboard"),
@@ -820,7 +824,6 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                 .then((list) => setFlows(Array.isArray(list) ? list : []))
                 .catch(() => setFlows([]))
                 .finally(() => setFlowsLoading(false));
-            await loadContacts();
             setBotEnabled(Boolean(dashData.botEnabled));
             setConnected(Boolean(dashData.connected));
             setSettings(settingsData);
@@ -830,6 +833,7 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
         } finally {
             setLoading(false);
         }
+        await contactsPromise;
     }, [authFetch, loadContacts, preview]);
 
     useEffect(() => {

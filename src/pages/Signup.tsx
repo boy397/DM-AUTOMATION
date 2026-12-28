@@ -224,6 +224,20 @@ export default function Signup() {
   const [passwordResetLoading, setPasswordResetLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
+  // Start downloading the dashboard bundle while the user types their credentials, so
+  // the redirect after sign-in doesn't wait on a ~270 KB chunk. Same module id as the
+  // lazy() import in App.tsx, so the browser reuses this request.
+  useEffect(() => {
+    const prefetch = () => { void import('./Dashboard').catch(() => {}) }
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(prefetch, { timeout: 1500 })
+      : window.setTimeout(prefetch, 500)
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle as number)
+      else window.clearTimeout(idle as number)
+    }
+  }, [])
+
   useEffect(() => {
     const nextMode = searchParams.get('mode') === 'signin' ? 'signin' : 'signup'
     setAuthMode(nextMode)

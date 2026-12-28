@@ -69,9 +69,11 @@ export function Stagger({
   )
 }
 
+// Opacity + translate only: scaling a card forces its masks, shadows and text to repaint on
+// every frame, and with Lenis driving scroll on the main thread that stalls the scroll itself.
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 36, scale: 0.96 },
-  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.75, ease: EASE_OUT } },
+  hidden: { opacity: 0, y: 32 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
 }
 
 export function StaggerItem({
