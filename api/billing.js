@@ -13,6 +13,22 @@ import {
     fetchDodoCheckoutSession,
     verifyDodoWebhookSignature,
 } from '../server/dodoApi.js';
+import { recordReferralCommission, reverseReferralCommission } from '../server/referrals.js';
+
+// Referral bookkeeping must never block or fail a payment activation/webhook ack.
+async function safeReferral(task, label) {
+    try {
+        await task();
+    } catch (error) {
+        console.error(`[billing] referral ${label} failed:`, error?.message || error);
+    }
+}
+
+async function userIdForSubscription(column, subscriptionId) {
+    if (!subscriptionId) return null;
+    const { data } = await supabase.from('user_settings').select('user_id').eq(column, subscriptionId).maybeSingle();
+    return data?.user_id || null;
+}
 
 export const config = {
     api: { bodyParser: false },
@@ -119,6 +135,15 @@ async function updateCheckoutReference(userId, referenceId, gateway = 'razorpay'
     }
 }
 
+// Razorpay sends unix seconds; Dodo sends ISO-8601 strings. An unparseable value must
+// not throw (new Date(NaN).toISOString() raises RangeError and would abort activation).
+export function parsePeriodEnd(raw) {
+    if (raw === null || raw === undefined || raw === '') return null;
+    const numeric = Number(raw);
+    const date = Number.isFinite(numeric) ? new Date(numeric * 1000) : new Date(String(raw));
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 export async function markPaymentSuccess(
     userId,
     entity = {},
@@ -127,8 +152,7 @@ export async function markPaymentSuccess(
     if (!userId) return;
 
     const now = new Date().toISOString();
-    const rawEnd = entity.current_end || entity.current_period_end;
-    const currentPeriodEnd = rawEnd ? new Date(Number(rawEnd) * 1000).toISOString() : null;
+    const currentPeriodEnd = parsePeriodEnd(entity.current_end || entity.current_period_end || entity.next_billing_date);
 
     const updates = {
         subscription_plan: 'pro',
@@ -292,7 +316,15 @@ async function checkoutHandler(req, res) {
     const billingCycle = body.billingCycle === 'yearly' || body.billingCycle === 'annual' ? 'annual' : 'monthly';
     const settings = await getSafeSettings(user.id);
     const eligibility = getProIntroEligibility(user, settings);
-    const applyIntroOffer = !eligibility.isPro && !eligibility.hasUsedIntroOffer && billingCycle === 'monthly';
+    // Starting a checkout rewrites the plan to starter/payment_pending, so an active Pro
+    // subscriber who re-opened checkout would lose Pro before paying anything.
+    if (eligibility.isPro) {
+        return res.status(409).json({
+            error: 'Already subscribed',
+            message: 'You already have an active Pro subscription.',
+        });
+    }
+    const applyIntroOffer = !eligibility.hasUsedIntroOffer && billingCycle === 'monthly';
 
     // Non-Indian users (USD) -> Dodo Payments Checkout
     if (geo.gateway === 'dodo') {
@@ -545,6 +577,17 @@ async function verifyCheckoutHandler(req, res) {
             paymentId,
             gateway: 'razorpay',
         });
+        await safeReferral(async () => {
+            const paid = await razorpay.payments.fetch(paymentId);
+            if (paid?.status !== 'captured') return;
+            await recordReferralCommission(supabase, {
+                userId: user.id,
+                paymentId,
+                amountMinor: paid.amount,
+                currency: paid.currency,
+                gateway: 'razorpay',
+            });
+        }, 'commission');
         return res.json({ verified: true, gateway: 'razorpay', plan: 'pro', dmLimit: 20000 });
     } catch (error) {
         console.error('[billing] Payment verification failed:', error?.error || error);
@@ -574,8 +617,10 @@ async function webhookHandler(req, res) {
     const subscription = event.payload?.subscription?.entity;
     const payment = event.payload?.payment?.entity;
     const entity = subscription || payment || {};
-    const notes = entity.notes || payment?.notes || subscription?.notes || {};
-    const userId = notes.user_id;
+    const notes = { ...(payment?.notes || {}), ...(subscription?.notes || {}) };
+    // Renewal payment entities often carry no notes; fall back to the stored subscription id.
+    const userId = notes.user_id
+        || await userIdForSubscription('razorpay_subscription_id', subscription?.id || payment?.subscription_id);
     const introApplied = notes.intro_offer === 'true';
 
     const dynamicPlans = [billing.razorpay.proMonthlyPlanId, billing.razorpay.proAnnualPlanId];
@@ -591,6 +636,20 @@ async function webhookHandler(req, res) {
             paymentId: payment?.id || null,
             gateway: 'razorpay',
         });
+        if (payment?.id && String(payment.status || 'captured') === 'captured') {
+            await safeReferral(() => recordReferralCommission(supabase, {
+                userId,
+                paymentId: payment.id,
+                amountMinor: payment.amount,
+                currency: payment.currency,
+                gateway: 'razorpay',
+            }), 'commission');
+        }
+    }
+
+    if (event.event === 'refund.processed' || event.event === 'payment.refunded') {
+        const refundedPaymentId = event.payload?.refund?.entity?.payment_id || payment?.id;
+        await safeReferral(() => reverseReferralCommission(supabase, refundedPaymentId), 'reversal');
     }
 
     if ((event.event === 'payment.failed' || event.event === 'subscription.payment_failed') && userId && isProPayment) {
@@ -627,7 +686,7 @@ async function dodoWebhookHandler(req, res) {
 
     const data = event.data || {};
     const metadata = data.metadata || {};
-    const userId = metadata.user_id;
+    const userId = metadata.user_id || await userIdForSubscription('dodo_subscription_id', data.subscription_id);
     const introApplied = metadata.intro_offer === 'true';
 
     if (['subscription.active', 'subscription.renewed', 'payment.succeeded'].includes(event.type) && userId) {
@@ -637,6 +696,21 @@ async function dodoWebhookHandler(req, res) {
             paymentId: data.payment_id || null,
             gateway: 'dodo',
         });
+    }
+
+    // Only payment events carry the charged amount; subscription.* events do not.
+    if (event.type === 'payment.succeeded' && userId && data.payment_id) {
+        await safeReferral(() => recordReferralCommission(supabase, {
+            userId,
+            paymentId: data.payment_id,
+            amountMinor: data.total_amount,
+            currency: data.currency,
+            gateway: 'dodo',
+        }), 'commission');
+    }
+
+    if (event.type === 'refund.succeeded' && data.payment_id) {
+        await safeReferral(() => reverseReferralCommission(supabase, data.payment_id), 'reversal');
     }
 
     if (['payment.failed', 'subscription.on_hold', 'subscription.failed'].includes(event.type) && userId) {

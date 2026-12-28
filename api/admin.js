@@ -494,6 +494,82 @@ async function pricingHandler(req, res, admin) {
     return res.status(405).json({ error: 'Method not allowed' });
 }
 
+async function referralsHandler(req, res, admin) {
+    if (req.method === 'GET') {
+        const [users, payoutsResult, commissionsResult, referralsResult] = await Promise.all([
+            listAuthUsers(supabase),
+            supabase.from('referral_payouts').select('*').order('created_at', { ascending: false }).limit(500),
+            supabase.from('referral_commissions').select('referrer_id,currency,commission_amount,status').limit(20000),
+            supabase.from('referrals').select('referrer_id,first_paid_at').limit(20000),
+        ]);
+        const userById = new Map(users.map((user) => [user.id, user]));
+        const byReferrer = new Map();
+        const ensure = (id) => {
+            if (!byReferrer.has(id)) byReferrer.set(id, { referrals: 0, paying: 0, INR: 0, USD: 0 });
+            return byReferrer.get(id);
+        };
+        for (const row of referralsResult.data || []) {
+            const entry = ensure(row.referrer_id);
+            entry.referrals += 1;
+            if (row.first_paid_at) entry.paying += 1;
+        }
+        const totals = { INR: { earned: 0, paid: 0 }, USD: { earned: 0, paid: 0 } };
+        for (const row of commissionsResult.data || []) {
+            if (row.status === 'reversed') continue;
+            const amount = Number(row.commission_amount || 0);
+            const cur = row.currency === 'USD' ? 'USD' : 'INR';
+            ensure(row.referrer_id)[cur] += amount;
+            totals[cur].earned += amount;
+            if (row.status === 'paid') totals[cur].paid += amount;
+        }
+        return res.json({
+            totals,
+            totalReferrals: (referralsResult.data || []).length,
+            payouts: (payoutsResult.data || []).map((row) => ({
+                id: row.id,
+                userEmail: userById.get(row.user_id)?.email || 'Unknown user',
+                amount: Number(row.amount),
+                currency: row.currency,
+                method: row.method_snapshot || {},
+                status: row.status,
+                referenceId: row.reference_id || '',
+                note: row.admin_note || '',
+                createdAt: row.created_at,
+                processedAt: row.processed_at,
+            })),
+            topReferrers: Array.from(byReferrer.entries())
+                .map(([id, stats]) => ({ id, email: userById.get(id)?.email || 'Unknown user', ...stats }))
+                .sort((a, b) => b.referrals - a.referrals)
+                .slice(0, 50),
+        });
+    }
+
+    if (req.method === 'PUT') {
+        const { payoutId, status, referenceId, note } = req.body || {};
+        if (!payoutId || !['paid', 'rejected'].includes(status)) {
+            return res.status(400).json({ error: 'Missing payout decision.' });
+        }
+        if (status === 'paid' && !String(referenceId || '').trim()) {
+            return res.status(400).json({ error: 'Enter the UTR / transaction reference for a paid payout.' });
+        }
+        const { error } = await supabase.rpc('settle_referral_payout', {
+            p_payout_id: payoutId,
+            p_status: status,
+            p_admin_id: admin.user.id,
+            p_reference: String(referenceId || '').trim().slice(0, 120),
+            p_note: String(note || '').trim().slice(0, 500),
+        });
+        if (error) {
+            if (/PAYOUT_ALREADY_SETTLED/.test(error.message)) return res.status(409).json({ error: 'This payout was already settled.' });
+            if (/PAYOUT_NOT_FOUND/.test(error.message)) return res.status(404).json({ error: 'Payout not found.' });
+            throw error;
+        }
+        return res.json({ success: true });
+    }
+
+    return res.status(405).json({ error: 'Method not allowed' });
+}
+
 export default async function handler(req, res) {
     cors(req, res);
     if (req.method === 'OPTIONS') return res.status(200).end();
@@ -503,11 +579,12 @@ export default async function handler(req, res) {
 
     const action = String(req.query.action || 'overview');
     try {
-        if (action === 'overview') return overviewHandler(req, res);
-        if (action === 'users') return usersHandler(req, res, admin);
-        if (action === 'automations') return automationsHandler(req, res);
-        if (action === 'contacts') return contactsHandler(req, res);
-        if (action === 'pricing') return pricingHandler(req, res, admin);
+        if (action === 'overview') return await overviewHandler(req, res);
+        if (action === 'users') return await usersHandler(req, res, admin);
+        if (action === 'automations') return await automationsHandler(req, res);
+        if (action === 'contacts') return await contactsHandler(req, res);
+        if (action === 'pricing') return await pricingHandler(req, res, admin);
+        if (action === 'referrals') return await referralsHandler(req, res, admin);
         return res.status(400).json({ error: 'Unsupported admin action.' });
     } catch (error) {
         console.error('[admin] Request failed:', error?.message || error);

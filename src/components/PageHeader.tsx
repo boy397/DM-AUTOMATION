@@ -11,19 +11,15 @@ const navItems = [
 export function PageHeader() {
   return (
     <header className="fixed left-0 right-0 top-0 z-50 w-full px-4 py-4 sm:px-6 lg:px-8">
-      <div className="mx-auto flex max-w-7xl items-center justify-between rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.12)] backdrop-blur-xl transition-all duration-200 hover:border-slate-300/90 hover:bg-white/95 hover:shadow-[0_14px_36px_-10px_rgba(15,23,42,0.18)] dark:border-white/10 dark:bg-slate-900/85 dark:hover:border-white/20 dark:hover:bg-slate-900/95">
-        <Link to="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/75 bg-white/70 px-5 py-2.5 shadow-[0_8px_32px_rgba(17,18,22,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-black/[0.04] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:border-brand/25 hover:shadow-[0_12px_36px_rgba(49,43,229,0.12)] dark:border-white/15 dark:bg-zinc-900/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] dark:ring-white/[0.06]">
+        <Link to="/" className="flex items-center gap-2.5 transition-transform duration-200 hover:scale-[1.03]">
           <BrandMark size={32} />
-          <span className="text-xl font-black tracking-tight text-foreground">DM-GENIE</span>
+          <span className="text-xl font-extrabold tracking-tight text-foreground">DM-GENIE</span>
         </Link>
 
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="hidden items-center gap-1.5 md:flex">
           {navItems.map((item) => (
-            <Link
-              key={item.label}
-              to={item.href}
-              className="rounded-lg px-3.5 py-2 text-sm font-bold text-slate-700 transition-all duration-150 hover:bg-slate-100 hover:text-brand dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
-            >
+            <Link key={item.label} to={item.href} className="rounded-full px-3.5 py-1.5 text-sm font-semibold text-ink-muted transition-all duration-200 hover:bg-brand-soft hover:text-brand dark:hover:bg-white/10 dark:hover:text-white">
               {item.label}
             </Link>
           ))}
@@ -31,10 +27,7 @@ export function PageHeader() {
 
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <Link
-            to="/signup"
-            className="hidden rounded-xl bg-brand px-5 py-2.5 text-sm font-black text-white shadow-sm shadow-brand/25 transition-all duration-150 hover:-translate-y-0.5 hover:opacity-95 hover:shadow-md hover:shadow-brand/30 sm:block"
-          >
+          <Link to="/signup" className="fx-btn hidden rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-hover hover:shadow-[0_10px_24px_-6px_rgb(var(--brand)/0.45)] sm:block">
             Get Started Free
           </Link>
         </div>

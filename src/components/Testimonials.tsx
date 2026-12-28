@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { MaskedHeadline, Stagger, StaggerItem } from '@/components/motion'
 
 export function Testimonials() {
   const testimonials = [
@@ -37,37 +37,35 @@ export function Testimonials() {
   ]
 
   return (
-    <section id="testimonials" className="relative py-16 sm:py-20 lg:py-24 bg-card/30">
-      <div className="container mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6 text-foreground">
-            See What People Are Saying
-          </h2>
+    <section id="testimonials" className="relative overflow-hidden py-16 sm:py-20 lg:py-24 bg-muted/45">
+      <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-80" />
+      <div className="container relative mx-auto px-6 sm:px-8 lg:px-12">
+        <div className="mb-16 text-center">
+          <MaskedHeadline className="mb-4 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl">
+            See What Creators Are{' '}
+            <span className="type-accent pr-1">Saying</span>
+          </MaskedHeadline>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {testimonials.map((t, index) => (
-            <motion.div
-              key={t.handle}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              viewport={{ once: true }}
-              className="bg-background clean-border rounded-card p-6 subtle-shadow hover:elevated-shadow gentle-animation"
-            >
+        <Stagger stagger={0.1} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {testimonials.map((t) => (
+            <StaggerItem key={t.handle} hoverLift className="h-full">
+            <div className="ring-gradient relative h-full overflow-hidden rounded-card border border-transparent bg-card p-6 subtle-shadow transition-shadow duration-300 hover:elevated-shadow">
+              <span aria-hidden="true" className="pointer-events-none absolute right-5 top-4 h-12 font-serif text-[96px] leading-[0.9] text-brand/15">&ldquo;</span>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-brand rounded-full flex items-center justify-center text-white font-bold">
+                <div className="w-12 h-12 bg-brand rounded-full flex items-center justify-center text-white font-semibold">
                   {t.name.charAt(0)}
                 </div>
                 <div>
-                  <div className="font-bold text-foreground">{t.name}</div>
+                  <div className="font-semibold text-foreground">{t.name}</div>
                   <div className="text-muted-foreground text-sm">{t.handle}</div>
                 </div>
               </div>
               <p className="text-muted-foreground text-sm leading-relaxed">{t.text}</p>
-            </motion.div>
+            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </div>
     </section>
   )

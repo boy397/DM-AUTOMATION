@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TrustChips } from './TrustChips'
+import { MaskedHeadline, Reveal } from '@/components/motion'
 
 export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
@@ -34,22 +35,30 @@ export function FAQ() {
   return (
     <section id="faq" className="relative py-16 sm:py-20 lg:py-24 bg-background">
       <div className="container mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="text-center mb-16">
-          <span className="text-sm font-semibold text-muted-foreground mb-4 block">FAQs</span>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight text-foreground">
-            All Questions Answered
-          </h2>
+        <div className="mb-16 text-center">
+          <Reveal><span className="mb-3 block text-xs font-semibold uppercase tracking-[0.16em] text-brand">FAQs</span></Reveal>
+          <MaskedHeadline className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl">
+            All Questions{' '}
+            <span className="type-accent pr-1">Answered</span>
+          </MaskedHeadline>
         </div>
 
         <div className="max-w-3xl mx-auto space-y-4">
           {faqs.map((faq, index) => (
-            <div key={index} className="bg-card clean-border rounded-card overflow-hidden subtle-shadow">
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
+              className={`bg-card clean-border rounded-card overflow-hidden subtle-shadow transition-colors duration-300 ${openIndex === index ? 'border-brand/40' : 'hover:border-brand/25'}`}
+            >
               <button
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
                 className="w-full px-6 py-5 flex items-center justify-between text-left cursor-pointer"
               >
-                <span className="font-bold text-foreground text-lg">{faq.question}</span>
-                <span className={`text-2xl text-muted-foreground gentle-animation ${openIndex === index ? 'rotate-45' : ''}`}>+</span>
+                <span className="font-semibold text-foreground text-lg">{faq.question}</span>
+                <motion.span animate={{ rotate: openIndex === index ? 135 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} className={`text-2xl transition-colors ${openIndex === index ? 'text-brand' : 'text-muted-foreground'}`}>+</motion.span>
               </button>
               <AnimatePresence>
                 {openIndex === index && (
@@ -64,19 +73,36 @@ export function FAQ() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+            </motion.div>
           ))}
         </div>
 
         {/* Final CTA */}
-        <div className="text-center mt-16">
-          <Link to="/signup">
-            <motion.button whileTap={{ scale: 0.97 }} className="premium-button px-10 py-5 text-xl font-bold text-white">
-              Start For Free
-            </motion.button>
-          </Link>
-          <TrustChips className="mt-5 justify-center" />
-        </div>
+        <Reveal className="mx-auto mt-20 max-w-5xl">
+          <div className="ink-band overflow-hidden rounded-[2rem] px-6 py-14 text-center sm:rounded-[2.5rem] sm:px-12 sm:py-20">
+            <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 -z-10 opacity-40" />
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B3AEFF]">Ready when you are</p>
+            <h2 className="mx-auto mt-4 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl">
+              Turn every comment into a <span className="font-serif font-normal italic text-[#B3AEFF]">conversation</span>
+            </h2>
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/65">
+              Set up your first automation in under five minutes. Free to start, no card required.
+            </p>
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
+              <Link to="/signup">
+                <motion.button whileTap={{ scale: 0.97 }} className="fx-btn fx-btn-light rounded-full bg-white px-8 py-4 text-sm font-semibold text-ink-deep">
+                  Start For Free
+                </motion.button>
+              </Link>
+              <Link to="/pricing">
+                <motion.button whileTap={{ scale: 0.97 }} className="fx-btn fx-btn-light rounded-full border border-white/20 bg-white/[0.06] px-8 py-4 text-sm font-semibold text-white backdrop-blur">
+                  See Pricing
+                </motion.button>
+              </Link>
+            </div>
+            <TrustChips variant="dark" className="mt-8 justify-center" />
+          </div>
+        </Reveal>
       </div>
     </section>
   )

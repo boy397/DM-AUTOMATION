@@ -6,6 +6,7 @@ import {
   BarChart3,
   Bot,
   CreditCard,
+  Gift,
   Globe,
   Home,
   LogOut,
@@ -33,7 +34,7 @@ import {
   TableControls,
 } from '@/components/admin/adminShared'
 
-type AdminSection = 'overview' | 'users' | 'automations' | 'contacts' | 'billing' | 'settings'
+type AdminSection = 'overview' | 'users' | 'automations' | 'contacts' | 'billing' | 'referrals' | 'settings'
 
 const navItems: Array<{ key: AdminSection; label: string; path: string; icon: ReactNode }> = [
   { key: 'overview', label: 'Overview', path: '/admin', icon: <Home className="h-4 w-4" /> },
@@ -41,6 +42,7 @@ const navItems: Array<{ key: AdminSection; label: string; path: string; icon: Re
   { key: 'automations', label: 'Automations', path: '/admin/automations', icon: <Bot className="h-4 w-4" /> },
   { key: 'contacts', label: 'Contacts', path: '/admin/contacts', icon: <Activity className="h-4 w-4" /> },
   { key: 'billing', label: 'Billing', path: '/admin/billing', icon: <CreditCard className="h-4 w-4" /> },
+  { key: 'referrals', label: 'Referrals', path: '/admin/referrals', icon: <Gift className="h-4 w-4" /> },
   { key: 'settings', label: 'Settings', path: '/admin/settings', icon: <Settings className="h-4 w-4" /> },
 ]
 
@@ -49,6 +51,7 @@ function sectionFromPath(pathname: string): AdminSection {
   if (pathname.includes('/automations')) return 'automations'
   if (pathname.includes('/contacts')) return 'contacts'
   if (pathname.includes('/billing')) return 'billing'
+  if (pathname.includes('/referrals')) return 'referrals'
   if (pathname.includes('/settings')) return 'settings'
   return 'overview'
 }
@@ -88,6 +91,7 @@ export default function AdminDashboard() {
   const endpoint = useMemo(() => {
     if (section === 'overview' || section === 'billing') return '/api/admin?action=overview'
     if (section === 'settings') return '/api/me'
+    if (section === 'referrals') return '/api/admin?action=referrals'
     const params = new URLSearchParams({ action: section, page: String(page), limit: '50' })
     return `/api/admin?${params.toString()}`
   }, [section, page])
@@ -128,7 +132,7 @@ export default function AdminDashboard() {
                   <div className="premium-button flex h-10 w-10 items-center justify-center rounded-card text-white">
                     <ShieldCheck className="h-5 w-5" />
                   </div>
-                  <p className="text-lg font-black">DM-GENIE Admin</p>
+                  <p className="text-lg font-semibold">DM-GENIE Admin</p>
                 </div>
                 <button type="button" onClick={() => setMobileNavOpen(false)} className="rounded-lg p-1.5 text-slate-500">
                   <X className="h-5 w-5" />
@@ -140,7 +144,7 @@ export default function AdminDashboard() {
                     key={item.key}
                     to={item.path}
                     onClick={() => setMobileNavOpen(false)}
-                    className={`flex h-11 items-center gap-3 rounded-card px-3 text-sm font-black transition ${
+                    className={`flex h-11 items-center gap-3 rounded-card px-3 text-sm font-semibold transition ${
                       section === item.key ? 'premium-button text-white' : 'text-slate-600 hover:bg-slate-50'
                     }`}
                   >
@@ -160,8 +164,8 @@ export default function AdminDashboard() {
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xl font-black tracking-tight">DM-GENIE</p>
-              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Admin Console</p>
+              <p className="text-xl font-extrabold tracking-tight">DM-GENIE</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">Admin Console</p>
             </div>
           </div>
 
@@ -170,7 +174,7 @@ export default function AdminDashboard() {
               <Link
                 key={item.key}
                 to={item.path}
-                className={`flex h-11 items-center gap-3 rounded-card px-3 text-sm font-black transition ${
+                className={`flex h-11 items-center gap-3 rounded-card px-3 text-sm font-semibold transition ${
                   section === item.key
                     ? 'premium-button text-white'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -185,14 +189,14 @@ export default function AdminDashboard() {
           <div className="mt-auto pt-8">
             <Link
               to="/dashboard"
-              className="flex h-10 items-center justify-center rounded-card border border-slate-200 text-sm font-black text-slate-600 transition hover:bg-slate-50"
+              className="flex h-10 items-center justify-center rounded-card border border-slate-200 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
             >
               Back to App
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-card border border-rose-200 bg-rose-50/90 text-sm font-black text-rose-600 transition hover:border-rose-300 hover:bg-rose-100"
+              className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-card border border-rose-200 bg-rose-50/90 text-sm font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-100"
             >
               <LogOut className="h-4 w-4" />
               Logout
@@ -212,8 +216,8 @@ export default function AdminDashboard() {
                 <Menu className="h-5 w-5" />
               </button>
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-brand">Secure Admin</p>
-                <h1 className="mt-2 text-3xl font-black tracking-tight capitalize">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Secure Admin</p>
+                <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] capitalize">
                   {section === 'overview' ? 'Admin Overview' : section}
                 </h1>
                 <p className="mt-1 text-sm font-semibold text-slate-500">
@@ -225,14 +229,14 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={loadData}
-                className="inline-flex h-10 items-center gap-2 rounded-card border border-slate-200 bg-white px-4 text-sm font-black text-slate-600 transition hover:bg-slate-50"
+                className="inline-flex h-10 items-center gap-2 rounded-card border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
               >
                 <RefreshCw className="h-4 w-4" />
                 Refresh
               </button>
               <Link
                 to="/dashboard"
-                className="premium-button inline-flex h-10 items-center rounded-card px-4 text-sm font-black text-white"
+                className="fx-btn premium-button inline-flex h-10 items-center rounded-card px-4 text-sm font-semibold text-white"
               >
                 Back to App
               </Link>
@@ -298,6 +302,7 @@ function AdminContent({
   if (section === 'automations') return <AutomationsPage data={data} search={search} setSearch={setSearch} onPageChange={onPageChange} authFetch={authFetch} onRefresh={onRefresh} />
   if (section === 'contacts') return <ContactsPage data={data} search={search} setSearch={setSearch} onPageChange={onPageChange} />
   if (section === 'billing') return <BillingPage data={data} />
+  if (section === 'referrals') return <ReferralsAdminPage data={data} authFetch={authFetch} onRefresh={onRefresh} />
   return <AdminSettings data={data} />
 }
 
@@ -404,7 +409,7 @@ function UsersPage({ data, search, setSearch, onPageChange, authFetch, onRefresh
     >
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1140px] text-left text-sm">
-          <thead className="text-xs font-black uppercase tracking-[0.08em] text-slate-500">
+          <thead className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
             <tr>
               <th className="px-3 py-3">User</th>
               <th className="px-3 py-3">Role</th>
@@ -943,5 +948,122 @@ function AdminSettings({ data }: { data: any }) {
         <InfoTile label="Security" value="Backend role checks + CSV sanitization enabled" />
       </div>
     </Panel>
+  )
+}
+
+function formatMoney(amount: number, currency: string) {
+  const value = Number(amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })
+  return currency === 'USD' ? `$${value}` : `₹${value}`
+}
+
+function describePayoutMethod(method: any) {
+  if (!method) return '—'
+  if (method.type === 'upi') return `UPI: ${method.upi_id || '—'} (${method.holder_name || '—'})`
+  return `${method.bank_name || 'Bank'} · A/C ${method.account_number || '—'} · IFSC ${method.ifsc || '—'} (${method.holder_name || '—'})`
+}
+
+function ReferralsAdminPage({
+  data,
+  authFetch,
+  onRefresh,
+}: {
+  data: any
+  authFetch: (url: string, options?: RequestInit) => Promise<Response>
+  onRefresh: () => void
+}) {
+  const [references, setReferences] = useState<Record<string, string>>({})
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const payouts: any[] = data?.payouts || []
+  const open = payouts.filter((p) => p.status === 'requested')
+  const settled = payouts.filter((p) => p.status !== 'requested')
+  const totals = data?.totals || {}
+
+  const settle = async (payout: any, status: 'paid' | 'rejected') => {
+    if (busyId) return
+    const referenceId = (references[payout.id] || '').trim()
+    if (status === 'paid' && !referenceId) {
+      toast.error('Enter the UTR / transaction reference before marking as paid.')
+      return
+    }
+    setBusyId(payout.id)
+    try {
+      const res = await authFetch('/api/admin?action=referrals', {
+        method: 'PUT',
+        body: JSON.stringify({ payoutId: payout.id, status, referenceId }),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(body.error || 'Unable to update payout.')
+      toast.success(status === 'paid' ? 'Payout marked as paid.' : 'Payout rejected; balance released to the referrer.')
+      await onRefresh()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to update payout.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 md:grid-cols-4">
+        <Metric label="Total referrals" value={formatNumber(data?.totalReferrals || 0)} helper="Accounts attributed to a referrer" icon={<Users className="h-4 w-4" />} />
+        <Metric label="Commission earned (INR)" value={formatMoney(totals.INR?.earned || 0, 'INR')} helper={`${formatMoney(totals.INR?.paid || 0, 'INR')} paid out`} icon={<Gift className="h-4 w-4" />} />
+        <Metric label="Commission earned (USD)" value={formatMoney(totals.USD?.earned || 0, 'USD')} helper={`${formatMoney(totals.USD?.paid || 0, 'USD')} paid out`} icon={<Gift className="h-4 w-4" />} />
+        <Metric label="Open payout requests" value={formatNumber(open.length)} helper="Awaiting manual transfer" icon={<CreditCard className="h-4 w-4" />} />
+      </div>
+
+      <Panel title="Payout requests to process">
+        <SimpleTable
+          rows={open.map((p) => ({
+            Requested: formatDate(p.createdAt),
+            Referrer: p.userEmail,
+            Amount: formatMoney(p.amount, p.currency),
+            'Pay to': describePayoutMethod(p.method),
+            'UTR / reference': (
+              <input
+                value={references[p.id] || ''}
+                onChange={(e) => setReferences((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                placeholder="UTR number"
+                className="h-9 w-40 rounded-control border border-slate-200 px-2 text-sm"
+              />
+            ),
+            Action: (
+              <div className="flex gap-2">
+                <button type="button" disabled={busyId !== null} onClick={() => settle(p, 'paid')} className="rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">
+                  {busyId === p.id ? 'Saving...' : 'Mark paid'}
+                </button>
+                <button type="button" disabled={busyId !== null} onClick={() => settle(p, 'rejected')} className="rounded-full border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-600 disabled:opacity-50">
+                  Reject
+                </button>
+              </div>
+            ),
+          }))}
+        />
+      </Panel>
+
+      <Panel title="Top referrers">
+        <SimpleTable
+          rows={(data?.topReferrers || []).map((r: any) => ({
+            Referrer: r.email,
+            Referrals: r.referrals,
+            Paying: r.paying,
+            'Earned (INR)': formatMoney(r.INR, 'INR'),
+            'Earned (USD)': formatMoney(r.USD, 'USD'),
+          }))}
+        />
+      </Panel>
+
+      <Panel title="Payout history">
+        <SimpleTable
+          rows={settled.map((p) => ({
+            Requested: formatDate(p.createdAt),
+            Processed: formatDate(p.processedAt),
+            Referrer: p.userEmail,
+            Amount: formatMoney(p.amount, p.currency),
+            Status: <Badge tone={p.status === 'paid' ? 'green' : 'amber'}>{p.status}</Badge>,
+            Reference: p.referenceId || '—',
+          }))}
+        />
+      </Panel>
+    </div>
   )
 }

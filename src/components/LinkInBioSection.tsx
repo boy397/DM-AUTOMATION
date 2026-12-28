@@ -212,8 +212,8 @@ export function LinkInBioSection({
   return (
     <div className="space-y-4">
       <div className="rounded-card border border-white bg-white p-5 shadow-raised">
-        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-brand">Dashboard</p>
-        <h1 className="mt-1 text-[24px] font-black tracking-tight text-slate-950 sm:text-[28px]">Link in Bio</h1>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Dashboard</p>
+        <h1 className="mt-1 text-[24px] font-semibold tracking-[-0.03em] text-slate-950 sm:text-[28px]">Link in Bio</h1>
         <p className="mt-1 text-sm font-semibold text-slate-500">
           Create a single branded mini-page for your Instagram bio with your links, social profiles, and theme.
         </p>
@@ -225,11 +225,11 @@ export function LinkInBioSection({
           {/* Page Live Banner */}
           <div className="flex items-center justify-between gap-3 rounded-card border border-brand/25 bg-brand-soft p-3.5 shadow-rest">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.12em] text-brand">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 Page Live
               </div>
-              <p className="mt-0.5 truncate text-xs font-black text-slate-900">{displayDomainUrl}</p>
+              <p className="mt-0.5 truncate text-xs font-semibold text-slate-900">{displayDomainUrl}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
@@ -259,7 +259,7 @@ export function LinkInBioSection({
               onClick={() => toggleSection('profile')}
               className="flex w-full items-center justify-between px-4 py-3.5 text-left"
             >
-              <span className="flex items-center gap-2.5 text-sm font-black text-slate-900">
+              <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-900">
                 <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
                   <User className="h-4 w-4" />
                 </span>
@@ -273,7 +273,7 @@ export function LinkInBioSection({
             {openSection === 'profile' && (
               <div className="space-y-3 border-t border-slate-100 px-4 py-3.5">
                 <div>
-                  <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-500">Handle / Slug</label>
+                  <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Handle / Slug</label>
                   <input
                     type="text"
                     value={config.slug}
@@ -282,7 +282,7 @@ export function LinkInBioSection({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-500">Display Name</label>
+                  <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Display Name</label>
                   <input
                     type="text"
                     value={config.displayName}
@@ -291,7 +291,7 @@ export function LinkInBioSection({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-500">Bio</label>
+                  <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Bio</label>
                   <textarea
                     rows={2}
                     value={config.bio}
@@ -310,7 +310,7 @@ export function LinkInBioSection({
               onClick={() => toggleSection('appearance')}
               className="flex w-full items-center justify-between px-4 py-3.5 text-left"
             >
-              <span className="flex items-center gap-2.5 text-sm font-black text-slate-900">
+              <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-900">
                 <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
                   <Palette className="h-4 w-4" />
                 </span>
@@ -328,7 +328,7 @@ export function LinkInBioSection({
                     key={item.id}
                     type="button"
                     onClick={() => setConfig({ ...config, themeId: item.id })}
-                    className={`flex items-center gap-2 rounded-control border px-2.5 py-2 text-left text-xs font-black transition ${
+                    className={`flex items-center gap-2 rounded-control border px-2.5 py-2 text-left text-xs font-semibold transition ${
                       config.themeId === item.id
                         ? 'border-brand bg-brand-soft text-brand'
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -349,7 +349,7 @@ export function LinkInBioSection({
               onClick={() => toggleSection('socials')}
               className="flex w-full items-center justify-between px-4 py-3.5 text-left"
             >
-              <span className="flex items-center gap-2.5 text-sm font-black text-slate-900">
+              <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-900">
                 <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
                   <Share2 className="h-4 w-4" />
                 </span>
@@ -398,7 +398,7 @@ export function LinkInBioSection({
                     className="h-9 w-full rounded-control border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-900 outline-none focus:border-brand"
                   />
                   <div className="flex gap-2">
-                    <button type="submit" className="premium-button h-8 flex-1 rounded-control text-xs font-black text-white">Save</button>
+                    <button type="submit" className="fx-btn premium-button h-8 flex-1 rounded-control text-xs font-semibold text-white">Save</button>
                     <button type="button" onClick={() => setAddingSocial(false)} className="h-8 rounded-control border border-slate-200 px-3 text-xs font-bold text-slate-600">Cancel</button>
                   </div>
                 </form>
@@ -418,7 +418,7 @@ export function LinkInBioSection({
           {/* Your Links */}
           <div className="rounded-card border border-slate-200 bg-white p-4 shadow-rest">
             <div className="mb-3 flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm font-black text-slate-900">
+              <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                 <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
                   <Link2 className="h-4 w-4" />
                 </span>
@@ -427,7 +427,7 @@ export function LinkInBioSection({
               <button
                 type="button"
                 onClick={() => setAddingLink(true)}
-                className="premium-button inline-flex h-8 items-center gap-1 rounded-control px-3 text-xs font-black text-white"
+                className="premium-button inline-flex h-8 items-center gap-1 rounded-control px-3 text-xs font-semibold text-white"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Link
@@ -451,7 +451,7 @@ export function LinkInBioSection({
                   className="h-9 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 outline-none focus:border-brand"
                 />
                 <div className="flex gap-2">
-                  <button type="submit" className="premium-button h-8 flex-1 rounded-control text-xs font-black text-white">Add</button>
+                  <button type="submit" className="fx-btn premium-button h-8 flex-1 rounded-control text-xs font-semibold text-white">Add</button>
                   <button type="button" onClick={() => setAddingLink(false)} className="h-8 rounded-control border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600">Cancel</button>
                 </div>
               </form>
@@ -462,7 +462,7 @@ export function LinkInBioSection({
                 <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-control bg-slate-100 text-slate-400">
                   <Link2 className="h-4 w-4" />
                 </span>
-                <p className="text-xs font-black text-slate-600">No links yet</p>
+                <p className="text-xs font-semibold text-slate-600">No links yet</p>
                 <p className="mt-0.5 text-[11px] font-medium text-slate-400">Click Add Link to get started</p>
               </div>
             ) : (
@@ -470,7 +470,7 @@ export function LinkInBioSection({
                 {config.links.map((link) => (
                   <div key={link.id} className="flex items-center justify-between gap-2 rounded-control border border-slate-200 bg-slate-50 px-3 py-2.5">
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-black text-slate-900">{link.title}</p>
+                      <p className="truncate text-xs font-semibold text-slate-900">{link.title}</p>
                       <p className="truncate text-[11px] font-medium text-slate-500">{link.url}</p>
                     </div>
                     <button
@@ -505,10 +505,10 @@ export function LinkInBioSection({
 
             {/* Bio preview body */}
             <div className={`flex min-h-[430px] flex-col items-center px-5 py-8 text-center ${theme.bgClass}`}>
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 text-lg font-black text-white ring-2 ring-white/30 backdrop-blur">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 text-lg font-semibold text-white ring-2 ring-white/30 backdrop-blur">
                 {(config.displayName || config.slug || 'C').charAt(0).toUpperCase()}
               </div>
-              <h2 className={`mt-3 text-base font-black ${theme.textClass}`}>{config.displayName || config.slug}</h2>
+              <h2 className={`mt-3 text-base font-semibold ${theme.textClass}`}>{config.displayName || config.slug}</h2>
               <p className={`mt-1 text-xs font-medium ${theme.subtextClass}`}>{config.bio}</p>
 
               <div className="mt-5 w-full space-y-2.5">
@@ -523,7 +523,7 @@ export function LinkInBioSection({
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`block w-full rounded-control border px-4 py-2.5 text-xs font-black transition ${theme.cardClass}`}
+                      className={`block w-full rounded-control border px-4 py-2.5 text-xs font-semibold transition ${theme.cardClass}`}
                     >
                       {link.title}
                     </a>
@@ -548,7 +548,7 @@ export function LinkInBioSection({
               )}
 
               <div className="mt-auto pt-8">
-                <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-[10px] font-black text-slate-900 shadow-sm">
+                <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-slate-900 shadow-sm">
                   Made with DM-GENIE
                 </span>
               </div>

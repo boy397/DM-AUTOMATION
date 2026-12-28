@@ -42,8 +42,8 @@ export function Metric({ label, value, helper, icon }: { label: string; value: s
     <div className="rounded-card border border-white bg-white p-5 shadow-raised">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.1em] text-slate-500">{label}</p>
-          <p className="mt-3 text-3xl font-black tracking-tight">{value}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">{label}</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight">{value}</p>
           <p className="mt-1 text-sm font-semibold text-slate-500">{helper}</p>
         </div>
         <span className="flex h-11 w-11 items-center justify-center rounded-card bg-brand-soft text-brand">{icon}</span>
@@ -56,7 +56,7 @@ export function Panel({ title, action, children }: { title: string; action?: Rea
   return (
     <section className="rounded-card border border-white bg-white p-5 shadow-raised">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-lg font-black">{title}</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         {action}
       </div>
       {children}
@@ -76,7 +76,7 @@ export function SimpleTable({ rows }: { rows: Array<Record<string, unknown>> }) 
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[760px] text-left text-sm">
-        <thead className="text-xs font-black uppercase tracking-[0.08em] text-slate-500">
+        <thead className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
           <tr>{headers.map((header) => <th key={header} className="px-3 py-3">{header}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -118,7 +118,7 @@ export function TableControls({
       <button
         type="button"
         onClick={onExport}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-card border border-slate-200 px-4 text-sm font-black text-slate-600 transition hover:bg-slate-50"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-card border border-slate-200 px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
       >
         <Download className="h-4 w-4" />
         Export
@@ -145,7 +145,7 @@ export function PaginationControls({
           type="button"
           disabled={pagination.page <= 1}
           onClick={() => onPageChange(pagination.page - 1)}
-          className="rounded-full border border-slate-200 px-3 py-1.5 font-black text-slate-700 disabled:opacity-40"
+          className="rounded-full border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 disabled:opacity-40"
         >
           Previous
         </button>
@@ -153,7 +153,7 @@ export function PaginationControls({
           type="button"
           disabled={pagination.page >= pagination.totalPages}
           onClick={() => onPageChange(pagination.page + 1)}
-          className="rounded-full border border-slate-200 px-3 py-1.5 font-black text-slate-700 disabled:opacity-40"
+          className="rounded-full border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 disabled:opacity-40"
         >
           Next
         </button>
@@ -169,14 +169,14 @@ export function Badge({ children, tone }: { children: ReactNode; tone: 'green' |
     gray: 'bg-slate-100 text-slate-600',
     amber: 'bg-amber-50 text-amber-700',
   }
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-black ${classes[tone]}`}>{children}</span>
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${classes[tone]}`}>{children}</span>
 }
 
 export function InfoTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-card border border-slate-200 bg-slate-50 p-4">
-      <p className="text-xs font-black uppercase tracking-[0.08em] text-slate-500">{label}</p>
-      <p className="mt-2 text-sm font-black">{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">{label}</p>
+      <p className="mt-2 text-sm font-semibold">{value}</p>
     </div>
   )
 }

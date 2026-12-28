@@ -20,6 +20,10 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+      },
       // Steps used across the app (bg-white/72 etc.) that Tailwind v3 doesn't ship.
       opacity: {
         12: '0.12',
@@ -72,6 +76,7 @@ export default {
         ink: {
           DEFAULT: token("ink"),
           muted: token("ink-muted"),
+          deep: token("ink-deep"),
         },
         popover: {
           DEFAULT: token("popover"),

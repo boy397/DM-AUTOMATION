@@ -29,10 +29,10 @@ export default function BioPage() {
   return (
     <div className={`flex min-h-screen flex-col items-center px-4 py-14 text-center ${theme.bgClass}`}>
       <div className="w-full max-w-md">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/20 text-2xl font-black text-white ring-2 ring-white/30 backdrop-blur">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/20 text-2xl font-semibold text-white ring-2 ring-white/30 backdrop-blur">
           {(config.displayName || config.slug || 'C').charAt(0).toUpperCase()}
         </div>
-        <h1 className={`mt-4 text-2xl font-black tracking-tight ${theme.textClass}`}>
+        <h1 className={`mt-4 text-2xl font-semibold tracking-tight ${theme.textClass}`}>
           {config.displayName || config.slug}
         </h1>
         <p className={`mt-1.5 text-sm font-medium ${theme.subtextClass}`}>{config.bio}</p>
@@ -44,7 +44,7 @@ export default function BioPage() {
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`block w-full rounded-control border px-5 py-3.5 text-sm font-black transition ${theme.cardClass}`}
+              className={`block w-full rounded-control border px-5 py-3.5 text-sm font-semibold transition ${theme.cardClass}`}
             >
               {link.title}
             </a>
@@ -70,7 +70,7 @@ export default function BioPage() {
         <div className="mt-12">
           <a
             href="/"
-            className="inline-flex items-center rounded-full bg-white px-4 py-1.5 text-xs font-black text-slate-900 shadow-sm transition hover:opacity-90"
+            className="inline-flex items-center rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-slate-900 shadow-sm transition hover:opacity-90"
           >
             Made with DM-GENIE
           </a>

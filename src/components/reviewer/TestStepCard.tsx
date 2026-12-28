@@ -16,13 +16,13 @@ export interface ReviewerTestStep {
 export function TestStepCard({ step, icon, title, detail, permissions, note }: ReviewerTestStep) {
   return (
     <div className="flex gap-6">
-      <div className="flex-shrink-0 text-4xl font-extrabold text-accent-blue/20 leading-none mt-1 w-12 text-right">
+      <div className="flex-shrink-0 text-4xl font-semibold text-accent-blue/20 leading-none mt-1 w-12 text-right">
         {step}
       </div>
       <div className="flex-1 pb-8 border-b border-border last:border-0">
         <div className="flex items-center gap-2 text-accent-blue mb-2">
           {icon}
-          <h3 className="text-lg font-bold text-foreground">{title}</h3>
+          <h3 className="text-lg font-semibold text-foreground">{title}</h3>
         </div>
         <p className="text-muted-foreground text-sm leading-relaxed mb-3">{detail}</p>
         {permissions && permissions.length > 0 && (

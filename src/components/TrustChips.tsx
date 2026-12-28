@@ -25,7 +25,7 @@ export function TrustChips({ labels = defaultLabels, variant = 'light', classNam
           <span
             className={
               isDark
-                ? 'flex h-5 w-5 items-center justify-center rounded-full bg-[#f1bd51]/16 text-[#f1bd51]'
+                ? 'flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-white'
                 : 'flex h-5 w-5 items-center justify-center rounded-full bg-brand/10 text-brand'
             }
           >

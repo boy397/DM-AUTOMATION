@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Instagram, Mail, MapPin } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -44,16 +46,23 @@ export function Footer() {
   const { session } = useAuth();
   const filteredLegalLinks = session ? legalLinks : legalLinks.filter(l => l.href !== '/delete-data');
 
+  const footerRef = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: footerRef, offset: ['start end', 'end end'] })
+  const markY = useTransform(scrollYProgress, [0, 1], ['60%', '0%'])
+  const markOpacity = useTransform(scrollYProgress, [0, 1], [0, 1])
+  const markSpacing = useTransform(scrollYProgress, [0, 1], ['0.12em', '-0.02em'])
+
   return (
-    <footer className="relative overflow-hidden border-t border-slate-200 bg-slate-100 text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200">
+    <footer ref={footerRef} className="relative overflow-hidden border-t border-slate-200 bg-slate-100 text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200">
       <div className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgba(193,53,132,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(193,53,132,0.08)_1px,transparent_1px)] [background-size:42px_42px]" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/25 to-transparent" />
-      <div
-        className="pointer-events-none absolute bottom-2 left-1/2 w-full -translate-x-1/2 select-none text-center text-[12vw] font-black leading-none tracking-tight text-brand/[0.06] dark:text-white/[0.05] sm:-bottom-1 sm:text-[11vw] lg:-bottom-3 lg:text-[9vw]"
+      <motion.div
+        style={{ y: markY, opacity: markOpacity, letterSpacing: markSpacing }}
+        className="pointer-events-none absolute inset-x-0 bottom-2 select-none text-center text-[12vw] font-semibold leading-none text-brand/[0.06] dark:text-white/[0.05] sm:-bottom-1 sm:text-[11vw] lg:-bottom-3 lg:text-[9vw]"
         aria-hidden="true"
       >
         DM-GENIE
-      </div>
+      </motion.div>
 
       <div className="relative mx-auto max-w-[1320px] px-6 pb-16 pt-12 sm:pb-20 sm:pt-14 lg:pb-24">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
@@ -105,14 +114,14 @@ export function Footer() {
                 />
               </span>
               <span>
-                <span className="block text-xs font-black uppercase tracking-[0.14em] text-slate-500">Secured by</span>
-                <span className="block text-sm font-black text-slate-900">ParameterX</span>
+                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Secured by</span>
+                <span className="block text-sm font-semibold text-slate-900">ParameterX</span>
               </span>
             </a>
           </div>
 
           <div className="lg:col-span-2">
-            <h3 className="mb-5 text-sm font-black uppercase tracking-[0.16em] text-brand">Product</h3>
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-[0.16em] text-brand">Product</h3>
             <ul className="space-y-3">
               {productLinks.map((l) => (
                 <li key={l.label}>
@@ -138,7 +147,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-2">
-            <h3 className="mb-5 text-sm font-black uppercase tracking-[0.16em] text-brand">Compare</h3>
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-[0.16em] text-brand">Compare</h3>
             <ul className="space-y-3">
               {compareLinks.map((l) => (
                 <li key={l.label}>
@@ -155,7 +164,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h3 className="mb-5 text-sm font-black uppercase tracking-[0.16em] text-brand">Support</h3>
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-[0.16em] text-brand">Support</h3>
             <ul className="space-y-3">
               {supportLinks.map((l) => (
                 <li key={l.label}>

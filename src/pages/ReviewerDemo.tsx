@@ -63,8 +63,8 @@ export default function ReviewerDemo() {
           <div className="inline-flex items-center gap-2 bg-accent-blue/10 text-accent-blue text-sm font-semibold px-4 py-2 rounded-full mb-6">
             Meta App Review — Reviewer Guide
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-4">
-            How DM-GENIE Works
+          <h1 className="tracking-[-0.03em] leading-[1.08] text-4xl md:text-5xl font-semibold text-foreground mb-4">
+            How DM-GENIE <span className="type-accent pr-1">Works</span>
           </h1>
           <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl">
             This page is provided for Meta App Review. It explains what DM-GENIE does, which
@@ -73,7 +73,7 @@ export default function ReviewerDemo() {
         </div>
 
         <section className="mb-14 p-6 bg-card border border-border rounded-card shadow-rest">
-          <h2 className="text-xl font-bold text-foreground mb-4">What is DM-GENIE?</h2>
+          <h2 className="text-xl font-semibold text-foreground mb-4">What is DM-GENIE?</h2>
           <p className="text-muted-foreground leading-relaxed mb-4">
             DM-GENIE is a customer engagement tool for Instagram creators and businesses. It enables
             Professional accounts to automatically reply to comments and send Instagram Direct Messages
@@ -93,7 +93,7 @@ export default function ReviewerDemo() {
         </section>
 
         <section className="mb-14">
-          <h2 className="text-2xl font-bold text-foreground mb-6">Permissions &amp; Why They Are Needed</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-6">Permissions &amp; Why They Are Needed</h2>
           <div className="space-y-4">
             {REVIEW_PERMISSIONS.map((item) => (
               <PermissionCard key={item.permission} {...item} />
@@ -102,7 +102,7 @@ export default function ReviewerDemo() {
         </section>
 
         <section className="mb-14">
-          <h2 className="text-2xl font-bold text-foreground mb-8">Step-by-Step Test Flow</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-8">Step-by-Step Test Flow</h2>
           <div className="space-y-8">
             {TEST_STEPS.map((item) => (
               <TestStepCard key={item.step} {...item} />
@@ -114,7 +114,7 @@ export default function ReviewerDemo() {
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-amber-700 dark:text-amber-400 mb-2">Test Account Requirements</h3>
+              <h3 className="font-semibold text-amber-700 dark:text-amber-400 mb-2">Test Account Requirements</h3>
               <ul className="text-sm text-amber-600/80 dark:text-amber-400/80 space-y-1 leading-relaxed">
                 <li>• The Instagram account must be a <strong>Professional account</strong> (Business or Creator).</li>
                 <li>• No Facebook Page link is required—DM-GENIE connects directly via <strong>Instagram Login</strong>.</li>

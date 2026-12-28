@@ -25,8 +25,8 @@ export default function RefundPolicy() {
           <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-accent-blue/10 px-4 py-2 text-sm font-semibold text-accent-blue">
             <FileText className="h-4 w-4" /> Return and Refund Policy
           </div>
-          <h1 className="mb-4 text-4xl font-extrabold text-foreground md:text-5xl">
-            Return and Refund Policy
+          <h1 className="tracking-[-0.03em] leading-[1.08] mb-4 text-4xl font-semibold text-foreground md:text-5xl">
+            Return and Refund <span className="type-accent pr-1">Policy</span>
           </h1>
           <p className="text-lg text-muted-foreground">
             Effective date: <strong>{effectiveDate}</strong>
@@ -39,7 +39,7 @@ export default function RefundPolicy() {
 
         <div className="space-y-10">
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-foreground">1. Free Plan</h2>
+            <h2 className="mb-3 text-2xl font-semibold text-foreground">1. Free Plan</h2>
             <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
               <li>The Free plan does not require payment.</li>
               <li>You can stop using the Free plan at any time without any obligation.</li>
@@ -48,7 +48,7 @@ export default function RefundPolicy() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-foreground">2. Monthly Plan</h2>
+            <h2 className="mb-3 text-2xl font-semibold text-foreground">2. Monthly Plan</h2>
             <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
               <li>You may cancel your Monthly plan at least 3 days before your next payment date.</li>
               <li>No refunds are provided for the current billing cycle after payment is completed.</li>
@@ -58,7 +58,7 @@ export default function RefundPolicy() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-foreground">3. Annual Plan</h2>
+            <h2 className="mb-3 text-2xl font-semibold text-foreground">3. Annual Plan</h2>
             <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
               <li>You may cancel your Annual plan at any time.</li>
               <li>No refunds are provided for the current billing cycle after payment is completed.</li>
@@ -68,7 +68,7 @@ export default function RefundPolicy() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-foreground">4. Promotional Offers</h2>
+            <h2 className="mb-3 text-2xl font-semibold text-foreground">4. Promotional Offers</h2>
             <p className="leading-relaxed text-muted-foreground">
               Promotional pricing, including the Pro first-month offer, is billed once the payment is successful.
               Promotional charges are not refundable for the active billing cycle unless required by applicable law.
@@ -76,7 +76,7 @@ export default function RefundPolicy() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-foreground">5. How to Cancel Your Subscription</h2>
+            <h2 className="mb-3 text-2xl font-semibold text-foreground">5. How to Cancel Your Subscription</h2>
             <p className="leading-relaxed text-muted-foreground">
               To cancel your subscription, contact DM-GENIE support before your renewal date. Once cancellation is
               processed, you will receive an email confirmation.
@@ -102,7 +102,7 @@ export default function RefundPolicy() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-foreground">6. Abuse of Refunds</h2>
+            <h2 className="mb-3 text-2xl font-semibold text-foreground">6. Abuse of Refunds</h2>
             <p className="leading-relaxed text-muted-foreground">
               We reserve the right to deny refund or cancellation requests from users who repeatedly subscribe and
               cancel to abuse this policy. Such accounts may also be subject to suspension.
@@ -110,7 +110,7 @@ export default function RefundPolicy() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-foreground">7. Changes to This Policy</h2>
+            <h2 className="mb-3 text-2xl font-semibold text-foreground">7. Changes to This Policy</h2>
             <p className="leading-relaxed text-muted-foreground">
               We may update this policy from time to time. Changes will be posted on this page, and significant
               updates may be communicated by email or in-app notice.
@@ -118,7 +118,7 @@ export default function RefundPolicy() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-foreground">8. Contact</h2>
+            <h2 className="mb-3 text-2xl font-semibold text-foreground">8. Contact</h2>
             <div className="rounded-card border border-border bg-card p-5">
               <p className="font-semibold text-foreground">DM-GENIE Support</p>
               <p className="mt-1 text-muted-foreground">

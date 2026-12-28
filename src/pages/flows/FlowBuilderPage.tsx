@@ -285,7 +285,7 @@ function Builder() {
           <SquishSwitch checked={enabled} onChange={setEnabled} ariaLabel="Flow enabled" />
           {enabled ? "Live" : "Draft"}
         </label>
-        <button data-tour="fb-save" onClick={save} disabled={saving} className="flex items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover disabled:opacity-60">
+        <button data-tour="fb-save" onClick={save} disabled={saving} className="fx-btn flex items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover disabled:opacity-60">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
         </button>
       </header>

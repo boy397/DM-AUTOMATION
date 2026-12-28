@@ -44,7 +44,7 @@ export function ContentPicker({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-card border border-border bg-card text-card-foreground shadow-overlay" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-          <h3 className="text-base font-bold">Select {kind === "post" ? "posts / reels" : "stories"}</h3>
+          <h3 className="text-base font-semibold">Select {kind === "post" ? "posts / reels" : "stories"}</h3>
           <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-control text-muted-foreground transition hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
 

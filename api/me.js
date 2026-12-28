@@ -1,6 +1,40 @@
 import { createClient } from '@supabase/supabase-js';
 import { supabase, getUser, getUserRole, ensureSettings, cors } from '../server/supabaseApi.js';
 import { getSubscriptionState } from '../server/billingConfig.js';
+import {
+    claimReferral,
+    getReferralSummary,
+    requestPayout,
+    savePayoutMethod,
+} from '../server/referrals.js';
+
+async function referralHandler(req, res, user, action) {
+    try {
+        if (action === 'referral' && req.method === 'GET') {
+            return res.json(await getReferralSummary(supabase, user));
+        }
+        if (action === 'referral-claim' && req.method === 'POST') {
+            // Email signups also carry the code in user_metadata, so a claim still works
+            // if the browser that clicked the link lost its localStorage.
+            const code = req.body?.code || user.user_metadata?.referral_code;
+            return res.json(await claimReferral(supabase, user, code));
+        }
+        if (action === 'referral-payout-method' && req.method === 'PUT') {
+            const result = await savePayoutMethod(supabase, user.id, req.body || {});
+            if (result.error) return res.status(400).json({ error: result.error });
+            return res.json(result);
+        }
+        if (action === 'referral-payout' && req.method === 'POST') {
+            const result = await requestPayout(supabase, user.id, req.body?.currency);
+            if (result.error) return res.status(400).json({ error: result.error });
+            return res.json({ success: true });
+        }
+        return res.status(405).json({ error: 'Method not allowed' });
+    } catch (error) {
+        console.error('[api/me] referral action failed:', action, error?.message || error);
+        return res.status(500).json({ error: 'Unable to process referral request.' });
+    }
+}
 
 // Permanently deletes the authenticated user's account and all their data.
 // Re-auth control: password accounts must re-enter their password; OAuth accounts
@@ -174,6 +208,8 @@ export default async function handler(req, res) {
 
         return res.status(405).json({ error: 'Method not allowed' });
     }
+
+    if (action.startsWith('referral')) return referralHandler(req, res, user, action);
 
     if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
     if (action !== 'profile') return res.status(400).json({ error: 'Unsupported me action.' });
