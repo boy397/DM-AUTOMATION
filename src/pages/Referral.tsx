@@ -146,7 +146,7 @@ export default function Referral() {
                     <Copy className="h-4 w-4 text-[#f0c7a6]" />
                   </div>
                   <div className="truncate rounded-control bg-card px-4 py-3 text-sm font-semibold text-brand">
-                    dmgennie.in/ref/partner
+                    dmgenie.in/ref/partner
                   </div>
                 </div>
               </div>
@@ -292,7 +292,7 @@ export default function Referral() {
                   <Link to="/signup" className="fx-btn rounded-control bg-brand px-7 py-4 text-base font-semibold text-white transition-all hover:bg-brand-hover">
                     Apply Now
                   </Link>
-                  <a href="mailto:support@dmgennie.in" className="inline-flex items-center gap-2 rounded-control border border-border bg-card px-7 py-4 text-base font-semibold text-foreground shadow-rest transition-all hover:border-brand/30">
+                  <a href="mailto:support@dmgenie.in" className="inline-flex items-center gap-2 rounded-control border border-border bg-card px-7 py-4 text-base font-semibold text-foreground shadow-rest transition-all hover:border-brand/30">
                     <Mail className="h-4 w-4 text-brand" />
                     Contact Us
                   </a>

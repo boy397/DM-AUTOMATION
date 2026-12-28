@@ -128,8 +128,8 @@ export default function ReviewerDemo() {
         <div className="text-center">
           <p className="text-muted-foreground text-sm">
             Questions during review?{' '}
-            <a href="mailto:support@dmgennie.in" className="text-accent-blue hover:underline font-semibold">
-              support@dmgennie.in
+            <a href="mailto:support@dmgenie.in" className="text-accent-blue hover:underline font-semibold">
+              support@dmgenie.in
             </a>
           </p>
         </div>

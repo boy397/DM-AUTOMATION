@@ -10,10 +10,10 @@ export const INSTAGRAM_BUSINESS_SCOPES = [
 
 const ALLOWED_REDIRECT_URIS = new Set([
     'https://dm-gennie-in.vercel.app/auth/instagram/callback',
-    'https://dmgennie.in/auth/instagram/callback',
-    'https://www.dmgennie.in/auth/instagram/callback',
-    'https://api.dmgennie.in/auth/instagram/callback',
-    'https://api.dmgennie.in/api/auth/instagram/callback',
+    'https://dmgenie.in/auth/instagram/callback',
+    'https://www.dmgenie.in/auth/instagram/callback',
+    'https://api.dmgenie.in/auth/instagram/callback',
+    'https://api.dmgenie.in/api/auth/instagram/callback',
 ]);
 
 /**

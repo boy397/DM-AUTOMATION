@@ -17,7 +17,7 @@ dotenv.config({ path: '.env' });
 
 const API_VERSION = 'v25.0';
 const SUCCESS_STATUSES = ['sent', 'success', 'delivered'];
-const allowedCorsOrigins = ['https://www.dmgennie.in', 'https://dmgennie.in'];
+const allowedCorsOrigins = ['https://www.dmgenie.in', 'https://dmgenie.in'];
 if (process.env.NODE_ENV !== 'production') allowedCorsOrigins.push('http://localhost:5173');
 
 // ── Supabase (service role for backend — bypasses RLS) ─────

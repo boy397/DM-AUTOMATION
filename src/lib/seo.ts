@@ -1,4 +1,4 @@
-const SITE_URL = 'https://www.dmgennie.in'
+const SITE_URL = 'https://www.dmgenie.in'
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`
 
 export interface SeoConfig {

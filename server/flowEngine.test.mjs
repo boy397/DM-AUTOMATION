@@ -13,7 +13,7 @@ const flows = [
         graph: {
             nodes: [
                 { id: 't1', type: 'trigger', data: { keywords: ['link', 'catalog'], mediaId: 'media_123', publicReply: 'Sent!' } },
-                { id: 'm1', type: 'message', data: { message: 'Here is your link', url: 'https://dmgennie.in/guide', buttonLabel: 'Open Guide' } },
+                { id: 'm1', type: 'message', data: { message: 'Here is your link', url: 'https://dmgenie.in/guide', buttonLabel: 'Open Guide' } },
             ],
             edges: [{ source: 't1', target: 'm1' }],
         },
@@ -23,7 +23,7 @@ const flows = [
 const matchedComment = matchFlowForEvent(flows, { kind: 'comment', text: 'Please send LINK', mediaId: 'media_123' });
 assert.equal(matchedComment?.flowId, 'flow-1');
 assert.equal(matchedComment?.publicReply, 'Sent!');
-assert.ok(matchedComment?.dmMessage.includes('https://dmgennie.in/guide'));
+assert.ok(matchedComment?.dmMessage.includes('https://dmgenie.in/guide'));
 
 // Wrong post mediaId should not match
 assert.equal(matchFlowForEvent(flows, { kind: 'comment', text: 'link', mediaId: 'media_999' }), null);

@@ -20,4 +20,4 @@ Disallow: /admin/
 Disallow: /reviewer-demo
 Disallow: /api/
 
-Sitemap: https://www.dmgennie.in/sitemap.xml
+Sitemap: https://www.dmgenie.in/sitemap.xml

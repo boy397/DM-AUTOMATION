@@ -133,7 +133,7 @@ export function Pricing() {
       return
     }
     if (planName === 'Enterprise') {
-      window.location.href = 'mailto:support@dmgennie.in?subject=DM-GENIE%20Enterprise%20Plan'
+      window.location.href = 'mailto:support@dmgenie.in?subject=DM-GENIE%20Enterprise%20Plan'
       return
     }
     if (planName === 'Pro' && pricing.proIntroOffer.isPro) {

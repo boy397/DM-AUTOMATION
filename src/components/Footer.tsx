@@ -38,7 +38,7 @@ const legalLinks = [
 ]
 
 const supportLinks = [
-  { label: 'Contact Support', href: 'mailto:support@dmgennie.in' },
+  { label: 'Contact Support', href: 'mailto:support@dmgenie.in' },
   { label: 'Reviewer Guide', href: '/reviewer-demo' },
 ]
 
@@ -81,7 +81,7 @@ export function Footer() {
             </address>
             <div className="mt-7 flex items-center gap-3">
               <a
-                href="https://www.instagram.com/dmgennie.in/"
+                href="https://www.instagram.com/dmgenie.in/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/55 text-brand shadow-rest backdrop-blur transition-all hover:bg-white hover:text-slate-900"
@@ -90,7 +90,7 @@ export function Footer() {
                 <Instagram className="h-4 w-4" />
               </a>
               <a
-                href="mailto:support@dmgennie.in"
+                href="mailto:support@dmgenie.in"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/55 text-brand shadow-rest backdrop-blur transition-all hover:bg-white hover:text-slate-900"
                 aria-label="Email support"
               >

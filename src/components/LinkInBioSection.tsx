@@ -149,7 +149,7 @@ export function LinkInBioSection({
 
   const theme = BIO_THEMES.find((t) => t.id === config.themeId) || BIO_THEMES[1]
   const livePath = `/bio/${config.slug || 'creator'}`
-  const displayDomainUrl = `dmgennie.in${livePath}`
+  const displayDomainUrl = `dmgenie.in${livePath}`
 
   const handleCopy = async () => {
     try {
@@ -445,7 +445,7 @@ export function LinkInBioSection({
                 />
                 <input
                   type="text"
-                  placeholder="URL (e.g. https://dmgennie.in/guide)"
+                  placeholder="URL (e.g. https://dmgenie.in/guide)"
                   value={newUrl}
                   onChange={(e) => setNewUrl(e.target.value)}
                   className="h-9 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 outline-none focus:border-brand"

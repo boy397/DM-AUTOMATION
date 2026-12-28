@@ -374,9 +374,9 @@ const previewStats: Stats = {
 };
 
 const previewTriggers: Trigger[] = [
-    { id: 1, keyword: "guide", replyMessage: "Here is the creator growth guide you asked for: https://dmgennie.in/guide", enabled: true },
-    { id: 2, keyword: "price", replyMessage: "Thanks for asking. Here is the pricing link: https://dmgennie.in/pricing", enabled: true },
-    { id: 3, keyword: "demo", replyMessage: "Book a quick demo here: https://dmgennie.in/demo", enabled: true },
+    { id: 1, keyword: "guide", replyMessage: "Here is the creator growth guide you asked for: https://dmgenie.in/guide", enabled: true },
+    { id: 2, keyword: "price", replyMessage: "Thanks for asking. Here is the pricing link: https://dmgenie.in/pricing", enabled: true },
+    { id: 3, keyword: "demo", replyMessage: "Book a quick demo here: https://dmgenie.in/demo", enabled: true },
 ];
 
 const previewActivity: LogEntry[] = [
@@ -581,7 +581,7 @@ const automationTemplates: AutomationTemplate[] = [
 
 const previewSettings: SettingsData = {
     botEnabled: true,
-    instagramHandle: "@dmgennie.in",
+    instagramHandle: "@dmgenie.in",
     instagramAccountId: "17841400000000000",
     pageAccessToken: "EAAG...preview-token",
     appSecret: "preview-app-secret",
@@ -1421,7 +1421,7 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                                         activity={activity}
                                         accountPlan={accountPlan}
                                         instagramPosts={instagramPosts}
-                                        handle={settings?.instagramHandle || "@dmgennie.in"}
+                                        handle={settings?.instagramHandle || "@dmgenie.in"}
                                         onCreateFlow={() => openFlowBuilder()}
                                         onNavigate={setTab}
                                         onConnect={() => setConnectModalOpen(true)}
@@ -1481,7 +1481,7 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                                 {tab === "inbox" && <InboxPage activity={activity} />}
                                 {tab === "link-in-bio" && (
                                     <LinkInBioSection
-                                        defaultHandle={settings?.instagramHandle || "@dmgennie.in"}
+                                        defaultHandle={settings?.instagramHandle || "@dmgenie.in"}
                                         defaultName={ownerName}
                                     />
                                 )}
@@ -1508,7 +1508,7 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                                         syncing={syncing}
                                         saved={settingsSaved}
                                         botEnabled={botEnabled}
-                                        ownerEmail={preview ? "prince@dmgennie.in" : session?.user?.email || "No email available"}
+                                        ownerEmail={preview ? "prince@dmgenie.in" : session?.user?.email || "No email available"}
                                         ownerName={preview ? "Prince Saini" : String(session?.user?.user_metadata?.full_name || session?.user?.email?.split("@")[0] || "Creator")}
                                         stats={displayStats}
                                         usage={usage}
@@ -1710,7 +1710,7 @@ function Sidebar({
     onLogout: () => void;
     onUpgrade: () => void;
 }) {
-    const handle = settings?.instagramHandle || "@dmgennie.in";
+    const handle = settings?.instagramHandle || "@dmgenie.in";
     const { session } = useAuth();
     const [profilePanelOpen, setProfilePanelOpen] = useState(false);
     // Collapse only applies at lg+ (mobile always renders the full stacked card).
@@ -3493,7 +3493,7 @@ function AutomationBuilder({
     const [finalDm, setFinalDm] = useState(scratch ? "" : (template?.replyMessage || "Here is the link you asked for."));
     const [linkEnabled, setLinkEnabled] = useState(true);
     const [buttonText, setButtonText] = useState("Open Link");
-    const [linkUrl, setLinkUrl] = useState(scratch ? "" : "https://dmgennie.in/guide");
+    const [linkUrl, setLinkUrl] = useState(scratch ? "" : "https://dmgenie.in/guide");
     const [commentReplies, setCommentReplies] = useState<string[]>(scratch ? [] : defaultCommentReplies);
     const [failedProtocolEnabled, setFailedProtocolEnabled] = useState(true);
     const [failedMessages, setFailedMessages] = useState<string[]>(defaultFailedMessages);
@@ -4106,7 +4106,7 @@ function AutomationBuilder({
                 <InstagramDmPreview
                     contentSource={contentSource}
                     triggerType={triggerType}
-                    username="@dmgennie.in"
+                    username="@dmgenie.in"
                     keyword={primaryKeyword}
                     anyKeyword={anyKeyword}
                     contextMedia={previewContextMedia}
@@ -4557,7 +4557,7 @@ function InstagramDmPreview({
                         <div className="ml-auto w-[80%] overflow-hidden rounded-card border border-slate-200">
                             <div className={cx("h-20 bg-gradient-to-br", contextMedia.color)} />
                             <div className="bg-white px-3 py-2">
-                                <p className="truncate text-[10px] font-bold text-slate-400">{linkUrl || "https://dmgennie.in"}</p>
+                                <p className="truncate text-[10px] font-bold text-slate-400">{linkUrl || "https://dmgenie.in"}</p>
                                 <p className="truncate text-xs font-semibold text-slate-900">{buttonText || "Open Link"}</p>
                             </div>
                             <div className="border-t border-slate-100 bg-white py-2 text-center text-xs font-semibold text-[#3797F0]">{buttonText || "Open Link"}</div>
@@ -4731,7 +4731,7 @@ function AddResponseModal({
     const [message, setMessage] = useState("Here is the extra detail you asked for.");
     const [imageUrl, setImageUrl] = useState("");
     const [buttonLabel, setButtonLabel] = useState("Open");
-    const [buttonUrl, setButtonUrl] = useState("https://dmgennie.in/guide");
+    const [buttonUrl, setButtonUrl] = useState("https://dmgenie.in/guide");
     const [leadFields, setLeadFields] = useState(["Name", "Email"]);
     const [customQuestion, setCustomQuestion] = useState("What are you building?");
     const options = [
@@ -4800,7 +4800,7 @@ function AddResponseModal({
                     {selectedOption.id === "follow" && (
                         <div>
                             <Label>Follow request message</Label>
-                            <textarea className={`${inputCls} min-h-[110px] resize-none`} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Please follow @dmgennie.in first and I will send the link." />
+                            <textarea className={`${inputCls} min-h-[110px] resize-none`} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Please follow @dmgenie.in first and I will send the link." />
                         </div>
                     )}
                     {selectedOption.id === "card" && (
@@ -6625,7 +6625,7 @@ function ReferralPage({ preview = false }: { preview?: boolean }) {
     }, [loadSummary]);
 
     const code = summary?.code || "";
-    const link = code ? `https://dmgennie.in/?ref=${code}` : "";
+    const link = code ? `https://dmgenie.in/?ref=${code}` : "";
     const totals = summary?.totals;
     const method = summary?.payoutMethod || null;
     const referrals = summary?.referredUsers || [];
@@ -6901,7 +6901,7 @@ function SettingsPage(props: {
 
     const profileDirty = JSON.stringify(profileDraft) !== JSON.stringify(profileSaved);
     const notificationsDirty = JSON.stringify(notifications) !== JSON.stringify(notificationsSaved);
-    const handle = props.settings.instagramHandle || (props.connected ? "@dmgennie.in" : "Instagram account");
+    const handle = props.settings.instagramHandle || (props.connected ? "@dmgenie.in" : "Instagram account");
     const cleanHandle = handle.replace("@", "");
     const dmsUsed = safeNumber(props.usage.dmsThisMonth);
     const contactsUsed = safeNumber(props.usage.contactsThisMonth);
@@ -7138,7 +7138,7 @@ function SettingsPage(props: {
                                     onAction={props.onConnect}
                                 />
                             )}
-                            <p className="px-1 text-xs font-semibold text-slate-400">Need to manage multiple Instagram accounts? That's available on Enterprise — <a href="mailto:support@dmgennie.in?subject=DM-GENIE%20Enterprise%20Plan" className="font-semibold text-slate-600 underline">contact us</a>.</p>
+                            <p className="px-1 text-xs font-semibold text-slate-400">Need to manage multiple Instagram accounts? That's available on Enterprise — <a href="mailto:support@dmgenie.in?subject=DM-GENIE%20Enterprise%20Plan" className="font-semibold text-slate-600 underline">contact us</a>.</p>
                         </div>
                     )}
                     {props.settingsTab === "billing" && (

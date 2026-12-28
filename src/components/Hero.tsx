@@ -212,7 +212,7 @@ export function Hero() {
                       <span className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-2 border-white bg-emerald-500" />
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-base font-semibold text-gray-950">dmgennie.in</div>
+                      <div className="truncate text-base font-semibold text-gray-950">dmgenie.in</div>
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                         Automation active
@@ -254,7 +254,7 @@ export function Hero() {
                       </div>
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold text-slate-950">Growth Automation Guide</div>
-                        <div className="truncate text-xs font-medium text-slate-500">dmgennie.in/guide</div>
+                        <div className="truncate text-xs font-medium text-slate-500">dmgenie.in/guide</div>
                       </div>
                     </div>
                     <div className="mt-3 rounded-full bg-brand px-4 py-2.5 text-center text-xs font-semibold text-white">

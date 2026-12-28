@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/PageHeader'
 
 export default function Terms() {
   const lastUpdated = 'May 10, 2025'
-  const contactEmail = 'support@dmgennie.in'
+  const contactEmail = 'support@dmgenie.in'
 
   return (
     <div className="premium-gradient min-h-screen text-foreground">
@@ -26,7 +26,7 @@ export default function Terms() {
           <p className="text-muted-foreground mt-3 leading-relaxed">
             Please read these Terms of Service carefully before using DM-GENIE. By accessing or using
             our service at{' '}
-            <a href="https://www.dmgennie.in" className="text-accent-blue hover:underline">dmgennie.in</a>
+            <a href="https://www.dmgenie.in" className="text-accent-blue hover:underline">dmgenie.in</a>
             , you agree to be bound by these terms.
           </p>
         </div>
@@ -94,7 +94,7 @@ export default function Terms() {
             <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
               <li>You are responsible for maintaining the confidentiality of your account credentials.</li>
               <li>You are solely responsible for all activity that occurs under your account.</li>
-              <li>You must notify us immediately at <a href="mailto:support@dmgennie.in" className="text-accent-blue hover:underline">support@dmgennie.in</a> if you suspect unauthorised access.</li>
+              <li>You must notify us immediately at <a href="mailto:support@dmgenie.in" className="text-accent-blue hover:underline">support@dmgenie.in</a> if you suspect unauthorised access.</li>
               <li>You are responsible for ensuring your use complies with local laws and regulations.</li>
             </ul>
           </section>
@@ -166,7 +166,7 @@ export default function Terms() {
                 Email:{' '}
                 <a href={`mailto:${contactEmail}`} className="text-accent-blue hover:underline">{contactEmail}</a>
               </p>
-              <p className="text-muted-foreground">Website: <a href="https://www.dmgennie.in" className="text-accent-blue hover:underline">www.dmgennie.in</a></p>
+              <p className="text-muted-foreground">Website: <a href="https://www.dmgenie.in" className="text-accent-blue hover:underline">www.dmgenie.in</a></p>
             </div>
           </section>
         </div>

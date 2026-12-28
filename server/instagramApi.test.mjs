@@ -8,8 +8,8 @@ import {
 
 // 1. Redirect URI validation
 assert.equal(isValidInstagramRedirectUri('https://dm-gennie-in.vercel.app/auth/instagram/callback'), true);
-assert.equal(isValidInstagramRedirectUri('https://dmgennie.in/auth/instagram/callback'), true);
-assert.equal(isValidInstagramRedirectUri('https://www.dmgennie.in/auth/instagram/callback'), true);
+assert.equal(isValidInstagramRedirectUri('https://dmgenie.in/auth/instagram/callback'), true);
+assert.equal(isValidInstagramRedirectUri('https://www.dmgenie.in/auth/instagram/callback'), true);
 assert.equal(isValidInstagramRedirectUri('https://evil.example.com/auth/instagram/callback'), false);
 assert.equal(isValidInstagramRedirectUri(''), false);
 

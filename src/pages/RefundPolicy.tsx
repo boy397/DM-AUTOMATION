@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/PageHeader'
 
 export default function RefundPolicy() {
   const effectiveDate = '12 Aug 2025'
-  const supportEmail = 'support@dmgennie.in'
+  const supportEmail = 'support@dmgenie.in'
   const whatsappNumber = '+91-7982454237'
 
   return (
@@ -129,8 +129,8 @@ export default function RefundPolicy() {
               </p>
               <p className="text-muted-foreground">
                 Website:{' '}
-                <a href="https://www.dmgennie.in" className="text-accent-blue hover:underline">
-                  www.dmgennie.in
+                <a href="https://www.dmgenie.in" className="text-accent-blue hover:underline">
+                  www.dmgenie.in
                 </a>
               </p>
             </div>

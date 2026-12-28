@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/PageHeader'
 
 export default function Privacy() {
   const lastUpdated = 'May 10, 2025'
-  const contactEmail = 'support@dmgennie.in'
+  const contactEmail = 'support@dmgenie.in'
 
   return (
     <div className="premium-gradient min-h-screen text-foreground">
@@ -27,8 +27,8 @@ export default function Privacy() {
             DM-GENIE ("we", "our", or "us") is committed to protecting your personal information.
             This Privacy Policy explains what data we collect, how we use it, and your rights
             regarding your data when you use DM-GENIE at{' '}
-            <a href="https://www.dmgennie.in" className="text-accent-blue hover:underline">
-              dmgennie.in
+            <a href="https://www.dmgenie.in" className="text-accent-blue hover:underline">
+              dmgenie.in
             </a>
             .
           </p>
@@ -182,7 +182,7 @@ export default function Privacy() {
                 Email:{' '}
                 <a href={`mailto:${contactEmail}`} className="text-accent-blue hover:underline">{contactEmail}</a>
               </p>
-              <p className="text-muted-foreground">Website: <a href="https://www.dmgennie.in" className="text-accent-blue hover:underline">www.dmgennie.in</a></p>
+              <p className="text-muted-foreground">Website: <a href="https://www.dmgenie.in" className="text-accent-blue hover:underline">www.dmgenie.in</a></p>
             </div>
           </section>
         </div>

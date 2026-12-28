@@ -10,8 +10,8 @@ const steps = [
     description: (
       <>
         Email us at{' '}
-        <a href="mailto:support@dmgennie.in" className="text-accent-blue hover:underline font-semibold">
-          support@dmgennie.in
+        <a href="mailto:support@dmgenie.in" className="text-accent-blue hover:underline font-semibold">
+          support@dmgenie.in
         </a>{' '}
         with the subject line <strong>"Data Deletion Request"</strong>. Include the email address
         associated with your DM-GENIE account.
@@ -122,7 +122,7 @@ export default function DeleteData() {
             Send an email to our support team and we'll handle everything within 30 days.
           </p>
           <a
-            href="mailto:support@dmgennie.in?subject=Data%20Deletion%20Request"
+            href="mailto:support@dmgenie.in?subject=Data%20Deletion%20Request"
             className="inline-flex items-center gap-2 bg-red-500 text-white font-bold px-6 py-3 rounded-control hover:bg-red-600 transition-colors"
           >
             <Mail className="w-4 h-4" />
