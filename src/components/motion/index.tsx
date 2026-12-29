@@ -110,7 +110,7 @@ export function MaskedHeadline({
 }: {
   children: ReactNode
   className?: string
-  as?: 'h1' | 'h2' | 'h3'
+  as?: 'h1' | 'h2' | 'h3' | 'span'
   delay?: number
   /** animate on mount instead of on scroll (hero) */
   immediate?: boolean

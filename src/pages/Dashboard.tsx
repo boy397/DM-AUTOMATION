@@ -1365,6 +1365,7 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                 <Link to="/" className="flex items-center gap-2">
                     <BrandMark size={32} className="shrink-0" />
                     <span className="text-[16px] font-extrabold tracking-tight text-slate-900">DM-GENIE</span>
+                    {accountPlan.isPro && <span className="pro-tag" aria-label="Pro">PRO</span>}
                 </Link>
                 <div className="flex items-center gap-2">
                     <ThemeToggle className="h-10 w-10" />
@@ -1759,8 +1760,11 @@ function Sidebar({
                 <Link to="/" className={cx("flex items-center gap-2.5 px-5 pt-5", collapsed && "lg:justify-center lg:px-0")}>
                     <BrandMark size={32} className="shrink-0" />
                     <span className={hideOnCollapse}>
-                        <span className="block text-[17px] font-extrabold leading-5 tracking-tight text-slate-900">DM-GENIE</span>
-                        <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">Creator Dashboard</span>
+                        <span className="flex items-center gap-1.5">
+                            <span className="block text-[17px] font-extrabold leading-5 tracking-tight text-slate-900">DM-GENIE</span>
+                            {accountPlan.isPro && <span className="pro-tag" aria-label="Pro">PRO</span>}
+                        </span>
+                        <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">{accountPlan.isPro ? "Pro Workspace" : "Creator Dashboard"}</span>
                     </span>
                 </Link>
 
@@ -1896,9 +1900,7 @@ function SidebarPlanCompact({ usage, accountPlan, proOffer, onUpgrade }: { usage
         <div
             className={cx(
                 "rounded-card border p-2.5 transition-colors",
-                isPro
-                    ? "border-brand/35 bg-gradient-to-b from-white via-white to-brand-soft shadow-[0_10px_28px_-12px_rgb(var(--brand)/0.55)]"
-                    : "border-slate-200 bg-slate-50"
+                "border-slate-200 bg-slate-50"
             )}
         >
             <button
@@ -1912,9 +1914,8 @@ function SidebarPlanCompact({ usage, accountPlan, proOffer, onUpgrade }: { usage
                     <p className="text-[10px] font-bold leading-3 text-slate-500">Plan & usage</p>
                 </div>
                 <span className="flex items-center gap-1.5">
-                    <span className={cx("inline-flex h-6 items-center gap-1 rounded-full px-2 text-[10px] font-semibold ring-1", isPro ? "bg-brand-soft text-brand ring-brand/25" : isPaymentPending ? "bg-white text-amber-700 ring-amber-100" : "bg-white text-slate-500 ring-slate-200")}>
-                        {isPro && <Crown className="h-3 w-3 text-brand" />}
-                        {planLabel}
+                    <span className={cx(isPro ? "pro-tag" : "inline-flex h-6 items-center gap-1 rounded-full px-2 text-[10px] font-semibold ring-1", !isPro && (isPaymentPending ? "bg-white text-amber-700 ring-amber-100" : "bg-white text-slate-500 ring-slate-200"))}>
+                        {isPro ? "PRO" : planLabel}
                     </span>
                     <ChevronDown className={cx("h-4 w-4 text-slate-400 transition-transform duration-200", expanded && "rotate-180")} />
                 </span>

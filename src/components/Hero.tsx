@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useTransform, type Variants } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Link2, Menu, Send, X, Zap } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Link2, Menu, Send, X, Zap } from 'lucide-react'
 import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import { EASE_OUT, MaskedHeadline } from '@/components/motion'
 import { TrustChips } from './TrustChips'
@@ -13,6 +13,12 @@ const navItems = [
   { label: 'Pricing', href: '/pricing' },
   { label: 'How it Works', href: '#how-it-works' },
   { label: 'Affiliate', href: '/referral' },
+]
+
+const heroStats = [
+  { value: '0.4s', label: 'Avg DM delivery' },
+  { value: '25k+', label: 'Active creators' },
+  { value: '24/7', label: 'Always replying' },
 ]
 
 // Hero copy enters in a fixed sequence after the headline words have risen.
@@ -70,11 +76,13 @@ export function Hero() {
       {/* Navbar */}
       <motion.nav initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3 }} className="fixed left-0 right-0 top-0 z-[110] w-full">
         <div className="w-full px-4 py-4 transition-all duration-300 ease-out sm:px-6 lg:px-8">
-          <div className={`mx-auto flex max-w-6xl items-center justify-between rounded-full border px-5 py-2.5 backdrop-blur-md backdrop-saturate-150 transition-all duration-300 hover:border-brand/25 hover:shadow-[0_12px_36px_rgba(49,43,229,0.12)] ${
+          <div className={`relative mx-auto flex max-w-6xl items-center justify-between overflow-hidden rounded-full border px-5 py-2.5 backdrop-blur-2xl backdrop-saturate-[1.9] transition-all duration-300 hover:border-brand/30 hover:shadow-[0_14px_38px_rgba(49,43,229,0.16),inset_0_1px_1px_rgba(255,255,255,0.95)] ${
             isScrolled
-              ? 'border-white/75 bg-white/75 shadow-[0_8px_32px_rgba(17,18,22,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-black/[0.04] dark:border-white/15 dark:bg-zinc-900/75 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] dark:ring-white/[0.06]'
-              : 'border-white/60 bg-white/55 shadow-[0_4px_24px_rgba(17,18,22,0.06),inset_0_1px_0_rgba(255,255,255,0.75)] ring-1 ring-black/[0.03] dark:border-white/12 dark:bg-zinc-900/50 dark:shadow-[0_4px_24px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:ring-white/[0.05]'
+              ? 'border-slate-900/[0.09] bg-gradient-to-b from-white/65 via-slate-100/45 to-slate-200/35 shadow-[0_12px_34px_-6px_rgba(15,23,42,0.16),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(15,23,42,0.06)] dark:border-white/20 dark:from-white/[0.14] dark:via-zinc-900/80 dark:to-zinc-950/85 dark:shadow-[0_12px_36px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,255,255,0.22)]'
+              : 'border-slate-900/[0.08] bg-gradient-to-b from-white/50 via-slate-100/30 to-slate-200/25 shadow-[0_8px_28px_-6px_rgba(15,23,42,0.12),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(15,23,42,0.05)] dark:border-white/15 dark:from-white/[0.10] dark:via-zinc-900/60 dark:to-zinc-950/70 dark:shadow-[0_8px_28px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.16)]'
           }`}>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/30 via-transparent to-brand/[0.04] dark:from-white/[0.05] dark:to-brand/[0.08]" />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-95 dark:via-white/35" />
             <motion.div whileHover={{ scale: 1.03 }} className="flex cursor-pointer items-center gap-2.5" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
               <BrandMark size={32} />
               <span className="font-extrabold text-xl tracking-tight text-foreground">DM-GENIE</span>
@@ -86,7 +94,7 @@ export function Hero() {
                   <Link
                     key={item.label}
                     to={item.href}
-                    className="rounded-full px-3.5 py-1.5 text-sm font-semibold text-slate-600 transition-all duration-200 hover:bg-brand-soft hover:text-brand dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                    className="fx-btn fx-btn-light rounded-full px-3.5 py-1.5 text-sm font-semibold text-slate-600 transition-all duration-200 dark:text-slate-300"
                   >
                     {item.label}
                   </Link>
@@ -94,7 +102,7 @@ export function Hero() {
                   <a
                     key={item.label}
                     href={item.href}
-                    className="rounded-full px-3.5 py-1.5 text-sm font-semibold text-slate-600 transition-all duration-200 hover:bg-brand-soft hover:text-brand dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                    className="fx-btn fx-btn-light rounded-full px-3.5 py-1.5 text-sm font-semibold text-slate-600 transition-all duration-200 dark:text-slate-300"
                   >
                     {item.label}
                   </a>
@@ -103,9 +111,9 @@ export function Hero() {
             </div>
 
             <div className="flex items-center space-x-3">
-              <ThemeToggle />
+              <ThemeToggle className="fx-btn fx-btn-light" />
               <Link to="/signup" className="hidden sm:block">
-                <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="fx-btn hidden rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-brand-hover hover:shadow-[0_10px_24px_-6px_rgb(var(--brand)/0.45)] sm:block">
+                <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="fx-btn hidden rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:shadow-[0_10px_24px_-6px_rgb(var(--brand)/0.45)] sm:block">
                   Get Started Free
                 </motion.button>
               </Link>
@@ -148,18 +156,40 @@ export function Hero() {
       {/* Hero Content */}
       <div className="relative z-10 mx-auto grid min-h-[calc(100vh-2rem)] max-w-[1440px] grid-cols-1 items-center gap-12 px-6 pb-16 pt-32 sm:px-8 sm:pb-20 sm:pt-36 lg:grid-cols-[minmax(0,1.02fr)_minmax(340px,0.88fr)] lg:gap-10 lg:px-12 xl:gap-16">
         <motion.div initial="hidden" animate="visible" style={{ y: copyY, opacity: copyOpacity }} className="mx-auto w-full max-w-[660px] text-center text-foreground lg:mx-0 lg:text-left">
-          <motion.div
-            variants={heroItem(0.1)}
-            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-brand/20 bg-brand-soft px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand"
-          >
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            Official Meta Tech Provider
+          {/* Brand partnership pill */}
+          <motion.div variants={heroItem(0.1)}>
+            <Link
+              to="/signup"
+              className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-border bg-card/90 px-4 py-1.5 text-sm shadow-rest backdrop-blur transition hover:border-brand/30"
+            >
+              <span className="font-extrabold tracking-tight text-foreground">DM-GENIE</span>
+              <span className="text-xs font-medium text-ink-muted" aria-hidden="true">×</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                <svg
+                  viewBox="0 0 24 14"
+                  className="h-3.5 w-5 text-[#0081FB]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6.8 1.5C4.1 1.5 2 3.8 2 7s2.1 5.5 4.8 5.5c2.2 0 3.7-2 5.2-5.5 1.5-3.5 3-5.5 5.2-5.5C19.9 1.5 22 3.8 22 7s-2.1 5.5-4.8 5.5c-2.2 0-3.7-2-5.2-5.5-1.5-3.5-3-5.5-5.2-5.5Z" />
+                </svg>
+                <span>Meta</span>
+              </span>
+            </Link>
           </motion.div>
 
-          <MaskedHeadline as="h1" immediate delay={0.25} className="mx-auto mb-6 max-w-[760px] text-4xl font-semibold leading-[1.04] tracking-[-0.03em] text-slate-900 dark:text-slate-50 sm:text-5xl md:text-6xl lg:mx-0 lg:max-w-[680px] xl:text-[4.5rem]">
-            Automate Instagram DMs from{' '}
-            <span className="type-accent pr-1">Comments</span>
-          </MaskedHeadline>
+          <h1 className="mx-auto mb-6 max-w-[760px] text-slate-900 dark:text-slate-50 lg:mx-0 lg:max-w-[680px]">
+            <MaskedHeadline as="span" immediate delay={0.2} className="block text-2xl font-medium leading-tight tracking-[-0.02em] text-ink-muted sm:text-3xl md:text-[2.15rem]">
+              Automate Instagram DMs
+            </MaskedHeadline>
+            <MaskedHeadline as="span" immediate delay={0.32} className="mt-1 block text-5xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-7xl xl:text-[5.25rem]">
+              from <span className="type-accent pr-1">Comments</span>
+            </MaskedHeadline>
+          </h1>
 
           {/* Largest Contentful Paint element: painted immediately, never animated in. */}
           <p className="mx-auto mb-8 max-w-[620px] text-lg font-medium leading-relaxed text-slate-600 dark:text-slate-300 sm:text-xl lg:mx-0">
@@ -182,6 +212,17 @@ export function Hero() {
           <motion.div variants={heroItem(0.5)}>
             <TrustChips className="mt-6 justify-center lg:justify-start" />
           </motion.div>
+
+          {/* Proof row: the numbers the rest of the page backs up */}
+          <motion.dl variants={heroItem(0.6)} className="mx-auto mt-10 grid max-w-[520px] grid-cols-3 divide-x divide-border rounded-card border border-border bg-card/70 py-4 text-center shadow-rest backdrop-blur lg:mx-0">
+            {heroStats.map((stat) => (
+              <div key={stat.label} className="px-3">
+                <dt className="sr-only">{stat.label}</dt>
+                <dd className="text-xl font-semibold tabular-nums tracking-tight text-foreground sm:text-2xl">{stat.value}</dd>
+                <dd className="mt-0.5 text-[11px] font-semibold text-ink-muted sm:text-xs">{stat.label}</dd>
+              </div>
+            ))}
+          </motion.dl>
 
         </motion.div>
 

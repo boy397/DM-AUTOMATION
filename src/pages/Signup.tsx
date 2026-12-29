@@ -4,15 +4,12 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
+  ArrowLeft,
   ArrowRight,
-  Check,
   Eye,
   EyeOff,
   Loader2,
-  Lock,
-  Mail,
   Send,
-  Shield,
 } from 'lucide-react'
 import { LoadingScreen } from '@/components/Loading'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -20,15 +17,6 @@ import { useAuth, beginSession } from '@/context/AuthContext'
 import { apiUrl } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
 import { BrandMark } from '@/components/BrandMark'
-
-function DMGenieLogo() {
-  return (
-    <Link to="/" className="inline-flex items-center gap-2.5 group">
-      <BrandMark size={38} />
-      <span className="text-2xl font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-brand dark:text-white">DM-GENIE</span>
-    </Link>
-  )
-}
 
 function GoogleIcon() {
   return (
@@ -60,144 +48,60 @@ function isValidEmail(value: string) {
 }
 
 
-function CreatorProof() {
+const rotatingPhrases = [
+  'creator launches.',
+  'comment-to-DM.',
+  'lead capture.',
+  'instant replies.',
+]
+
+function TypewriterPhrase() {
+  const [phraseIndex, setPhraseIndex] = useState(0)
+  const [charCount, setCharCount] = useState(rotatingPhrases[0].length)
+  const [deleting, setDeleting] = useState(false)
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+
+    const current = rotatingPhrases[phraseIndex]
+    const delay = !deleting && charCount === current.length
+      ? 1800
+      : deleting && charCount === 0
+        ? 300
+        : deleting
+          ? 38
+          : 62
+
+    const timer = window.setTimeout(() => {
+      if (!deleting) {
+        if (charCount < current.length) {
+          setCharCount((c) => c + 1)
+        } else {
+          setDeleting(true)
+        }
+      } else if (charCount > 0) {
+        setCharCount((c) => c - 1)
+      } else {
+        setDeleting(false)
+        setPhraseIndex((i) => (i + 1) % rotatingPhrases.length)
+      }
+    }, delay)
+
+    return () => window.clearTimeout(timer)
+  }, [charCount, deleting, phraseIndex])
+
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-      <div className="flex -space-x-2">
-        {['A', 'M', 'R', 'S', 'K'].map((initial, index) => (
-          <span
-            key={initial}
-            className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-brand text-[11px] font-semibold text-white"
-            style={{ opacity: 1 - index * 0.045 }}
-          >
-            {initial}
-          </span>
-        ))}
-      </div>
-      <p className="text-xs font-bold text-slate-500">Joined by 2,000+ Instagram creators</p>
-    </div>
+    <span className="font-medium text-ink-muted">
+      {rotatingPhrases[phraseIndex].slice(0, charCount)}
+      <span className="ml-0.5 inline-block h-[1em] w-[1.5px] translate-y-[2px] animate-pulse bg-ink-muted/60" aria-hidden="true" />
+    </span>
   )
 }
 
-function AuthShowcase() {
-  return (
-    <div className="relative flex flex-col items-center justify-center overflow-hidden px-2 py-8 sm:py-10 lg:px-4 lg:py-0">
-      <motion.div
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-[min(76vw,18.5rem)] sm:w-[min(50vw,18.75rem)] lg:w-[min(27vw,17.25rem)] xl:w-[18rem]"
-      >
-        <div className="relative aspect-[390/812] rounded-[2.75rem] border border-white/30 bg-slate-900 p-[7px] shadow-raised">
-          <div className="absolute -right-5 top-24 z-30 rounded-card border border-white/70 bg-white/90 px-3 py-2 text-center backdrop-blur-xl">
-            <p className="text-sm font-semibold leading-none text-brand">+2.3K</p>
-            <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-slate-500">followers</p>
-          </div>
-          <div className="pointer-events-none absolute inset-x-14 top-1.5 h-px bg-gradient-to-r from-transparent via-white/22 to-transparent" />
-          <div className="relative h-full overflow-hidden rounded-panel border border-white/[0.055] bg-slate-950">
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#111016_0%,#09090d_56%,#080609_100%)]" />
-            <div className="pointer-events-none absolute inset-0 opacity-[0.02] [background-image:linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:32px_32px]" />
-            <div className="absolute left-1/2 top-0 z-20 h-6 w-28 -translate-x-1/2 rounded-b-card bg-slate-950" />
-
-            <div className="relative z-10 flex h-full flex-col px-4 pb-4 pt-3 text-white">
-              <div className="flex h-7 items-center justify-between px-1 text-[10px] font-semibold text-white/70">
-                <span>9:41</span>
-                <div className="flex items-center gap-1.5 opacity-75">
-                  <span className="h-1.5 w-3.5 rounded-full bg-white" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                  <span className="h-2.5 w-5 rounded-[4px] border border-white/70">
-                    <span className="block h-full w-3 rounded-[3px] bg-white/80" />
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-3 rounded-card border border-white/[0.06] bg-white/[0.04] p-2.5">
-                <div className="flex items-center justify-between gap-2.5">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <BrandMark size={32} className="shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-bold leading-tight">DM-GENIE</p>
-                      <p className="mt-0.5 text-[10px] font-medium text-white/[0.44]">Instagram Connected</p>
-                    </div>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/[0.12] bg-emerald-400/[0.065] px-1.5 py-0.5 text-[7.5px] font-bold text-emerald-300">
-                    <span className="h-1 w-1 rounded-full bg-emerald-300" />
-                    Automation Active
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-                <div className="rounded-card border border-white/[0.06] bg-white/[0.032] px-2 py-2 text-center">
-                  <p className="text-[15px] font-semibold leading-none text-white">1,247</p>
-                  <p className="mt-1 text-[8px] font-bold uppercase tracking-wide text-white/[0.34]">Leads</p>
-                </div>
-                <div className="rounded-card border border-white/[0.06] bg-white/[0.032] px-2 py-2 text-center">
-                  <p className="text-[15px] font-semibold leading-none text-white">98%</p>
-                  <p className="mt-1 text-[8px] font-bold uppercase tracking-wide text-white/[0.34]">Reply Rate</p>
-                </div>
-                <div className="rounded-card border border-white/[0.06] bg-white/[0.032] px-2 py-2 text-center">
-                  <p className="text-[15px] font-semibold leading-none text-white">3</p>
-                  <p className="mt-1 text-[8px] font-bold uppercase tracking-wide text-white/[0.34]">Active Triggers</p>
-                </div>
-              </div>
-
-              <div className="mt-2.5 rounded-card border border-white/[0.06] bg-white/[0.032] p-3">
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/[0.38]">Incoming comment</p>
-                  <span className="rounded-full bg-white/[0.055] px-2 py-0.5 text-[9px] font-medium text-white/[0.46]">now</span>
-                </div>
-                <p className="text-[13px] leading-relaxed text-white/[0.86]">
-                  <span className="font-semibold text-white">@creator</span> commented "drop the link 🔥"
-                </p>
-              </div>
-
-              <div className="mt-2.5 rounded-card bg-brand p-3">
-                <div className="flex items-center gap-2">
-                  <Send className="h-3.5 w-3.5 text-white/[0.72]" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/[0.62]">AI Auto Reply</span>
-                </div>
-                <p className="mt-2 text-[13px] font-medium leading-snug text-white/[0.94]">
-                  Here's your guide. Tap below to open it.
-                </p>
-                <button type="button" className="mt-2.5 flex w-full items-center justify-center rounded-control bg-white px-3 py-1.5 text-xs font-semibold text-brand-hover">
-                  Open Guide
-                </button>
-              </div>
-
-              <div className="mt-auto space-y-2 pt-3">
-                <div className="rounded-card border border-white/[0.06] bg-white/[0.035] p-2.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/[0.09] text-emerald-300">
-                      <Check className="h-3.5 w-3.5 stroke-[3]" />
-                    </span>
-                    <div>
-                      <p className="text-xs font-bold text-white">Lead captured</p>
-                      <p className="text-[10px] font-medium text-white/[0.42]">Saved to campaign</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rounded-card border border-white/[0.06] bg-white/[0.035] p-2.5">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Shield className="h-3.5 w-3.5 shrink-0 text-brand/40" />
-                      <span className="truncate text-[11px] font-bold text-white/[0.76]">Meta API Connected</span>
-                    </div>
-                    <span className="rounded-full border border-emerald-400/[0.12] bg-emerald-400/[0.07] px-2 py-0.5 text-[8px] font-bold text-emerald-300">Verified</span>
-                  </div>
-                  <p className="mt-1.5 text-[9px] font-medium text-white/[0.42]">Secure OAuth &middot; Password-free</p>
-                </div>
-              </div>
-
-              <div className="mx-auto mt-2.5 h-1.5 w-24 rounded-full bg-white/[0.18]" />
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    </div>
-  )
-}
+// Minimalist editorial auth layout; all auth handlers live in Signup() below.
 
 export default function Signup() {
   const navigate = useNavigate()
@@ -419,7 +323,7 @@ export default function Signup() {
     window.location.href = apiUrl(`/api/auth/google?mode=${authMode}`)
   }
 
-  const inputCls = 'h-12 w-full rounded-control border border-slate-200/90 bg-slate-50/75 pl-11 pr-4 text-sm font-medium text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/10 dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-100 dark:placeholder:text-slate-400 dark:hover:border-white/25 dark:focus:border-indigo-400/70 dark:focus:bg-slate-900 dark:focus:ring-indigo-500/20'
+  const inputCls = 'h-10 w-full rounded-lg border border-border bg-background px-3.5 text-sm font-medium text-foreground outline-none transition placeholder:text-ink-muted/60 hover:border-ink-muted/40 focus:border-brand focus:ring-2 focus:ring-brand/15'
 
   if (authLoading || sessionRedirecting) {
     return (
@@ -432,260 +336,320 @@ export default function Signup() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-200">
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.65),rgba(245,247,255,0.92))] dark:opacity-0" />
-      <div className="pointer-events-none absolute inset-0 opacity-[0.16] [background-image:linear-gradient(rgba(49,43,229,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(49,43,229,0.08)_1px,transparent_1px)] [background-size:56px_56px]" />
-
+    <div className="relative min-h-screen bg-background text-foreground">
+      <Link
+        to="/"
+        className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-full bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 dark:border dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-secondary/80 sm:left-6 sm:top-6"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Back to home
+      </Link>
       <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
         <ThemeToggle />
       </div>
 
-      <div className="relative z-10 mx-auto grid min-h-screen max-w-6xl grid-cols-1 items-center gap-10 px-5 py-8 sm:px-8 lg:grid-cols-[0.92fr_1fr] lg:gap-12 lg:px-10 lg:py-10">
-        <div className="dmg-auth flex items-center justify-center lg:justify-start">
+      <div className="mx-auto grid min-h-screen max-w-[1440px] grid-cols-1 lg:grid-cols-2">
+        {/* Left editorial column */}
+        <div className="hidden flex-col justify-center border-r border-border/70 px-12 xl:px-20 lg:flex">
+          <div className="max-w-lg">
+            <h1 className="text-5xl font-extrabold leading-[1.05] tracking-[-0.035em] text-foreground xl:text-[3.5rem]">
+              <span className="block">Grow your</span>
+              <span className="block">audience,</span>
+              <span className="block">
+                <span className="type-accent font-normal pr-1">effortlessly.</span>
+              </span>
+            </h1>
+
+            <p className="mt-6 text-lg font-bold tracking-tight text-foreground">
+              Built for <TypewriterPhrase />
+            </p>
+
+            <div className="my-5 h-px w-10 bg-border" />
+
+            <p className="text-sm font-medium leading-relaxed text-ink-muted">
+              Reply in seconds and capture warm leads.
+              <br />
+              DM-GENIE runs quietly in the background while you create.
+            </p>
+          </div>
+        </div>
+
+        {/* Right minimalist auth card column */}
+        <div className="flex items-center justify-center px-5 py-12 sm:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="w-full max-w-[25.5rem]"
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-[400px]"
           >
-            <DMGenieLogo />
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-raised">
+              <div className="p-7 sm:p-8">
+                <div className="mb-5 flex justify-center">
+                  <Link to="/" aria-label="DM-GENIE Home" className="inline-flex items-center transition-transform hover:scale-105">
+                    <BrandMark size={32} />
+                  </Link>
+                </div>
 
-            <div className="mt-7 rounded-panel border border-white/80 bg-white/[0.78] p-5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80 sm:p-6">
-              <div className="mb-5 grid grid-cols-2 rounded-card border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/12 dark:bg-slate-950/70">
-                {(['signup', 'signin'] as const).map((mode) => {
-                  const active = authMode === mode
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => switchAuthMode(mode)}
-                      className={`relative h-10 rounded-control text-sm font-semibold transition-colors duration-200 ${
-                        active
-                          ? 'text-white'
-                          : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                      }`}
+                <AnimatePresence mode="wait">
+                  {authMode === 'signup' ? (
+                    <motion.div
+                      key="signup"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.16 }}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="authModePill"
-                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 rounded-control bg-brand shadow-rest"
-                        />
-                      )}
-                      <span className="relative z-10">{mode === 'signup' ? 'Sign Up' : 'Sign In'}</span>
-                    </button>
-                  )
-                })}
-              </div>
-
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/[0.74] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand dark:border-white/15 dark:bg-slate-900/75">
-                {authMode === 'signin' ? <Shield className="h-3.5 w-3.5 text-emerald-600" /> : <Check className="h-3.5 w-3.5 stroke-[3] text-emerald-600" />}
-                {authMode === 'signin' ? 'Secure sign in' : 'Secure signup'}
-              </div>
-
-              <AnimatePresence mode="wait">
-                {authMode === 'signup' ? (
-                  <motion.div
-                    key="signup"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    <h1 className="text-[1.65rem] font-semibold tracking-[-0.03em] text-slate-900 dark:text-white sm:text-3xl">Get Started <span className="type-accent pr-1">Free</span></h1>
-                    <p className="mt-2.5 text-sm font-medium leading-6 text-slate-500 dark:text-slate-400">
-                      Create your account and start automating Instagram DMs in minutes.
-                    </p>
-
-                    {signUpSuccess ? (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mt-8 rounded-card border border-emerald-500/20 bg-emerald-500/10 p-6 text-center"
-                      >
-                        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-card bg-emerald-500/10 text-emerald-600">
-                          <Send className="h-6 w-6" />
-                        </div>
-                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Check your inbox</h3>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                          We sent a confirmation email to <strong>{email}</strong>. Click the link to activate your account.
+                      <div className="text-center">
+                        <h2 className="text-2xl font-semibold tracking-[-0.03em] text-foreground">
+                          Get Started <span className="type-accent pr-1">Free</span>
+                        </h2>
+                        <p className="mt-1.5 text-xs font-medium leading-relaxed text-ink-muted">
+                          Create your account and start automating Instagram DMs in minutes.
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => switchAuthMode('signin')}
-                          className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
-                        >
-                          Already confirmed? Sign in <ArrowRight className="h-4 w-4" />
-                        </button>
-                      </motion.div>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={handleGoogleSignIn}
-                          disabled={googleLoading || signUpLoading}
-                          className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-control border border-slate-200 bg-white/[0.82] px-4 text-sm font-semibold text-slate-900 transition-all duration-200 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-800"
-                        >
-                          {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
-                          {googleLoading ? 'Connecting...' : 'Continue with Google'}
-                        </button>
+                      </div>
 
-                        <div className="my-5 flex items-center gap-4">
-                          <div className="h-px flex-1 bg-slate-200" />
-                          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">or</span>
-                          <div className="h-px flex-1 bg-slate-200" />
+                      {signUpSuccess ? (
+                        <div className="mt-6 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-5 text-center">
+                          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                            <Send className="h-5 w-5" />
+                          </div>
+                          <h3 className="text-base font-semibold text-foreground">Check your inbox</h3>
+                          <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                            We sent a confirmation link to <strong className="text-foreground">{email}</strong>.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => switchAuthMode('signin')}
+                            className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                          >
+                            Already confirmed? Sign in <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={handleGoogleSignIn}
+                            disabled={googleLoading || signUpLoading}
+                            className="mt-6 flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground shadow-sm transition hover:bg-secondary/60 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+                            {googleLoading ? 'Connecting...' : 'Continue with Google'}
+                          </button>
+
+                          <div className="my-5 flex items-center gap-3">
+                            <div className="h-px flex-1 bg-border" />
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">or</span>
+                            <div className="h-px flex-1 bg-border" />
+                          </div>
+
+                          {signUpError && (
+                            <div className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 p-2.5 text-center text-xs font-semibold text-red-600 dark:text-red-400">
+                              {signUpError}
+                            </div>
+                          )}
+
+                          <form onSubmit={handleSignUp} className="space-y-3.5" noValidate>
+                            <div>
+                              <label className="mb-1.5 block text-xs font-semibold text-foreground">Email address</label>
+                              <input
+                                type="email"
+                                placeholder="Enter your email address"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                className={inputCls}
+                                autoComplete="email"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="mb-1.5 block text-xs font-semibold text-foreground">Password</label>
+                              <div className="relative">
+                                <input
+                                  type={showSignUpPassword ? 'text' : 'password'}
+                                  placeholder="Create a password"
+                                  value={password}
+                                  onChange={(e) => setPassword(e.target.value)}
+                                  className={`${inputCls} pr-10`}
+                                  autoComplete="new-password"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setShowSignUpPassword((v) => !v)}
+                                  aria-label={showSignUpPassword ? 'Hide password' : 'Show password'}
+                                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-ink-muted transition-colors hover:text-foreground"
+                                >
+                                  {showSignUpPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
+                              </div>
+                            </div>
+
+                            <p className="pt-0.5 text-[11px] leading-relaxed text-ink-muted">
+                              By continuing, you agree to the{' '}
+                              <Link to="/terms" className="font-medium text-foreground underline underline-offset-2 hover:text-brand">Terms of Service</Link>
+                              {' '}and{' '}
+                              <Link to="/privacy" className="font-medium text-foreground underline underline-offset-2 hover:text-brand">Privacy Policy</Link>.
+                            </p>
+
+                            <button
+                              type="submit"
+                              disabled={signUpLoading || googleLoading}
+                              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-brand dark:hover:bg-brand-hover"
+                            >
+                              {signUpLoading ? (
+                                <><Loader2 className="h-4 w-4 animate-spin" /> Creating account...</>
+                              ) : (
+                                <>Continue <span aria-hidden="true">▸</span></>
+                              )}
+                            </button>
+                          </form>
+                        </>
+                      )}
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="signin"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.16 }}
+                    >
+                      <div className="text-center">
+                        <h2 className="text-2xl font-semibold tracking-[-0.03em] text-foreground">
+                          Welcome <span className="type-accent pr-1">Back</span>
+                        </h2>
+                        <p className="mt-1.5 text-xs font-medium leading-relaxed text-ink-muted">
+                          Sign in to continue to your DM-GENIE dashboard.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleGoogleSignIn}
+                        disabled={googleLoading || signInLoading || passwordResetLoading}
+                        className="mt-6 flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground shadow-sm transition hover:bg-secondary/60 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+                        {googleLoading ? 'Connecting...' : 'Continue with Google'}
+                      </button>
+
+                      <div className="my-5 flex items-center gap-3">
+                        <div className="h-px flex-1 bg-border" />
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">or</span>
+                        <div className="h-px flex-1 bg-border" />
+                      </div>
+
+                      {signInError && (
+                        <div className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 p-2.5 text-center text-xs font-semibold text-red-600 dark:text-red-400">
+                          {signInError}
+                        </div>
+                      )}
+                      {signInNotice && (
+                        <div className="mb-4 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-center text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                          {signInNotice}
+                        </div>
+                      )}
+
+                      <form onSubmit={handleSignIn} className="space-y-3.5" noValidate>
+                        <div>
+                          <label className="mb-1.5 block text-xs font-semibold text-foreground">Email address</label>
+                          <input
+                            type="email"
+                            placeholder="Enter your email address"
+                            value={signInEmail}
+                            onChange={(e) => setSignInEmail(e.target.value)}
+                            className={inputCls}
+                            autoComplete="email"
+                          />
                         </div>
 
-                        {signUpError && (
-                          <div className="mb-4 rounded-control border border-red-500/20 bg-red-500/10 p-3 text-center text-sm font-semibold text-red-600">
-                            {signUpError}
-                          </div>
-                        )}
-
-                        <form onSubmit={handleSignUp} className="space-y-3.5" noValidate>
-                          <div className="relative">
-                            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="email" />
-                          </div>
-                          <div className="relative">
-                            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            <input type={showSignUpPassword ? 'text' : 'password'} placeholder="Password (min. 6 characters)" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputCls} pr-11`} autoComplete="new-password" />
+                        <div>
+                          <div className="mb-1.5 flex items-center justify-between">
+                            <label className="block text-xs font-semibold text-foreground">Password</label>
                             <button
                               type="button"
-                              onClick={() => setShowSignUpPassword((v) => !v)}
-                              aria-label={showSignUpPassword ? 'Hide password' : 'Show password'}
-                              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition-colors hover:text-brand"
+                              onClick={handlePasswordReset}
+                              disabled={signInLoading || googleLoading || passwordResetLoading}
+                              className="text-[11px] font-medium text-ink-muted transition-colors hover:text-brand disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                              {showSignUpPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              {passwordResetLoading ? 'Sending...' : 'Forgot password?'}
                             </button>
                           </div>
+                          <div className="relative">
+                            <input
+                              type={showSignInPassword ? 'text' : 'password'}
+                              placeholder="Enter your password"
+                              value={signInPassword}
+                              onChange={(e) => setSignInPassword(e.target.value)}
+                              className={`${inputCls} pr-10`}
+                              autoComplete="current-password"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowSignInPassword((v) => !v)}
+                              aria-label={showSignInPassword ? 'Hide password' : 'Show password'}
+                              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-ink-muted transition-colors hover:text-foreground"
+                            >
+                              {showSignInPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </button>
+                          </div>
+                        </div>
 
-                          <p className="text-center text-[11px] leading-relaxed text-slate-500">
-                            By joining you agree to our{' '}
-                            <Link to="/terms" className="font-bold text-brand hover:underline">Terms</Link>
-                            {' '}&amp;{' '}
-                            <Link to="/privacy" className="font-bold text-brand hover:underline">Privacy Policy</Link>
-                          </p>
-
-                          <button
-                            type="submit"
-                            disabled={signUpLoading || googleLoading}
-                            className="fx-btn premium-button flex h-12 w-full items-center justify-center gap-2 rounded-control text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-                          >
-                            {signUpLoading ? (
-                              <><Loader2 className="h-5 w-5 animate-spin" /> Creating account...</>
-                            ) : (
-                              'Create Free Account'
-                            )}
-                          </button>
-                          <p className="text-center text-[11px] font-semibold text-slate-500">No credit card required &bull; Cancel anytime</p>
-                        </form>
-
-                        <p className="mt-5 text-center text-sm font-medium text-slate-500">
-                          Already have an account?{' '}
-                          <button type="button" onClick={() => switchAuthMode('signin')} className="border-none bg-transparent font-semibold text-brand hover:underline">
-                            Sign in
-                          </button>
-                        </p>
-                        <CreatorProof />
-                      </>
-                    )}
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="signin"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    <h1 className="text-[1.65rem] font-semibold tracking-[-0.03em] text-slate-900 dark:text-white sm:text-3xl">Welcome <span className="type-accent pr-1">Back</span></h1>
-                    <p className="mt-2.5 text-sm font-medium leading-6 text-slate-500">
-                      Sign in to continue to your DM-GENIE dashboard.
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={handleGoogleSignIn}
-                      disabled={googleLoading || signInLoading || passwordResetLoading}
-                      className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-control border border-slate-200 bg-white/[0.82] px-4 text-sm font-black text-slate-900 transition-all duration-200 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
-                      {googleLoading ? 'Connecting...' : 'Continue with Google'}
-                    </button>
-
-                    <div className="my-5 flex items-center gap-4">
-                      <div className="h-px flex-1 bg-slate-200" />
-                      <span className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">or</span>
-                      <div className="h-px flex-1 bg-slate-200" />
-                    </div>
-
-                    {signInError && (
-                      <div className="mb-4 rounded-control border border-red-500/20 bg-red-500/10 p-3 text-center text-sm font-semibold text-red-600">{signInError}</div>
-                    )}
-                    {signInNotice && (
-                      <div className="mb-4 rounded-control border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-sm font-semibold text-emerald-700">{signInNotice}</div>
-                    )}
-
-                    <form onSubmit={handleSignIn} className="space-y-3.5" noValidate>
-                      <div className="relative">
-                        <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input type="email" placeholder="Email Address" value={signInEmail} onChange={(e) => setSignInEmail(e.target.value)} className={inputCls} autoComplete="email" />
-                      </div>
-                      <div className="relative">
-                        <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input type={showSignInPassword ? 'text' : 'password'} placeholder="Password" value={signInPassword} onChange={(e) => setSignInPassword(e.target.value)} className={`${inputCls} pr-11`} autoComplete="current-password" />
-                        <button
-                          type="button"
-                          onClick={() => setShowSignInPassword((v) => !v)}
-                          aria-label={showSignInPassword ? 'Hide password' : 'Show password'}
-                          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition-colors hover:text-brand"
-                        >
-                          {showSignInPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                      </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <label className="flex cursor-pointer select-none items-center gap-2 text-sm font-bold text-slate-500">
+                        <label className="flex cursor-pointer select-none items-center gap-2 text-xs font-medium text-ink-muted">
                           <input
                             type="checkbox"
                             checked={rememberMe}
                             onChange={(e) => setRememberMe(e.target.checked)}
-                            className="h-4 w-4 rounded border-slate-300 text-brand accent-brand focus:ring-brand"
+                            className="h-3.5 w-3.5 rounded border-border accent-brand focus:ring-brand"
                           />
                           Remember me on this device
                         </label>
-                        <button
-                          type="button"
-                          onClick={handlePasswordReset}
-                          disabled={signInLoading || googleLoading || passwordResetLoading}
-                          className="text-sm font-bold text-brand transition-colors hover:text-brand-hover hover:underline disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {passwordResetLoading ? 'Sending reset link...' : 'Forgot password?'}
-                        </button>
-                      </div>
-                      <button
-                        type="submit"
-                        disabled={signInLoading || googleLoading || passwordResetLoading}
-                        className="premium-button flex h-12 w-full items-center justify-center gap-2 rounded-control text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {signInLoading ? <><Loader2 className="h-5 w-5 animate-spin" /> Signing in...</> : 'Sign In'}
-                      </button>
-                    </form>
 
-                    <p className="mt-5 text-center text-sm font-medium text-slate-500">
-                      Don&apos;t have an account?{' '}
-                      <button type="button" onClick={() => switchAuthMode('signup')} className="border-none bg-transparent font-semibold text-brand hover:underline">
-                        Create account
-                      </button>
-                    </p>
-                  </motion.div>
+                        <button
+                          type="submit"
+                          disabled={signInLoading || googleLoading || passwordResetLoading}
+                          className="flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-brand dark:hover:bg-brand-hover"
+                        >
+                          {signInLoading ? (
+                            <><Loader2 className="h-4 w-4 animate-spin" /> Signing in...</>
+                          ) : (
+                            <>Continue <span aria-hidden="true">▸</span></>
+                          )}
+                        </button>
+                      </form>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="border-t border-border bg-secondary/40 px-6 py-3.5 text-center text-xs text-ink-muted">
+                {authMode === 'signup' ? (
+                  <>
+                    Already have an account?{' '}
+                    <button
+                      type="button"
+                      onClick={() => switchAuthMode('signin')}
+                      className="font-semibold text-foreground hover:text-brand hover:underline"
+                    >
+                      Sign in
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Don&apos;t have an account?{' '}
+                    <button
+                      type="button"
+                      onClick={() => switchAuthMode('signup')}
+                      className="font-semibold text-foreground hover:text-brand hover:underline"
+                    >
+                      Sign up
+                    </button>
+                  </>
                 )}
-              </AnimatePresence>
+              </div>
             </div>
           </motion.div>
         </div>
-
-        <AuthShowcase />
       </div>
     </div>
   )

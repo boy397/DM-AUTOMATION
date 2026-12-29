@@ -1,6 +1,6 @@
 'use client'
 
-import { MaskedHeadline, Stagger, StaggerItem } from '@/components/motion'
+import { MaskedHeadline, Reveal } from '@/components/motion'
 
 export function Testimonials() {
   const testimonials = [
@@ -40,33 +40,43 @@ export function Testimonials() {
     <section id="testimonials" className="relative overflow-hidden py-16 sm:py-20 lg:py-24 bg-muted/45">
       <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-80" />
       <div className="container relative mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="mb-16 text-center">
+        <div className="mb-12 text-center">
           <MaskedHeadline className="mb-4 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl">
             See What Creators Are{' '}
             <span className="type-accent pr-1">Saying</span>
           </MaskedHeadline>
         </div>
 
-        <Stagger stagger={0.1} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {testimonials.map((t) => (
-            <StaggerItem key={t.handle} hoverLift className="h-full">
-            <div className="ring-gradient relative h-full overflow-hidden rounded-card border border-transparent bg-card p-6 subtle-shadow transition-shadow duration-300 hover:elevated-shadow">
-              <span aria-hidden="true" className="pointer-events-none absolute right-5 top-4 h-12 font-serif text-[96px] leading-[0.9] text-brand/15">&ldquo;</span>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-brand rounded-full flex items-center justify-center text-white font-semibold">
-                  {t.name.charAt(0)}
-                </div>
-                <div>
-                  <div className="font-semibold text-foreground">{t.name}</div>
-                  <div className="text-muted-foreground text-sm">{t.handle}</div>
-                </div>
-              </div>
-              <p className="text-muted-foreground text-sm leading-relaxed">{t.text}</p>
-            </div>
-            </StaggerItem>
-          ))}
-        </Stagger>
       </div>
+
+      <Reveal className="space-y-5">
+        {[testimonials.slice(0, 3), testimonials.slice(3)].map((row, rowIndex) => (
+          <div key={rowIndex} className="marquee-mask">
+            <div
+              className={`marquee-track [&>*]:mr-5 ${rowIndex === 1 ? 'marquee-reverse' : ''}`}
+              style={{ ['--marquee-duration' as string]: rowIndex === 1 ? '64s' : '56s' }}
+            >
+              {[...row, ...row, ...row, ...row].map((t, i) => (
+                <figure
+                  key={`${t.handle}-${i}`}
+                  aria-hidden={i >= row.length}
+                  className="ring-gradient relative flex w-[320px] shrink-0 flex-col rounded-card border border-transparent bg-card p-6 shadow-rest sm:w-[380px]"
+                >
+                  <span aria-hidden="true" className="mb-1 h-9 font-serif text-6xl leading-none text-brand/30">&ldquo;</span>
+                  <blockquote className="flex-1 text-[15px] leading-relaxed text-foreground/85">{t.text}</blockquote>
+                  <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white">{t.name.charAt(0)}</span>
+                    <span>
+                      <span className="block text-sm font-semibold text-foreground">{t.name}</span>
+                      <span className="block text-xs text-muted-foreground">{t.handle}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        ))}
+      </Reveal>
     </section>
   )
 }

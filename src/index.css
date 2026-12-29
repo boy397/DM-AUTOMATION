@@ -766,53 +766,51 @@ body::after {
 }
 
 /*
- * Pro theme — Pro accounts get their own look: the dashboard root carries .dmg-pro, which
- * re-points the brand tokens to antique gold. Every brand-coloured element (buttons, active
- * states, badges, progress bars, charts, background wash, plan card) turns gold for Pro,
- * while free accounts keep the logo cobalt. Deep gold keeps white button text readable.
+ * Pro theme — like YouTube vs YouTube Premium: Pro accounts keep the exact same cobalt UI as
+ * free accounts. What changes is identity, not paint: a "PRO" tag beside the wordmark, a
+ * "Pro member" chip, and Pro-only copy. .dmg-pro stays on the dashboard root as a hook only.
  */
-.dmg-pro {
-  --brand: 156 111 18;        /* #9C6F12 antique gold */
-  --brand-hover: 128 90 12;
-  --brand-soft: 251 244 226;  /* #FBF4E2 champagne */
-  --brand-glow: 214 170 72;
-  --ring: 156 111 18;
-  --accent-blue: 156 111 18;
-  --accent-violet: 184 134 42;
-  --ui-highlight: #FBF1D6;
+/* "PRO" wordmark tag — solid ink block, like the Premium label next to a logo. */
+.pro-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: #fff;
+  background: rgb(var(--ink-deep));
 }
-.dark .dmg-pro {
-  --brand: 214 170 72;        /* #D6AA48 */
-  --brand-hover: 232 197 108;
-  --brand-soft: 52 40 16;
-  --brand-glow: 214 170 72;
-  --ring: 214 170 72;
-  --accent-blue: 214 170 72;
-  --accent-violet: 232 197 108;
-  --ui-highlight: #33280F;
-}
-/* Solid gold buttons get a metallic gradient; dark text in dark mode where gold is light. */
-.dmg-pro [class~="bg-brand"].fx-btn,
-.dmg-pro .premium-button {
-  background-image: linear-gradient(135deg, #C99A3A 0%, #9C6F12 55%, #7E590C 100%);
-}
-.dark .dmg-pro [class~="bg-brand"].fx-btn,
-.dark .dmg-pro .premium-button {
-  background-image: linear-gradient(135deg, #F1D58C 0%, #D6AA48 55%, #B8892B 100%);
-  color: #1F1606;
-}
-.dmg-pro .fx-btn, .dmg-pro .premium-button { --fx-fill: #2A1E06; --fx-text: #F8E7B8; }
-.dark .dmg-pro .fx-btn, .dark .dmg-pro .premium-button { --fx-fill: #FBF1D6; --fx-text: #1F1606; }
-/* Warmer canvas wash for Pro. */
-.dmg-pro.dmg-surface:not(.fixed-wrapper) {
-  background-image:
-    radial-gradient(900px 420px at 100% -10%, rgb(214 170 72 / 0.16), transparent 70%),
-    radial-gradient(700px 380px at 15% -15%, rgb(232 197 108 / 0.10), transparent 70%);
-}
-/* "Pro member" chip. */
+.dark .pro-tag { color: rgb(var(--ink-deep)); background: #f1f5f9; }
+/* "Pro member" chip — quiet, neutral, with a brand-coloured crown. */
 .pro-chip {
-  color: #6F4B0B;
-  background: linear-gradient(135deg, #FFF7DA, #F3D98B);
-  box-shadow: inset 0 0 0 1px rgb(201 154 58 / 0.55), 0 4px 14px -6px rgb(201 154 58 / 0.6);
+  color: rgb(var(--ink));
+  background: rgb(var(--card));
+  box-shadow: inset 0 0 0 1px rgb(var(--border)), 0 1px 2px rgb(15 23 42 / 0.05);
 }
-.dark .pro-chip { color: #1F1606; background: linear-gradient(135deg, #F6DF98, #D6AA48); }
+.pro-chip svg { color: rgb(var(--brand)); }
+
+/* ------------------------------------------------------------------
+ * Marquee — infinite horizontal strip. Children are rendered twice; the track slides by
+ * exactly half its width so the loop is seamless. Pauses on hover; still for reduced motion.
+ * ------------------------------------------------------------------ */
+.marquee-mask {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+.marquee-reverse { animation-direction: reverse; }
+.marquee-mask:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
