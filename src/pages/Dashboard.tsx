@@ -1479,7 +1479,7 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                                         onUpgrade={openUpgradeModal}
                                     />
                                 )}
-                                {tab === "inbox" && <InboxPage activity={activity} />}
+                                {tab === "inbox" && <InboxPage activity={activity} authFetch={authFetch} onReconnect={connectInstagram} />}
                                 {tab === "link-in-bio" && (
                                     <LinkInBioSection
                                         defaultHandle={settings?.instagramHandle || "@dmgenie.in"}
@@ -3771,7 +3771,7 @@ function AutomationBuilder({
                             </button>
                         ) : (
                             <button onClick={toggleReTrigger} className={cx("inline-flex items-center gap-2 rounded-card px-4 py-2.5 text-sm font-semibold", goldCtaCls)}>
-                                <Crown className={cx("h-4 w-4", goldCrownCls)} /> Re-trigger <span className="rounded-full bg-white/40 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em]">Pro</span>
+                                <Crown className={cx("h-4 w-4", goldCrownCls)} /> Re-trigger <span className="rounded-full bg-[#FFF3C4] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[#6F4B0B]">Pro</span>
                             </button>
                         )}
                     </div>
@@ -4894,7 +4894,7 @@ function ToggleSwitch({ active, onClick, label = "Toggle setting", disabled, id 
 function SmallBadge({ label, tone }: { label: string; tone: "purple" | "gold" | "green" | "gray" }) {
     const tones = {
         purple: "bg-brand-soft text-brand ring-brand/15",
-        gold: "bg-brand-soft text-brand ring-brand/20",
+        gold: "bg-amber-50 text-amber-800 ring-amber-300/70 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/30",
         green: "bg-emerald-50 text-emerald-700 ring-emerald-100",
         gray: "bg-slate-100 text-slate-500 ring-slate-200",
     };
@@ -5679,47 +5679,454 @@ function contactTimelineTone(tone: "purple" | "green" | "amber" | "slate") {
     return tones[tone];
 }
 
-function InboxPage({ activity }: { activity: LogEntry[] }) {
+type InboxMessage = {
+    id: string;
+    text: string | null;
+    kind: "text" | "attachment";
+    fromMe: boolean;
+    senderId: string | null;
+    senderUsername: string | null;
+    createdAt: string | null;
+    pending?: boolean;
+};
+type InboxConversation = {
+    id: string;
+    participant: { id: string | null; username: string | null };
+    updatedAt: string | null;
+    lastMessage: InboxMessage | null;
+    lastInboundAt: string | null;
+};
+type InboxThread = { conversation: InboxConversation; messages: InboxMessage[]; canReply: boolean };
+
+const INBOX_LIST_POLL_MS = 30_000;
+const INBOX_THREAD_POLL_MS = 10_000;
+const INBOX_MAX_LENGTH = 1000;
+const INBOX_REPLY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function inboxRelativeTime(value: string | null) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const diff = Date.now() - date.getTime();
+    if (diff < 60_000) return "now";
+    if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m`;
+    if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h`;
+    if (diff < 7 * 86_400_000) return `${Math.floor(diff / 86_400_000)}d`;
+    return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+function inboxMessageTime(value: string | null) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+
+function inboxName(conversation: InboxConversation) {
+    return conversation.participant.username ? `@${conversation.participant.username}` : "Instagram user";
+}
+
+function inboxWindowOpen(lastInboundAt: string | null) {
+    if (!lastInboundAt) return false;
+    const at = new Date(lastInboundAt).getTime();
+    return !Number.isNaN(at) && Date.now() - at < INBOX_REPLY_WINDOW_MS;
+}
+
+async function readInboxJson(response: Response) {
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data?.error || "Unable to load the inbox.");
+    return data;
+}
+
+function InboxAvatar({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
+    const letter = name.replace("@", "").charAt(0).toUpperCase() || "?";
     return (
-        <PageShell title="Inbox" subtitle="A unified conversation inbox for Instagram DMs is coming soon." tourKey="inbox">
-            <section className="relative overflow-hidden rounded-card border border-white bg-white p-6 shadow-raised sm:p-8">
-                <div className="relative mx-auto flex max-w-2xl flex-col items-center text-center">
-                    <span className="inline-flex h-8 items-center rounded-full bg-brand-soft px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand ring-1 ring-brand/15">
-                        Coming soon
-                    </span>
-                    <span className="mt-6 flex h-16 w-16 items-center justify-center rounded-card bg-slate-950 text-white shadow-raised">
-                        <Inbox className="h-7 w-7" />
-                    </span>
-                    <h2 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-slate-900 sm:text-3xl">DM-GENIE Inbox is being prepared</h2>
-                    <p className="mt-3 max-w-xl text-sm font-semibold leading-6 text-slate-500">
-                        Soon you will be able to see Instagram conversations, automation replies, lead captures, and follow-ups in one clean workspace.
-                    </p>
+        <span className={cx("flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-fuchsia-500 font-semibold text-white", size === "lg" ? "h-11 w-11 text-base" : "h-10 w-10 text-sm")}>
+            {letter}
+        </span>
+    );
+}
 
-                    <div className="mt-6 grid w-full gap-3 sm:grid-cols-3">
-                        {[
-                            { label: "Unified DM view", icon: <MessageCircle className="h-4 w-4" /> },
-                            { label: "Automation history", icon: <Bot className="h-4 w-4" /> },
-                            { label: "Lead follow-ups", icon: <UserPlus className="h-4 w-4" /> },
-                        ].map((item) => (
-                            <div key={item.label} className="rounded-card border border-slate-100 bg-slate-50/70 p-3 text-left">
-                                <span className="flex h-9 w-9 items-center justify-center rounded-control bg-white text-brand shadow-rest ring-1 ring-slate-100">
-                                    {item.icon}
-                                </span>
-                                <p className="mt-3 text-sm font-semibold text-slate-900">{item.label}</p>
+function InboxPage({
+    activity,
+    authFetch,
+    onReconnect,
+}: {
+    activity: LogEntry[];
+    authFetch: (url: string, options?: RequestInit) => Promise<Response>;
+    onReconnect: () => void;
+}) {
+    const [conversations, setConversations] = useState<InboxConversation[]>([]);
+    const [connected, setConnected] = useState(true);
+    const [listLoading, setListLoading] = useState(true);
+    const [listError, setListError] = useState("");
+    const [nextCursor, setNextCursor] = useState<string | null>(null);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [search, setSearch] = useState("");
+    const [filter, setFilter] = useState<"all" | "awaiting">("all");
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [thread, setThread] = useState<InboxThread | null>(null);
+    const [threadLoading, setThreadLoading] = useState(false);
+    const [threadError, setThreadError] = useState("");
+    const [draft, setDraft] = useState("");
+    const [sending, setSending] = useState(false);
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const selectedRef = useRef<string | null>(null);
+    selectedRef.current = selectedId;
+
+    const loadConversations = useCallback(async (silent = false) => {
+        if (!silent) setListLoading(true);
+        try {
+            const data = await readInboxJson(await authFetch("/api/inbox"));
+            setConnected(data.connected !== false);
+            setConversations(data.conversations || []);
+            setNextCursor(data.nextCursor || null);
+            setListError("");
+        } catch (error) {
+            if (!silent) setListError(error instanceof Error ? error.message : "Unable to load the inbox.");
+        } finally {
+            if (!silent) setListLoading(false);
+        }
+    }, [authFetch]);
+
+    const loadMore = async () => {
+        if (!nextCursor) return;
+        setLoadingMore(true);
+        try {
+            const data = await readInboxJson(await authFetch(`/api/inbox?after=${encodeURIComponent(nextCursor)}`));
+            setConversations((current) => {
+                const seen = new Set(current.map((item) => item.id));
+                return [...current, ...(data.conversations || []).filter((item: InboxConversation) => !seen.has(item.id))];
+            });
+            setNextCursor(data.nextCursor || null);
+        } catch (error) {
+            notify(error instanceof Error ? error.message : "Unable to load more conversations.");
+        } finally {
+            setLoadingMore(false);
+        }
+    };
+
+    const loadThread = useCallback(async (id: string, silent = false) => {
+        if (!silent) {
+            setThreadLoading(true);
+            setThreadError("");
+        }
+        try {
+            const data = await readInboxJson(await authFetch(`/api/inbox?view=thread&id=${encodeURIComponent(id)}`));
+            if (selectedRef.current !== id) return;
+            setThread({ conversation: data.conversation, messages: data.messages || [], canReply: Boolean(data.canReply) });
+            setThreadError("");
+        } catch (error) {
+            if (!silent && selectedRef.current === id) setThreadError(error instanceof Error ? error.message : "Unable to load this conversation.");
+        } finally {
+            if (!silent && selectedRef.current === id) setThreadLoading(false);
+        }
+    }, [authFetch]);
+
+    useEffect(() => {
+        loadConversations();
+    }, [loadConversations]);
+
+    // Poll while the tab is visible so new DMs show up without a manual refresh.
+    useEffect(() => {
+        if (!connected) return;
+        const timer = window.setInterval(() => {
+            if (document.visibilityState === "visible") loadConversations(true);
+        }, INBOX_LIST_POLL_MS);
+        return () => window.clearInterval(timer);
+    }, [connected, loadConversations]);
+
+    useEffect(() => {
+        if (!selectedId) return;
+        setThread(null);
+        setDraft("");
+        loadThread(selectedId);
+        const timer = window.setInterval(() => {
+            if (document.visibilityState === "visible") loadThread(selectedId, true);
+        }, INBOX_THREAD_POLL_MS);
+        return () => window.clearInterval(timer);
+    }, [selectedId, loadThread]);
+
+    useEffect(() => {
+        const node = scrollRef.current;
+        if (node) node.scrollTop = node.scrollHeight;
+    }, [thread?.messages.length, selectedId]);
+
+    const visibleConversations = useMemo(() => {
+        const query = search.trim().toLowerCase().replace(/^@/, "");
+        return conversations.filter((item) => {
+            if (filter === "awaiting" && !(item.lastMessage && !item.lastMessage.fromMe)) return false;
+            if (!query) return true;
+            return (item.participant.username || "").toLowerCase().includes(query) || (item.lastMessage?.text || "").toLowerCase().includes(query);
+        });
+    }, [conversations, search, filter]);
+
+    const awaitingCount = conversations.filter((item) => item.lastMessage && !item.lastMessage.fromMe).length;
+    const selected = thread?.conversation || conversations.find((item) => item.id === selectedId) || null;
+    const selectedUsername = selected?.participant.username?.toLowerCase() || "";
+    const automationHistory = useMemo(
+        () => (selectedUsername ? activity.filter((entry) => entry.user.replace("@", "").toLowerCase() === selectedUsername).slice(0, 5) : []),
+        [activity, selectedUsername]
+    );
+
+    const send = async () => {
+        const text = draft.trim();
+        const recipientId = selected?.participant.id;
+        if (!text || !recipientId || !selectedId || sending) return;
+        const conversationId = selectedId;
+        const optimistic: InboxMessage = {
+            id: `pending-${Date.now()}`, text, kind: "text", fromMe: true, senderId: null, senderUsername: null,
+            createdAt: new Date().toISOString(), pending: true,
+        };
+        setSending(true);
+        setDraft("");
+        setThread((current) => (current ? { ...current, messages: [...current.messages, optimistic] } : current));
+        try {
+            const data = await readInboxJson(await authFetch("/api/inbox", { method: "POST", body: JSON.stringify({ recipientId, text }) }));
+            setThread((current) => (current ? { ...current, messages: current.messages.map((m) => (m.id === optimistic.id ? data.message : m)) } : current));
+            setConversations((current) => current.map((item) => (item.id === conversationId ? { ...item, lastMessage: data.message, updatedAt: data.message.createdAt } : item)));
+        } catch (error) {
+            setThread((current) => (current ? { ...current, messages: current.messages.filter((m) => m.id !== optimistic.id) } : current));
+            setDraft(text);
+            toast.error(error instanceof Error ? error.message : "Unable to send message.");
+        } finally {
+            setSending(false);
+        }
+    };
+
+    const refreshButton = (
+        <button
+            onClick={() => {
+                loadConversations();
+                if (selectedId) loadThread(selectedId);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-card border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+            <RefreshCw className={cx("h-4 w-4", listLoading && "animate-spin")} />
+            Refresh
+        </button>
+    );
+
+    if (!listLoading && !connected) {
+        return (
+            <PageShell title="Inbox" subtitle="Read and reply to your Instagram DMs in one place." tourKey="inbox">
+                <section className="rounded-card border border-white bg-white p-8 text-center shadow-raised">
+                    <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-card bg-slate-950 text-white shadow-raised">
+                        <Instagram className="h-6 w-6" />
+                    </span>
+                    <h2 className="mt-4 text-xl font-semibold text-slate-900">Connect Instagram to open your inbox</h2>
+                    <p className="mx-auto mt-2 max-w-md text-sm font-semibold text-slate-500">DM-GENIE reads your Instagram Direct conversations so you can follow up on leads without leaving the dashboard.</p>
+                    <button onClick={onReconnect} className="fx-btn mt-5 inline-flex h-11 items-center gap-2 rounded-card bg-brand px-4 text-sm font-semibold text-white shadow-raised transition hover:bg-brand-hover">
+                        <Instagram className="h-4 w-4" />
+                        Connect Instagram
+                    </button>
+                </section>
+            </PageShell>
+        );
+    }
+
+    const windowOpen = thread ? thread.canReply || inboxWindowOpen(thread.conversation.lastInboundAt) : false;
+
+    return (
+        <PageShell title="Inbox" subtitle="Read and reply to your Instagram DMs in one place." tourKey="inbox" action={refreshButton}>
+            <section className="grid h-[calc(100vh-190px)] min-h-[520px] overflow-hidden rounded-card border border-white bg-white shadow-raised lg:grid-cols-[340px_1fr]">
+                {/* Conversation list */}
+                <div className={cx("flex min-h-0 flex-col border-slate-100 lg:border-r", selectedId && "hidden lg:flex")}>
+                    <div className="space-y-3 border-b border-slate-100 p-3">
+                        <label className="flex h-10 items-center gap-2 rounded-control border border-slate-200 bg-slate-50/70 px-3">
+                            <Search className="h-4 w-4 text-slate-400" />
+                            <input
+                                value={search}
+                                onChange={(event) => setSearch(event.target.value)}
+                                placeholder="Search conversations"
+                                className="w-full bg-transparent text-sm font-medium text-slate-800 outline-none placeholder:text-slate-400"
+                            />
+                        </label>
+                        <div className="flex gap-1.5">
+                            {([["all", `All (${conversations.length})`], ["awaiting", `Awaiting reply (${awaitingCount})`]] as const).map(([key, label]) => (
+                                <button
+                                    key={key}
+                                    onClick={() => setFilter(key)}
+                                    className={cx("h-8 rounded-full px-3 text-xs font-semibold transition", filter === key ? "bg-brand text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200")}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-y-auto">
+                        {listLoading && conversations.length === 0 ? (
+                            <div className="space-y-2 p-3">
+                                {[0, 1, 2, 3, 4].map((i) => <div key={i} className="dmgenie-shimmer h-14 rounded-control" />)}
                             </div>
-                        ))}
+                        ) : listError ? (
+                            <div className="p-4">
+                                <ErrorState title="Inbox unavailable" text={listError} onRetry={() => loadConversations()} />
+                            </div>
+                        ) : visibleConversations.length === 0 ? (
+                            <div className="flex flex-col items-center px-6 py-12 text-center">
+                                <MessageCircle className="h-8 w-8 text-slate-300" />
+                                <p className="mt-3 text-sm font-semibold text-slate-700">{conversations.length ? "No matching conversations" : "No conversations yet"}</p>
+                                <p className="mt-1 text-xs font-medium text-slate-500">{conversations.length ? "Try a different search or filter." : "New Instagram DMs will appear here automatically."}</p>
+                            </div>
+                        ) : (
+                            <ul>
+                                {visibleConversations.map((item) => {
+                                    const name = inboxName(item);
+                                    const awaiting = Boolean(item.lastMessage && !item.lastMessage.fromMe);
+                                    const preview = item.lastMessage ? (item.lastMessage.text || "Sent an attachment") : "No messages yet";
+                                    return (
+                                        <li key={item.id}>
+                                            <button
+                                                onClick={() => setSelectedId(item.id)}
+                                                className={cx("flex w-full items-center gap-3 border-b border-slate-50 px-3 py-3 text-left transition hover:bg-slate-50", selectedId === item.id && "bg-brand-soft hover:bg-brand-soft")}
+                                            >
+                                                <InboxAvatar name={name} />
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="flex items-center justify-between gap-2">
+                                                        <span className={cx("truncate text-sm text-slate-900", awaiting ? "font-bold" : "font-semibold")}>{name}</span>
+                                                        <span className="shrink-0 text-[11px] font-semibold text-slate-400">{inboxRelativeTime(item.updatedAt)}</span>
+                                                    </span>
+                                                    <span className="mt-0.5 flex items-center gap-2">
+                                                        <span className={cx("truncate text-xs", awaiting ? "font-semibold text-slate-700" : "font-medium text-slate-500")}>
+                                                            {item.lastMessage?.fromMe ? "You: " : ""}{preview}
+                                                        </span>
+                                                        {awaiting && <span className="h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="Awaiting reply" />}
+                                                    </span>
+                                                </span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+                        {nextCursor && !search && filter === "all" && (
+                            <div className="p-3">
+                                <button onClick={loadMore} disabled={loadingMore} className="h-9 w-full rounded-control border border-slate-200 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60">
+                                    {loadingMore ? "Loading…" : "Load older conversations"}
+                                </button>
+                            </div>
+                        )}
                     </div>
+                </div>
 
-                    <div className="mt-7 flex flex-col gap-2 sm:flex-row">
-                        <Link to="/pricing" className="fx-btn inline-flex h-11 items-center justify-center gap-2 rounded-card bg-brand px-4 text-sm font-semibold text-white shadow-raised transition hover:bg-brand-hover">
-                            <Crown className="h-4 w-4" />
-                            Get ready with Pro
-                        </Link>
-                        <button className="inline-flex h-11 items-center justify-center gap-2 rounded-card border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-                            <Bell className="h-4 w-4" />
-                            Notify me
-                        </button>
-                    </div>
+                {/* Thread */}
+                <div className={cx("min-h-0 flex-col", selectedId ? "flex" : "hidden lg:flex")}>
+                    {!selectedId || !selected ? (
+                        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+                            <span className="flex h-14 w-14 items-center justify-center rounded-card bg-slate-950 text-white shadow-raised">
+                                <Inbox className="h-6 w-6" />
+                            </span>
+                            <p className="mt-4 text-base font-semibold text-slate-900">Select a conversation</p>
+                            <p className="mt-1 max-w-sm text-sm font-medium text-slate-500">Pick a DM on the left to read the full thread and reply. Instagram allows replies within 24 hours of the person's last message.</p>
+                        </div>
+                    ) : (
+                        <>
+                            <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
+                                <button onClick={() => setSelectedId(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Back to conversations">
+                                    <ChevronLeft className="h-5 w-5" />
+                                </button>
+                                <InboxAvatar name={inboxName(selected)} size="lg" />
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-semibold text-slate-900">{inboxName(selected)}</p>
+                                    <p className="text-xs font-semibold text-slate-500">
+                                        {thread ? (windowOpen ? <span className="text-emerald-600">Reply window open</span> : "Reply window closed") : "Loading…"}
+                                        {automationHistory.length > 0 && ` · ${automationHistory.length} automation event${automationHistory.length === 1 ? "" : "s"}`}
+                                    </p>
+                                </div>
+                                {selected.participant.username && (
+                                    <a
+                                        href={`https://www.instagram.com/${selected.participant.username}/`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex h-9 items-center gap-1.5 rounded-control border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+                                    >
+                                        <ExternalLink className="h-3.5 w-3.5" />
+                                        Profile
+                                    </a>
+                                )}
+                            </header>
+
+                            {automationHistory.length > 0 && (
+                                <div className="flex gap-2 overflow-x-auto border-b border-slate-100 bg-slate-50/60 px-4 py-2">
+                                    {automationHistory.map((entry) => (
+                                        <span key={entry.id} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-100">
+                                            <Bot className="h-3 w-3 text-brand" />
+                                            {entry.keyword || entry.trigger} · {entry.status === "sent" ? "DM sent" : entry.status.replace(/_/g, " ")}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+
+                            <div ref={scrollRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-slate-50/40 px-4 py-4">
+                                {threadLoading && !thread ? (
+                                    <div className="space-y-3">
+                                        {[0, 1, 2].map((i) => <div key={i} className={cx("dmgenie-shimmer h-10 w-2/3 rounded-card", i % 2 && "ml-auto")} />)}
+                                    </div>
+                                ) : threadError ? (
+                                    <ErrorState title="Conversation unavailable" text={threadError} onRetry={() => loadThread(selectedId)} />
+                                ) : thread && thread.messages.length === 0 ? (
+                                    <p className="py-10 text-center text-sm font-medium text-slate-500">No messages in this conversation yet.</p>
+                                ) : (
+                                    thread?.messages.map((message) => (
+                                        <div key={message.id} className={cx("flex", message.fromMe ? "justify-end" : "justify-start")}>
+                                            <div className={cx("max-w-[75%] rounded-2xl px-3.5 py-2", message.fromMe ? "rounded-br-md bg-brand text-white" : "rounded-bl-md bg-white text-slate-800 ring-1 ring-slate-100", message.pending && "opacity-60")}>
+                                                <p className={cx("whitespace-pre-wrap break-words text-sm", message.kind === "attachment" && "italic opacity-80")}>
+                                                    {message.text || "Attachment — open Instagram to view"}
+                                                </p>
+                                                <p className={cx("mt-0.5 text-[10px] font-semibold", message.fromMe ? "text-white/70" : "text-slate-400")}>
+                                                    {message.pending ? "Sending…" : inboxMessageTime(message.createdAt)}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+
+                            <footer className="border-t border-slate-100 p-3">
+                                {thread && !windowOpen ? (
+                                    <p className="flex items-center gap-2 rounded-control bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-700">
+                                        <Clock className="h-4 w-4 shrink-0" />
+                                        Instagram only allows replies within 24 hours of {inboxName(selected)}'s last message. You can reply once they message you again.
+                                    </p>
+                                ) : (
+                                    <form
+                                        onSubmit={(event) => {
+                                            event.preventDefault();
+                                            send();
+                                        }}
+                                        className="flex items-end gap-2"
+                                    >
+                                        <textarea
+                                            value={draft}
+                                            onChange={(event) => setDraft(event.target.value.slice(0, INBOX_MAX_LENGTH))}
+                                            onKeyDown={(event) => {
+                                                if (event.key === "Enter" && !event.shiftKey) {
+                                                    event.preventDefault();
+                                                    send();
+                                                }
+                                            }}
+                                            rows={1}
+                                            disabled={!thread || !selected.participant.id}
+                                            placeholder={`Message ${inboxName(selected)}…`}
+                                            className="max-h-32 min-h-[42px] flex-1 resize-none rounded-control border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand disabled:opacity-60"
+                                        />
+                                        <button
+                                            type="submit"
+                                            disabled={!draft.trim() || sending || !thread}
+                                            className="fx-btn inline-flex h-[42px] items-center gap-2 rounded-control bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            <Send className="h-4 w-4" />
+                                            <span className="hidden sm:inline">Send</span>
+                                        </button>
+                                    </form>
+                                )}
+                                {thread && windowOpen && draft.length > INBOX_MAX_LENGTH - 100 && (
+                                    <p className="mt-1 text-right text-[11px] font-semibold text-slate-400">{draft.length}/{INBOX_MAX_LENGTH}</p>
+                                )}
+                            </footer>
+                        </>
+                    )}
                 </div>
             </section>
         </PageShell>

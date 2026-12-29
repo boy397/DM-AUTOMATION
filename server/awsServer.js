@@ -130,6 +130,7 @@ app.all('/api/me', (req, res, next) => Promise.resolve(meHandler(req, res)).catc
 app.all('/api/settings', withQuery({ action: 'settings' }, meHandler));
 app.all('/api/activity', (req, res, next) => Promise.resolve(activityHandler(req, res)).catch(next));
 app.all('/api/contacts', (req, res, next) => Promise.resolve(contactsHandler(req, res)).catch(next));
+app.all('/api/inbox', withQuery({ action: 'inbox' }, contactsHandler));
 app.all('/api/dashboard', (req, res, next) => Promise.resolve(dashboardHandler(req, res)).catch(next));
 app.all('/api/dashboard/metrics', withQuery({ action: 'metrics' }, dashboardHandler));
 

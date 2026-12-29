@@ -24,7 +24,7 @@ export const TOURS: Record<string, DriveStep[]> = {
     { element: "[data-tour='contacts-table']", popover: { title: "Your leads", description: "Each row shows the contact's <b>handle</b>, <b>source</b>, engagement <b>tags</b> and last interaction. Select rows to <b>bulk export</b>, or export everything from the top.", side: "top" } },
   ],
   inbox: [
-    { element: "[data-tour='page-header']", popover: { title: "Inbox", description: "Your Instagram <b>conversations</b> and automation activity will appear here.", side: "bottom", align: "start" } },
+    { element: "[data-tour='page-header']", popover: { title: "Inbox", description: "Read your Instagram <b>DMs</b>, see which automations reached each person, and reply within Instagram's 24-hour window.", side: "bottom", align: "start" } },
   ],
   analytics: [
     { element: "[data-tour='page-header']", popover: { title: "Analytics", description: "See how your automations <b>perform</b> over time, and where your leads come from.", side: "bottom", align: "start" } },

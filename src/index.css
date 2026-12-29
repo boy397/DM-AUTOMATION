@@ -770,28 +770,38 @@ body::after {
  * free accounts. What changes is identity, not paint: a "PRO" tag beside the wordmark, a
  * "Pro member" chip, and Pro-only copy. .dmg-pro stays on the dashboard root as a hook only.
  */
-/* "PRO" wordmark tag — solid ink block, like the Premium label next to a logo. */
+/* "PRO" wordmark tag — warm gold badge across header, sidebar, and plan card. */
 .pro-tag {
   display: inline-flex;
   align-items: center;
-  height: 17px;
-  padding: 0 6px;
+  height: 18px;
+  padding: 0 7px;
   border-radius: 5px;
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.14em;
   line-height: 1;
-  color: #fff;
-  background: rgb(var(--ink-deep));
+  color: #5C3D06;
+  background: linear-gradient(135deg, #FFF3C4 0%, #F2CE6D 55%, #DFB346 100%);
+  box-shadow: inset 0 0 0 1px rgb(184 134 28 / 0.45), 0 1px 2px rgb(184 134 28 / 0.18);
 }
-.dark .pro-tag { color: rgb(var(--ink-deep)); background: #f1f5f9; }
-/* "Pro member" chip — quiet, neutral, with a brand-coloured crown. */
+.dark .pro-tag {
+  color: #1F1606;
+  background: linear-gradient(135deg, #F8E39A 0%, #E8C56C 55%, #C9972F 100%);
+  box-shadow: inset 0 0 0 1px rgb(248 227 154 / 0.45);
+}
+/* "Pro member" chip — warm gold badge with gold crown. */
 .pro-chip {
-  color: rgb(var(--ink));
-  background: rgb(var(--card));
-  box-shadow: inset 0 0 0 1px rgb(var(--border)), 0 1px 2px rgb(15 23 42 / 0.05);
+  color: #6F4B0B;
+  background: linear-gradient(135deg, #FFF7DA, #F3D98B);
+  box-shadow: inset 0 0 0 1px rgb(201 154 58 / 0.55), 0 4px 14px -6px rgb(201 154 58 / 0.45);
 }
-.pro-chip svg { color: rgb(var(--brand)); }
+.pro-chip svg { color: #8A5D17; }
+.dark .pro-chip {
+  color: #1F1606;
+  background: linear-gradient(135deg, #F6DF98, #D6AA48);
+}
+.dark .pro-chip svg { color: #5C3D06; }
 
 /* ------------------------------------------------------------------
  * Marquee — infinite horizontal strip. Children are rendered twice; the track slides by

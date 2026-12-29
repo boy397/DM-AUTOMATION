@@ -5,6 +5,7 @@
     { "source": "/api/admin/:action", "destination": "/api/admin?action=:action" },
     { "source": "/api/billing/:action", "destination": "/api/billing?action=:action" },
     { "source": "/api/dashboard/metrics", "destination": "/api/dashboard?action=metrics" },
+    { "source": "/api/inbox", "destination": "/api/contacts?action=inbox" },
     { "source": "/api/settings", "destination": "/api/me?action=settings" },
     { "source": "/api/triggers/:id", "destination": "/api/triggers?id=:id" },
     { "source": "/api/instagram/profile", "destination": "/api/auth?action=profile" },
