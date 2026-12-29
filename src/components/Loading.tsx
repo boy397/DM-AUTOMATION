@@ -28,7 +28,7 @@ export function LoadingCard({
   return (
     <div
       className={cn(
-        "w-full max-w-[420px] rounded-card border border-slate-200 bg-white px-8 py-9 text-center shadow-overlay",
+        "mx-auto w-full max-w-[420px] rounded-card border border-border bg-card px-8 py-9 text-center shadow-overlay",
         className,
       )}
       role="status"
@@ -37,10 +37,10 @@ export function LoadingCard({
       <DMGenieLoadingMark />
       <div className="mt-6">
         <p className="text-sm font-extrabold uppercase tracking-[0.24em] text-brand">DM-GENIE</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-slate-900">{title}</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-500">{subtitle}</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">{title}</h1>
+        <p className="mt-3 text-sm leading-6 text-ink-muted">{subtitle}</p>
         {detail ? (
-          <p className="mt-4 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-500">
+          <p className="mt-4 rounded-full border border-border bg-secondary/70 px-4 py-2 text-xs font-bold text-ink-muted">
             {detail}
           </p>
         ) : null}
@@ -51,8 +51,8 @@ export function LoadingCard({
 
 export function LoadingScreen(props: LoadingCardProps) {
   return (
-    <div className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-5">
-      <div className="relative w-full">
+    <div className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center overflow-hidden bg-background px-5 text-foreground">
+      <div className="relative flex w-full justify-center">
         <LoadingCard {...props} />
       </div>
     </div>
@@ -67,7 +67,7 @@ type SkeletonCardProps = {
 
 export function SkeletonCard({ className, rows = 3, showIcon = false }: SkeletonCardProps) {
   return (
-    <div className={cn("rounded-card border border-slate-200 bg-white p-5 shadow-raised", className)}>
+    <div className={cn("rounded-card border border-border bg-card p-5 shadow-raised", className)}>
       <div className="flex items-start gap-3">
         {showIcon ? <div className="dmgenie-shimmer h-11 w-11 rounded-card" /> : null}
         <div className="flex-1 space-y-3">
@@ -104,13 +104,13 @@ export function ErrorState({
   className,
 }: ErrorStateProps) {
   return (
-    <div className={cn("flex min-h-screen items-center justify-center bg-slate-50 px-5", className)}>
-      <div className="w-full max-w-[440px] rounded-card border border-red-100 bg-white p-8 text-center shadow-overlay">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-card bg-slate-100 text-red-500">
+    <div className={cn("flex min-h-screen items-center justify-center bg-background px-5 text-foreground", className)}>
+      <div className="w-full max-w-[440px] rounded-card border border-red-500/20 bg-card p-8 text-center shadow-overlay">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-card bg-red-500/10 text-red-500">
           <AlertTriangle className="h-6 w-6" />
         </div>
-        <h1 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-slate-900">{title}</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-500">{text}</p>
+        <h1 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-foreground">{title}</h1>
+        <p className="mt-3 text-sm leading-6 text-ink-muted">{text}</p>
         {onRetry ? (
           <button
             type="button"
