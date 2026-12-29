@@ -150,16 +150,51 @@ function mapSettings(s) {
     };
 }
 
+async function enterpriseInquiryHandler(req, res) {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+    const body = req.body || {};
+    const name = String(body.name || '').trim().slice(0, 120);
+    const phone = String(body.phone || '').trim().slice(0, 40);
+    const email = String(body.email || '').trim().toLowerCase().slice(0, 180);
+
+    if (!name || name.length < 2) {
+        return res.status(400).json({ error: 'Please enter your full name.' });
+    }
+    if (!phone || phone.replace(/\D/g, '').length < 6) {
+        return res.status(400).json({ error: 'Please enter a valid phone number.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    const { data, error } = await supabase
+        .from('enterprise_inquiries')
+        .insert({ name, phone, email, status: 'new' })
+        .select('id, created_at')
+        .single();
+
+    if (error) {
+        console.error('[api/me] enterprise-inquiry insert failed:', error.message);
+        return res.status(500).json({ error: 'Unable to submit your request right now. Please try again.' });
+    }
+
+    return res.status(201).json({ success: true, inquiry: data });
+}
+
 export default async function handler(req, res) {
     cors(req, res);
     if (req.method === 'OPTIONS') return res.status(200).end();
+
+    const action = String(req.query.action || 'profile');
+    if (action === 'enterprise-inquiry') {
+        return enterpriseInquiryHandler(req, res);
+    }
 
     const user = await getUser(req);
     if (!user) return res.status(401).json({ error: 'Unauthorized' });
 
     if (req.method === 'DELETE') return deleteAccountHandler(req, res, user);
-
-    const action = String(req.query.action || 'profile');
 
     if (action === 'settings') {
         if (req.method === 'GET') {

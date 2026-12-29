@@ -11,6 +11,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Phone,
   RefreshCw,
   Settings,
   ShieldCheck,
@@ -34,7 +35,7 @@ import {
   TableControls,
 } from '@/components/admin/adminShared'
 
-type AdminSection = 'overview' | 'users' | 'automations' | 'contacts' | 'billing' | 'referrals' | 'settings'
+type AdminSection = 'overview' | 'users' | 'automations' | 'contacts' | 'billing' | 'referrals' | 'inquiries' | 'settings'
 
 const navItems: Array<{ key: AdminSection; label: string; path: string; icon: ReactNode }> = [
   { key: 'overview', label: 'Overview', path: '/admin', icon: <Home className="h-4 w-4" /> },
@@ -43,6 +44,7 @@ const navItems: Array<{ key: AdminSection; label: string; path: string; icon: Re
   { key: 'contacts', label: 'Contacts', path: '/admin/contacts', icon: <Activity className="h-4 w-4" /> },
   { key: 'billing', label: 'Billing', path: '/admin/billing', icon: <CreditCard className="h-4 w-4" /> },
   { key: 'referrals', label: 'Referrals', path: '/admin/referrals', icon: <Gift className="h-4 w-4" /> },
+  { key: 'inquiries', label: 'Get in Touch', path: '/admin/get-in-touch', icon: <Phone className="h-4 w-4" /> },
   { key: 'settings', label: 'Settings', path: '/admin/settings', icon: <Settings className="h-4 w-4" /> },
 ]
 
@@ -56,6 +58,7 @@ function sectionFromPath(pathname: string): AdminSection {
   if (pathname.includes('/contacts')) return 'contacts'
   if (pathname.includes('/billing')) return 'billing'
   if (pathname.includes('/referrals')) return 'referrals'
+  if (pathname.includes('/get-in-touch')) return 'inquiries'
   if (pathname.includes('/settings')) return 'settings'
   return 'overview'
 }
@@ -322,6 +325,7 @@ function AdminContent({
   if (section === 'contacts') return <ContactsPage data={data} search={search} setSearch={setSearch} onPageChange={onPageChange} />
   if (section === 'billing') return <BillingPage data={data} />
   if (section === 'referrals') return <ReferralsAdminPage data={data} authFetch={authFetch} onRefresh={onRefresh} />
+  if (section === 'inquiries') return <InquiriesPage data={data} search={search} setSearch={setSearch} onPageChange={onPageChange} authFetch={authFetch} onRefresh={onRefresh} />
   return <AdminSettings data={data} />
 }
 
@@ -1082,6 +1086,146 @@ function ReferralsAdminPage({
             Reference: p.referenceId || '—',
           }))}
         />
+      </Panel>
+    </div>
+  )
+}
+
+function InquiriesPage({
+  data,
+  search,
+  setSearch,
+  onPageChange,
+  authFetch,
+  onRefresh,
+}: {
+  data: any
+  search: string
+  setSearch: (value: string) => void
+  onPageChange: (page: number) => void
+  authFetch: (url: string, options?: RequestInit) => Promise<Response>
+  onRefresh: () => void
+}) {
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const inquiries: Array<any> = data?.inquiries || []
+  const pagination = data?.pagination
+  const needle = search.trim().toLowerCase()
+  const filtered = useMemo(() => {
+    if (!needle) return inquiries
+    return inquiries.filter((row) =>
+      `${row.name || ''} ${row.phone || ''} ${row.email || ''} ${row.status || ''}`.toLowerCase().includes(needle)
+    )
+  }, [inquiries, needle])
+
+  const updateStatus = async (id: string, status: 'new' | 'contacted' | 'closed') => {
+    setBusyId(id)
+    try {
+      const response = await authFetch('/api/admin?action=inquiries', {
+        method: 'PUT',
+        body: JSON.stringify({ id, status }),
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(payload?.error || 'Unable to update inquiry status.')
+      toast.success(`Marked as ${status}.`)
+      onRefresh()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to update inquiry status.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Metric label="Total inquiries" value={formatNumber(pagination?.total ?? inquiries.length)} helper="Enterprise Get in Touch submissions" icon={<Phone className="h-5 w-5" />} />
+        <Metric label="New leads" value={formatNumber(data?.newCount ?? 0)} helper="Awaiting follow-up" icon={<Users className="h-5 w-5" />} />
+        <Metric label="Showing" value={formatNumber(filtered.length)} helper="On this page" icon={<ShieldCheck className="h-5 w-5" />} />
+      </div>
+
+      {data?.migrationPending && (
+        <div className="rounded-card border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
+          Run the Supabase migration <code className="rounded bg-amber-100 px-1.5 py-0.5 text-xs">20261229000000_enterprise_inquiries.sql</code> to store Get in Touch submissions.
+        </div>
+      )}
+
+      <Panel
+        title="Get in Touch Leads"
+        action={
+          <TableControls
+            search={search}
+            setSearch={setSearch}
+            placeholder="Search name, phone, email"
+            onExport={() =>
+              downloadCsv(
+                'dmgenie-get-in-touch.csv',
+                filtered.map((row) => ({
+                  name: row.name,
+                  phone: row.phone,
+                  email: row.email,
+                  status: row.status,
+                  submitted: row.created_at,
+                }))
+              )
+            }
+          />
+        }
+      >
+        <SimpleTable
+          rows={filtered.map((row) => ({
+            Name: <span className="font-semibold text-slate-900">{row.name}</span>,
+            Phone: (
+              <a href={`tel:${row.phone}`} className="font-semibold text-brand hover:underline">
+                {row.phone}
+              </a>
+            ),
+            Email: (
+              <a href={`mailto:${row.email}`} className="font-semibold text-slate-700 hover:text-brand hover:underline">
+                {row.email}
+              </a>
+            ),
+            Status: (
+              <Badge tone={row.status === 'contacted' ? 'green' : row.status === 'closed' ? 'gray' : 'amber'}>
+                {row.status || 'new'}
+              </Badge>
+            ),
+            Submitted: formatDate(row.created_at),
+            Action: (
+              <div className="flex flex-wrap gap-2">
+                {row.status !== 'contacted' && (
+                  <button
+                    type="button"
+                    disabled={busyId === row.id}
+                    onClick={() => updateStatus(row.id, 'contacted')}
+                    className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    Mark contacted
+                  </button>
+                )}
+                {row.status !== 'closed' ? (
+                  <button
+                    type="button"
+                    disabled={busyId === row.id}
+                    onClick={() => updateStatus(row.id, 'closed')}
+                    className="rounded-full border border-slate-200 px-3 py-1 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                  >
+                    Close
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busyId === row.id}
+                    onClick={() => updateStatus(row.id, 'new')}
+                    className="rounded-full border border-slate-200 px-3 py-1 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                  >
+                    Reopen
+                  </button>
+                )}
+              </div>
+            ),
+          }))}
+        />
+        <PaginationControls pagination={pagination} onPageChange={onPageChange} />
       </Panel>
     </div>
   )

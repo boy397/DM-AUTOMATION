@@ -587,6 +587,87 @@ async function referralsHandler(req, res, admin) {
     return res.status(405).json({ error: 'Method not allowed' });
 }
 
+async function inquiriesHandler(req, res) {
+    if (req.method === 'GET') {
+        const { page, limit, offset } = parsePagination(req.query, 50, 200);
+        const search = String(req.query.search || '').trim();
+
+        let query = supabase
+            .from('enterprise_inquiries')
+            .select('id, name, phone, email, status, note, created_at, updated_at', { count: 'exact' })
+            .order('created_at', { ascending: false })
+            .range(offset, offset + limit - 1);
+
+        if (search) {
+            const safe = search.replace(/[%_]/g, '');
+            query = query.or(`name.ilike.%${safe}%,email.ilike.%${safe}%,phone.ilike.%${safe}%`);
+        }
+
+        const [{ data: rows, count, error }, { count: newCount }] = await Promise.all([
+            query,
+            supabase
+                .from('enterprise_inquiries')
+                .select('id', { count: 'exact', head: true })
+                .eq('status', 'new'),
+        ]);
+
+        if (error) {
+            if (/relation .*enterprise_inquiries.* does not exist/i.test(error.message)) {
+                return res.json({
+                    inquiries: [],
+                    newCount: 0,
+                    migrationPending: true,
+                    pagination: buildPagination(page, limit, 0),
+                });
+            }
+            throw error;
+        }
+
+        return res.json({
+            inquiries: rows || [],
+            newCount: newCount || 0,
+            pagination: buildPagination(page, limit, count || 0),
+        });
+    }
+
+    if (req.method === 'PUT') {
+        const { id, status, note } = req.body || {};
+        if (!id) return res.status(400).json({ error: 'Missing inquiry id.' });
+        const cleanStatus = String(status || '').trim().toLowerCase();
+        if (!['new', 'contacted', 'closed'].includes(cleanStatus)) {
+            return res.status(400).json({ error: 'Invalid status.' });
+        }
+
+        const updates = {
+            status: cleanStatus,
+            updated_at: new Date().toISOString(),
+        };
+        if (note !== undefined) {
+            updates.note = String(note || '').trim().slice(0, 500);
+        }
+
+        const { data, error } = await supabase
+            .from('enterprise_inquiries')
+            .update(updates)
+            .eq('id', id)
+            .select('id, name, phone, email, status, note, created_at, updated_at')
+            .single();
+
+        if (error) throw error;
+        return res.json({ success: true, inquiry: data });
+    }
+
+    if (req.method === 'DELETE') {
+        const id = String(req.query.id || req.body?.id || '').trim();
+        if (!id) return res.status(400).json({ error: 'Missing inquiry id.' });
+        const { error } = await supabase.from('enterprise_inquiries').delete().eq('id', id);
+        if (error) throw error;
+        return res.json({ success: true });
+    }
+
+    return res.status(405).json({ error: 'Method not allowed' });
+}
+
 export default async function handler(req, res) {
     cors(req, res);
     if (req.method === 'OPTIONS') return res.status(200).end();
@@ -607,6 +688,7 @@ export default async function handler(req, res) {
         if (action === 'contacts') return await contactsHandler(req, res);
         if (action === 'pricing') return await pricingHandler(req, res, admin);
         if (action === 'referrals') return await referralsHandler(req, res, admin);
+        if (action === 'inquiries') return await inquiriesHandler(req, res);
         return res.status(400).json({ error: 'Unsupported admin action.' });
     } catch (error) {
         console.error('[admin] Request failed:', error?.message || error);

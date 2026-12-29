@@ -1513,6 +1513,8 @@ export default function Dashboard({ preview = false }: { preview?: boolean } = {
                                         ownerName={preview ? "Prince Saini" : String(session?.user?.user_metadata?.full_name || session?.user?.email?.split("@")[0] || "Creator")}
                                         stats={displayStats}
                                         usage={usage}
+                                        accountPlan={accountPlan}
+                                        onUpgrade={openUpgradeModal}
                                         onSettingsTab={setSettingsTab}
                                         onSettings={setSettings}
                                         onConnect={connectInstagram}
@@ -5824,8 +5826,12 @@ function InboxPage({
     }, [authFetch]);
 
     useEffect(() => {
+        if (!connected) {
+            setListLoading(false);
+            return;
+        }
         loadConversations();
-    }, [loadConversations]);
+    }, [connected, loadConversations]);
 
     // Poll while the tab is visible so new DMs show up without a manual refresh.
     useEffect(() => {
@@ -5907,7 +5913,7 @@ function InboxPage({
         </button>
     );
 
-    if (!listLoading && !connected) {
+    if (!connected) {
         return (
             <PageShell title="Inbox" subtitle="Read and reply to your Instagram DMs in one place." tourKey="inbox">
                 <section className="rounded-card border border-white bg-white p-8 text-center shadow-raised">
@@ -7259,6 +7265,8 @@ function SettingsPage(props: {
     ownerName: string;
     stats: Stats;
     usage: UsageData;
+    accountPlan: AccountPlanState;
+    onUpgrade: () => void;
     onSettingsTab: (tab: SettingsTab) => void;
     onSettings: (settings: SettingsData) => void;
     onConnect: () => void;
@@ -7554,12 +7562,18 @@ function SettingsPage(props: {
                             <div className="rounded-card border border-slate-100 bg-white p-5 shadow-rest">
                                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                                     <div>
-                                        <span className="inline-flex h-7 items-center rounded-full bg-slate-100 px-3 text-xs font-semibold text-slate-700">Starter</span>
+                                        {props.accountPlan.isPro ? (
+                                            <span className="pro-tag" aria-label="Pro">PRO</span>
+                                        ) : (
+                                            <span className="inline-flex h-7 items-center rounded-full bg-slate-100 px-3 text-xs font-semibold text-slate-700">Starter</span>
+                                        )}
                                         <h3 className="mt-3 text-xl font-semibold text-slate-950">Plan & Usage</h3>
                                         <p className="mt-1 text-sm font-semibold text-slate-500">Your current plan, limits, and billing actions in one place.</p>
                                     </div>
                                     <div className="flex flex-wrap gap-2">
-                                        <PrimaryButton compact onClick={openPricing}><Crown className="h-4 w-4" /> Upgrade Plan</PrimaryButton>
+                                        {!props.accountPlan.isPro && (
+                                            <PrimaryButton compact onClick={props.onUpgrade}><Crown className="h-4 w-4" /> Upgrade Plan</PrimaryButton>
+                                        )}
                                         <SecondaryButton onClick={() => props.onToast("Billing portal opened.")}>Manage Billing</SecondaryButton>
                                     </div>
                                 </div>
@@ -7568,15 +7582,28 @@ function SettingsPage(props: {
                                     <UsageMiniCard title="Contacts" value={formatUsage(contactsUsed, contactsLimit)} progress={contactsProgress} />
                                     <UsageMiniCard title="IG Accounts" value={`${props.connected ? 1 : 0} / 1`} progress={props.connected ? 100 : 1} />
                                 </div>
-                                <div className="mt-5 rounded-card border border-emerald-100 bg-emerald-50/60 p-4">
+                                <div className={cx("mt-5 rounded-card border p-4", props.accountPlan.isPro ? "border-amber-200/80 bg-amber-50/60" : "border-emerald-100 bg-emerald-50/60")}>
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                         <div>
                                             <h3 className="font-semibold text-slate-950">Subscription status</h3>
-                                            <p className="mt-1 text-sm font-semibold text-slate-500">Trial active · No active paid subscription yet.</p>
+                                            <p className="mt-1 text-sm font-semibold text-slate-500">
+                                                {props.accountPlan.isPro
+                                                    ? `Pro subscription active · All Pro features unlocked.${props.accountPlan.currentPeriodEnd ? ` Renews ${new Date(props.accountPlan.currentPeriodEnd).toLocaleDateString()}.` : ""}`
+                                                    : props.accountPlan.subscriptionStatus === "payment_pending"
+                                                        ? "Payment pending · Complete checkout to activate Pro."
+                                                        : "Trial active · No active paid subscription yet."}
+                                            </p>
                                         </div>
-                                        <button type="button" onClick={openPricing} className="inline-flex h-10 items-center justify-center rounded-control bg-white px-4 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-100 transition">
-                                            Activate Subscription
-                                        </button>
+                                        {props.accountPlan.isPro ? (
+                                            <span className="pro-chip inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold">
+                                                <Crown className="h-3.5 w-3.5" />
+                                                Pro Active
+                                            </span>
+                                        ) : (
+                                            <button type="button" onClick={props.onUpgrade} className="inline-flex h-10 items-center justify-center rounded-control bg-white px-4 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-100 transition">
+                                                {props.accountPlan.subscriptionStatus === "payment_pending" ? "Complete Payment" : "Activate Subscription"}
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
                             </div>
