@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BadgeIndianRupee, Calculator, Check, Copy, Gift, Handshake, Mail, Share2, Users } from 'lucide-react'
 import { Footer } from '@/components/Footer'
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { BrandMark } from '@/components/BrandMark'
+import { PageHeader } from '@/components/PageHeader'
+import { GetInTouchModal } from '@/components/GetInTouchModal'
 
 const earnings = [
   { creators: '10', value: '₹998', label: 'monthly commission' },
@@ -48,41 +48,18 @@ function formatRupees(value: number) {
   }).format(value)
 }
 
-function ReferralLogo() {
-  return (
-    <Link to="/" className="inline-flex items-center gap-2.5">
-      <BrandMark size={32} />
-      <span className="text-xl font-extrabold tracking-tight text-foreground">DM-GENIE</span>
-    </Link>
-  )
-}
-
 export default function Referral() {
   const [referralCount, setReferralCount] = useState(50)
+  const [contactOpen, setContactOpen] = useState(false)
   const monthlyEstimate = referralCount * commissionPerReferral
   const yearlyEstimate = monthlyEstimate * 12
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-50 border-b border-border/70 bg-card/72 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 sm:px-8 lg:px-12">
-          <ReferralLogo />
-          <nav className="hidden items-center gap-8 text-sm font-bold text-ink-muted md:flex">
-            <Link to="/pricing" className="transition-colors hover:text-brand">Pricing</Link>
-            <a href="#how-referrals-work" className="transition-colors hover:text-brand">How it Works</a>
-            <Link to="/referral" className="text-brand">Affiliate</Link>
-          </nav>
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <Link to="/signup" className="fx-btn rounded-control bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover">
-              Join Program
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PageHeader />
 
       <main>
-        <section className="relative overflow-hidden px-6 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
+        <section className="relative overflow-hidden px-6 pb-20 pt-28 sm:px-8 sm:pb-24 sm:pt-32 lg:px-12">
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.78fr_1.1fr]">
             <div>
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-4 py-2 text-sm font-semibold uppercase tracking-[0.16em] text-brand shadow-rest backdrop-blur">
@@ -292,10 +269,14 @@ export default function Referral() {
                   <Link to="/signup" className="fx-btn rounded-control bg-brand px-7 py-4 text-base font-semibold text-white transition-all hover:bg-brand-hover">
                     Apply Now
                   </Link>
-                  <a href="mailto:support@dmgenie.in" className="inline-flex items-center gap-2 rounded-control border border-border bg-card px-7 py-4 text-base font-semibold text-foreground shadow-rest transition-all hover:border-brand/30">
+                  <button
+                    type="button"
+                    onClick={() => setContactOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-control border border-border bg-card px-7 py-4 text-base font-semibold text-foreground shadow-rest transition-all hover:border-brand/30"
+                  >
                     <Mail className="h-4 w-4 text-brand" />
                     Contact Us
-                  </a>
+                  </button>
                 </div>
               </div>
             </div>
@@ -304,6 +285,12 @@ export default function Referral() {
       </main>
 
       <Footer />
+      <GetInTouchModal
+        open={contactOpen}
+        onClose={() => setContactOpen(false)}
+        badge="Partner Program"
+        subtitle="Have questions about partnering with DM-GENIE? Leave your details and we will reach out."
+      />
     </div>
   )
 }
